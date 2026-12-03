@@ -1,0 +1,5 @@
+# las fuentes de las apps que baja install.sh
+/src/
+# make dist, make deb
+/build/
+/dist/

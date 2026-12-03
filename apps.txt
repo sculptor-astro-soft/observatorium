@@ -1,0 +1,19 @@
+# Sculptor Observatorium — las apps de la suite y la versión de cada una probada en conjunto.
+#
+# Una línea por app:  nombre   versión   ref
+#   nombre   el repo y el comando (https://github.com/sculptor-astro-soft/<nombre>); el paquete es sculptor-<nombre>
+#   versión  la del programa en esa ref (la que muestra la pantalla de inicio)
+#   ref      el tag de esa versión o, mientras la app no publique versiones, el commit probado
+#
+# Una versión de la suite es una combinación de estas líneas que compila, pasa las pruebas y se instala junta.
+# El orden es el de instalación.  Las líneas que empiezan con # no cuentan.
+
+uranographia     0.2       d368391c73673d3a0b06f4d4ffc4350693321f7d
+photometria      0.9.2     9319132abb69c62f66cd3b796fdf6b53f3483e5a
+astrographia     0.6       b5e3bd04eaada34056ce6892d88cbd1d103c23e4
+heliographia     0.1-dev   a8105fd1ae15b11c554cc3bec422080471a96b50
+selenographia    0.1-dev   4cd45c80f9b7b4ec194d6aab9a75a9086585bdb3
+planetographia   0.1-dev   dc58339f403e2a3728cfef8cf2b47cc80a1d5f67
+mechanica        0.1-dev   4ae74a788e5c6c321f4a170da7f841c12098c403
+ephemerides      0.1-dev   c6e1a9e2d20d8dd06061523ce4cd9a8031ebf21d
+# telescopium    (todavía sin repo)

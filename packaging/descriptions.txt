@@ -1,0 +1,13 @@
+# Descripciones de los paquetes Debian, en inglés como es costumbre en los paquetes.
+# nombre | resumen (una línea, hasta ~50 caracteres) | descripción (se corta en líneas sola)
+
+observatorium | desktop astronomy suite for amateurs | Sculptor Observatorium installs together the desktop apps of Sculptor Astro Soft for amateur astronomers and students: star charts, image processing and photometry, astrometry, the Sun, the Moon, planets, orbits and ephemerides. This package holds what they share (fonts, the Sculptor constellation icon, the Sculptor Astro Soft menu) and depends on every app of the suite.
+uranographia | star charts in the classic atlas style | Uranographia draws star charts in the style of the classic atlases, with SkyView (the sky with DSS images) and the fields to observe. Part of Sculptor Observatorium.
+photometria | astronomical image processing and photometry | Photometria calibrates, aligns and stacks astronomical images and measures them: aperture photometry, limiting magnitude and extinction. Part of Sculptor Observatorium.
+astrographia | astrometry, MPC reports and orbits | Astrographia solves plates (WCS), measures positions, writes ADES reports for the Minor Planet Center and fits orbits. Part of Sculptor Observatorium.
+heliographia | sunspots and the Wolf number | Heliographia records sunspot observations, counts groups and spots, computes the normalised Wolf number and keeps sealed cards of each observation. Part of Sculptor Observatorium.
+selenographia | the Moon: ephemeris, map and observations | Selenographia shows the Moon of any night with libration and the IAU names on its map, and keeps the observations. Part of Sculptor Observatorium.
+planetographia | planetary video stacking | Planetographia reads SER, AVI and image sequences, measures the sharpness of every frame, aligns and stacks the best, and sharpens the result with wavelets. Part of Sculptor Observatorium.
+telescopium | star test, optics and seeing | Telescopium analyses star tests, simulates the optics of the telescope and estimates the seeing. Part of Sculptor Observatorium.
+mechanica | numerical integration of 2, 3 and N bodies | Mechanica integrates the orbits of asteroids, comets and planets (IAS15) with clones from the JPL covariance, close encounters and resonances. Part of Sculptor Observatorium.
+ephemerides | ephemerides, eclipses and occultations | Ephemerides computes ephemerides, eclipses and occultations and plans the observing night. Part of Sculptor Observatorium.
