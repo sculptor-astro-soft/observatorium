@@ -1,0 +1,53 @@
+#!/bin/bash
+# Slackware build script for sculptor-observatorium (GPLv3): what the apps of the suite share
+# (the fonts, the Sculptor constellation icon and the "Sculptor Astro Soft" menu).
+# It has no compiled code, so ARCH is noarch.
+# Run as root with sculptor-observatorium-$VERSION.tar.gz (make dist) and slack-desc next to it.
+
+cd $(dirname $0) ; CWD=$(pwd)
+
+PRGNAM=sculptor-observatorium
+SRCNAM=sculptor-observatorium
+VERSION=${VERSION:?set VERSION}
+BUILD=${BUILD:-1}
+TAG=${TAG:-_SAS}
+PKGTYPE=${PKGTYPE:-txz}
+ARCH=noarch
+
+if [ ! -z "${PRINT_PACKAGE_NAME}" ]; then
+  echo "$PRGNAM-$VERSION-$ARCH-$BUILD$TAG.$PKGTYPE"
+  exit 0
+fi
+
+TMP=${TMP:-/tmp/SBo}
+PKG=$TMP/package-$PRGNAM
+OUTPUT=${OUTPUT:-/tmp}
+
+set -e
+
+rm -rf $PKG
+mkdir -p $TMP $PKG $OUTPUT
+cd $TMP
+rm -rf $SRCNAM-$VERSION
+tar xvf $CWD/$SRCNAM-$VERSION.tar.gz
+cd $SRCNAM-$VERSION
+chown -R root:root .
+
+make install-data PREFIX=/usr MENUDIR=/etc/xdg/menus/applications-merged DESTDIR=$PKG
+
+mkdir -p $PKG/usr/doc/$PRGNAM-$VERSION
+cp -a LICENSE README.md apps.txt $PKG/usr/doc/$PRGNAM-$VERSION
+cat $CWD/$PRGNAM.SlackBuild > $PKG/usr/doc/$PRGNAM-$VERSION/$PRGNAM.SlackBuild
+
+mkdir -p $PKG/install
+cat $CWD/slack-desc > $PKG/install/slack-desc
+cat > $PKG/install/doinst.sh <<'EOF'
+if [ -e usr/share/icons/hicolor/icon-theme.cache ]; then
+  if [ -x /usr/bin/gtk-update-icon-cache ]; then
+    /usr/bin/gtk-update-icon-cache -f usr/share/icons/hicolor >/dev/null 2>&1
+  fi
+fi
+EOF
+
+cd $PKG
+/sbin/makepkg -l y -c n $OUTPUT/$PRGNAM-$VERSION-$ARCH-$BUILD$TAG.$PKGTYPE
