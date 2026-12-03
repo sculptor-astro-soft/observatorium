@@ -1,4 +1,4 @@
-# Descripciones de los paquetes (Debian y Slackware), en inglés como es costumbre en los paquetes.
+# Descripciones de los paquetes Debian, en inglés como es costumbre en los paquetes.
 # nombre | resumen (una línea, hasta ~50 caracteres) | descripción (se corta en líneas sola)
 
 observatorium | desktop astronomy suite for amateurs | Sculptor Observatorium installs together the desktop apps of Sculptor Astro Soft for amateur astronomers and students: star charts, image processing and photometry, astrometry, the Sun, the Moon, planets, orbits and ephemerides. This package holds what they share (fonts, the Sculptor constellation icon, the Sculptor Astro Soft menu) and depends on every app of the suite.

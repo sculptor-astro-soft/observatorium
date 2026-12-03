@@ -6,7 +6,6 @@
 #   make install-data     solo los datos comunes: fuentes, ícono y el menú «Sculptor Astro Soft»
 #   make check            prueba el repo de la suite (apps.txt, install.sh, el menú)
 #   make deb              paquetes Debian sculptor-<app> y el metapaquete sculptor-observatorium
-#   make slackware        paquetes de Slackware (como root; ver packaging/slackware/README)
 #
 # GNU make (gmake en los BSD), sin install -D.
 
@@ -24,7 +23,7 @@ ICON_SIZES = 16 22 24 32 48 64 128 256
 SUITE_FILES = README.md LICENSE VERSION apps.txt install.sh Makefile .gitignore \
               data tools packaging tests
 
-.PHONY: help install install-data uninstall-data fetch dist check deb slackware icon clean
+.PHONY: help install install-data uninstall-data fetch dist check deb icon clean
 
 help:
 	@sed -n '3,10p' Makefile | sed 's/^# \{0,1\}//'
@@ -84,9 +83,6 @@ check:
 
 deb:
 	sh packaging/debian/build-debs.sh $(APPS_ONLY)
-
-slackware:
-	sh packaging/slackware/build-queue.sh $(APPS_ONLY)
 
 # Redibuja el ícono de la constelación de Sculptor (necesita rsvg-convert)
 icon:

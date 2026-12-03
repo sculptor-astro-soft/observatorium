@@ -91,14 +91,11 @@ cd sculptor-observatorium-0.1
 - **Debian y Ubuntu:** `make deb` arma en `dist/deb/` un `sculptor-<app>` por app y el metapaquete
   `sculptor-observatorium` (los datos comunes, y depende de todas las apps en la versión de `apps.txt`).
   Se instalan con `sudo apt install ./dist/deb/*.deb`. No hace falta root para armarlos.
-- **Slackware 15.0:** `make slackware`, como root, arma la cola en `dist/slackware/`: un `sculptor-<app>-*.txz` por
-  app y `sculptor-observatorium-*-noarch-*.txz`, en el orden de `apps.txt`, y `sculptor-observatorium.sqf` con
-  ese orden. `sh packaging/slackware/build-queue.sh -i` además instala cada paquete apenas está hecho.
-  Usa un SlackBuild común para todas las apps (`packaging/slackware/sculptor-app.SlackBuild`), así todos los
-  paquetes se llaman `sculptor-<app>`.
+- **Slackware:** los SlackBuilds se arman más adelante, para todas las apps juntas, cuando estén terminadas
+  y con sus dependencias. Mientras tanto, en Slackware 15.0 se instala con `./install.sh`.
 
 Mientras las apps no publiquen versiones con tag, la versión del paquete lleva el commit probado:
-`0.1~dev+gc6e1a9e` en Debian, `0.1_dev+gc6e1a9e` en Slackware.
+`0.1~dev+gc6e1a9e`.
 
 ## Qué hay en el repo
 
@@ -106,11 +103,11 @@ Mientras las apps no publiquen versiones con tag, la versión del paquete lleva 
 |---|---|
 | `apps.txt` | cada app con su versión y la ref (tag o commit) probada en conjunto |
 | `install.sh` | el instalador (sh de POSIX) |
-| `Makefile` | `make dist`, `make install-data`, `make deb`, `make slackware`, `make check` |
+| `Makefile` | `make dist`, `make install-data`, `make deb`, `make check` |
 | `data/` | lo común: las fuentes (Marcellus SC, EB Garamond, con su OFL), el ícono de la constelación de Sculptor y el `.directory` del menú |
 | `tools/menu.sh` | arma el menú XDG «Sculptor Astro Soft» desde `apps.txt` |
 | `tools/sculptor_icon.py` | dibuja el ícono de la constelación (`make icon`, necesita `rsvg-convert`) |
-| `packaging/` | Debian, Slackware y las descripciones de los paquetes |
+| `packaging/` | los paquetes Debian y sus descripciones |
 | `tests/` | `make check` |
 
 Los datos comunes se instalan en `PREFIX/share/sculptor-astro-soft/` (`fonts/`, `icons/`), el ícono en el tema
@@ -128,6 +125,7 @@ categorías de siempre (Educación, Ciencia...).
 
 - La copia de referencia de los módulos comunes (`splash`, `i18n`, `app_icon`, `sculptor_icons`, `core/profile`)
   y un script que los sincroniza en cada app.
+- Los SlackBuilds de todas las apps (y la cola para sbopkg/slackrepo), cuando estén terminadas.
 - pkgsrc para los BSD.
 
 ## Licencia

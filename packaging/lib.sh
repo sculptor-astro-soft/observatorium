@@ -22,11 +22,9 @@ wrap() {
 
 # La versión de un paquete: la del programa y, si la ref es un commit (todavía sin tag), su
 # comienzo, para que dos commits distintos no den el mismo paquete.
-#   pkg_version APP deb   0.1-dev + commit  ->  0.1~dev+gd368391
-#   pkg_version APP slack 0.1-dev + commit  ->  0.1_dev+gd368391   (sin «-», que separa los campos)
+#   pkg_version APP   0.1-dev + commit  ->  0.1~dev+gd368391
 pkg_version() {
-    v=$(app_field "$1" 2); r=$(app_field "$1" 3)
-    case $2 in deb) v=$(echo "$v" | tr '-' '~') ;; *) v=$(echo "$v" | tr '-' '_') ;; esac
+    v=$(app_field "$1" 2 | tr '-' '~'); r=$(app_field "$1" 3)
     if echo "$r" | grep -Eq '^[0-9a-f]{40}$'; then v="$v+g$(echo "$r" | cut -c1-7)"; fi
     echo "$v"
 }
@@ -36,14 +34,4 @@ chosen_apps() {
     if [ $# -eq 0 ]; then all_apps; return; fi
     for a in "$@"; do all_apps | grep -qx "$a" || { echo "«$a» no está en apps.txt" >&2; return 1; }; done
     for a in $(all_apps); do case " $* " in *" $a "*) echo "$a" ;; esac; done
-}
-
-# Un tarball de las fuentes de src/APP con la carpeta de arriba NOMBRE
-src_tarball() {   # APP NOMBRE SALIDA.tar.gz
-    if [ -d "$TOP/src/$1/.git" ]; then
-        git -C "$TOP/src/$1" archive --format=tar --prefix="$2/" "$(app_field "$1" 3)" | gzip -9 > "$3"
-    else
-        t=$(mktemp -d) && cp -R "$TOP/src/$1" "$t/$2" && (cd "$t" && tar cf - "$2") | gzip -9 > "$3"
-        rm -rf "$t"
-    fi
 }

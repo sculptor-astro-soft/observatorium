@@ -23,7 +23,7 @@ for sh in sh dash bash; do
     command -v $sh >/dev/null 2>&1 || continue
     $sh -n install.sh && ok "install.sh: sintaxis con $sh" || fail "install.sh: sintaxis con $sh"
 done
-for f in tools/menu.sh packaging/debian/build-debs.sh packaging/slackware/build-queue.sh tests/test_suite.sh; do
+for f in tools/menu.sh packaging/debian/build-debs.sh tests/test_suite.sh; do
     sh -n "$f" && ok "$f: sintaxis" || fail "$f: sintaxis"
 done
 ./install.sh --help | grep -q 'Uso:' && ok "install.sh --help" || fail "install.sh --help"

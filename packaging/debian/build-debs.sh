@@ -42,7 +42,7 @@ control_desc() {   # nombre
 
 for a in $APPS; do
     pkg=sculptor-$a
-    ver=$(pkg_version "$a" deb)-1
+    ver=$(pkg_version "$a")-1
     root=$WORK/$pkg
     echo "==> $pkg $ver"
     $MAKE -s -C "$TOP/src/$a" install PREFIX=/usr DESTDIR="$root" >/dev/null || die "$a: make install"
@@ -88,7 +88,7 @@ if [ $ALL = 1 ]; then
     cp "$TOP/apps.txt" "$root/usr/share/doc/$pkg/"
     echo /etc/xdg/menus/applications-merged/sculptor-astro-soft.menu > "$root/DEBIAN/conffiles"
     deps=
-    for a in $(all_apps); do deps="$deps${deps:+, }sculptor-$a (= $(pkg_version "$a" deb)-1)"; done
+    for a in $(all_apps); do deps="$deps${deps:+, }sculptor-$a (= $(pkg_version "$a")-1)"; done
     {
         echo "Package: $pkg"
         echo "Version: $ver"
