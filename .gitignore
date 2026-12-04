@@ -3,3 +3,6 @@
 # make dist, make deb
 /build/
 /dist/
+# Windows: las fuentes bajadas y lo compilado
+/windows/sources/
+/windows/build/
