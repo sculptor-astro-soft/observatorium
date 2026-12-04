@@ -1,0 +1,60 @@
+# Sculptor Observatorium para Windows
+
+Las apps de escritorio de Sculptor Astro Soft en **Windows 7 en adelante** (7, 8, 8.1, 10 y 11). Se compila todo
+desde Linux, con MinGW-w64: no hace falta una PC con Windows para compilar, solo para probar.
+
+**Estado:** la pila de GTK2 compila y el programa de prueba está listo. Las apps todavía no compilan para Windows:
+falta el módulo común `core/sas_compat` (ver el plan en el documento del proyecto, `windows-port.md`).
+
+## Por qué una pila propia
+
+MSYS2, que es lo habitual para GTK en Windows, dejó de dar soporte a Windows 7 en 2023, y las versiones actuales
+de GLib piden Windows 8. Por eso `build-deps.sh` compila GTK 2.24.33 (la última de GTK2) con bibliotecas de
+2018–2020 que todavía corren en Windows 7. Todo se compila con `_WIN32_WINNT=0x0601`, así el compilador rechaza
+cualquier función de Windows 8 o posterior. El resultado no depende de la UCRT: solo de `msvcrt.dll` y de las DLL
+clásicas de Windows.
+
+| Biblioteca | Versión |
+|---|---|
+| GTK | 2.24.33 |
+| GLib | 2.56.4 |
+| Pango | 1.40.14 |
+| Cairo / pixman | 1.16.0 / 0.38.4 |
+| gdk-pixbuf | 2.36.11 (PNG con libpng; JPEG, TIFF, GIF y BMP con GDI+ de Windows) |
+| ATK | 2.36.0 |
+| libpng, zlib, libffi | 1.6.37, 1.2.11, 3.3 |
+| gettext (libintl), win-iconv | 0.19.8.1, 0.0.8 |
+
+Las fuentes se bajan del archivo de Ubuntu (son los tarballs de los autores) y se verifican con `SHA256SUMS`;
+win-iconv, de GitHub.
+
+## Compilar
+
+En Debian o Ubuntu:
+
+```sh
+sudo apt install gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools autoconf automake libtool \
+                 gettext autopoint pkg-config zip
+pip install meson ninja
+sh windows/build-deps.sh          # la pila, en windows/build/i686/root (unos 6 minutos)
+sh windows/make-test.sh           # el programa de prueba: windows/build/i686/sas-prueba-win7-i686.zip
+```
+
+`ARCH=x86_64` arma la versión de 64 bits (necesita `gcc-mingw-w64-x86-64`). La de 32 bits anda en todas las
+versiones de Windows, también en las de 64.
+
+## El programa de prueba
+
+`sas-prueba.exe` prueba lo que más puede fallar en Windows: la ventana GTK con el tema de Windows, Cairo y Pango
+con las fuentes de la familia (Marcellus SC, EB Garamond) cargadas desde la carpeta del programa, textos y nombres
+de archivo con tildes y eñes, la carpeta de configuración del usuario, abrir imágenes y un hilo de cálculo. Al
+cerrar deja `sas-prueba-informe.txt` con los resultados.
+
+El zip tiene la estructura que van a tener las apps: `bin\` (programas y DLL), `lib\gtk-2.0\` (el motor del tema
+de Windows), `etc\gtk-2.0\gtkrc`, `share\themes\`, `share\fonts\` y `share\icons\`. Se descomprime en cualquier
+lugar y anda; no instala nada.
+
+## Windows XP
+
+No es un objetivo. El código de las apps sigue siendo compatible con la API de GLib 2.28 (de 2011), así que una
+compilación aparte para XP, de 32 bits y sin descargas, sería posible más adelante.
