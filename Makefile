@@ -2,6 +2,7 @@
 #
 #   ./install.sh          baja, compila, prueba e instala todas las apps (ver ./install.sh --help)
 #   make install          lo mismo, con PREFIX=...
+#   make uninstall        desinstala todo y deja el sistema como estaba (ver ./uninstall.sh --help)
 #   make dist             tarball con las fuentes de todas las apps, para instalar sin red
 #   make install-data     solo los datos comunes: fuentes, ícono y el menú «Sculptor Observatorium»
 #   make check            prueba el repo de la suite (apps.txt, install.sh, el menú)
@@ -24,7 +25,7 @@ ICON_SIZES = 16 22 24 32 48 64 128 256
 SUITE_FILES = README.md LICENSE VERSION apps.txt install.sh Makefile .gitignore \
               data tools packaging tests
 
-.PHONY: help install install-data uninstall-data fetch dist check deb icon clean
+.PHONY: help install uninstall install-data uninstall-data fetch dist check deb icon clean
 
 help:
 	@sed -n '3,10p' Makefile | sed 's/^# \{0,1\}//'
@@ -53,6 +54,10 @@ uninstall-data:
 	rm -f $(DESTDIR)$(MENUDIR)/sculptor-astro-soft.menu
 	for s in $(ICON_SIZES); do rm -f $(SHARE)/icons/hicolor/$${s}x$${s}/apps/sculptor-astro-soft.png; done
 	rm -f $(SHARE)/icons/hicolor/scalable/apps/sculptor-astro-soft.svg
+
+# Desinstala todo (las apps y los datos comunes) y deja el sistema como estaba; ver ./uninstall.sh --help
+uninstall:
+	./uninstall.sh --prefix=$(PREFIX)
 
 fetch:
 	./install.sh --fetch

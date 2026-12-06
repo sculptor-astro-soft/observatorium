@@ -23,10 +23,13 @@ for sh in sh dash bash; do
     command -v $sh >/dev/null 2>&1 || continue
     $sh -n install.sh && ok "install.sh: sintaxis con $sh" || fail "install.sh: sintaxis con $sh"
 done
-for f in tools/menu.sh packaging/debian/build-debs.sh tests/test_suite.sh; do
+for f in uninstall.sh tools/menu.sh packaging/debian/build-debs.sh tests/test_suite.sh; do
     sh -n "$f" && ok "$f: sintaxis" || fail "$f: sintaxis"
 done
 ./install.sh --help | grep -q 'Uso:' && ok "install.sh --help" || fail "install.sh --help"
+./uninstall.sh --help | grep -q 'uninstall.sh' && ok "uninstall.sh --help" || fail "uninstall.sh --help"
+./uninstall.sh noexiste >/dev/null 2>&1 && fail "uninstall.sh acepta una app que no existe" \
+    || ok "uninstall.sh rechaza una app que no existe"
 ./install.sh --list | grep -q '^uranographia' && ok "install.sh --list" || fail "install.sh --list"
 ./install.sh noexiste >/dev/null 2>&1 && fail "install.sh acepta una app que no existe" \
     || ok "install.sh rechaza una app que no existe"

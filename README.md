@@ -59,6 +59,26 @@ el grupo **Sculptor Observatorium** del menú, que reúne todas las apps.
 ./install.sh --help
 ```
 
+### Desinstalar
+
+```sh
+./uninstall.sh                     # todas las apps y lo común de la suite (o: make uninstall)
+./uninstall.sh photometria         # solo esa app
+./uninstall.sh --prefix=$HOME/.local
+./uninstall.sh --dry-run           # muestra lo que borraría, sin borrar nada
+```
+
+Borra todo lo que instaló `install.sh` y deja el sistema como estaba: los programas, sus datos, las traducciones,
+la documentación, los íconos, el grupo «Sculptor Observatorium» del menú y las carpetas que quedaron vacías. Busca
+solo dónde está instalado (si no, `/usr/local`) y usa `sudo` si hace falta. Para cada app usa su propio
+`uninstall.sh` cuando lo tiene.
+
+Después **pregunta una vez** si se borran también tus archivos: las observaciones (`~/.local/share/‹app›`), las
+preferencias (`~/.config/‹app›`) y la caché. Por omisión se conservan. `--purge` los borra sin preguntar (y, si no
+queda ninguna app, también `~/.config/sculptor-astro-soft`, con el idioma y el perfil del observador), y
+`--keep-data` los conserva sin preguntar. Con `--prefix=$HOME/.local`, la carpeta de datos instalada es la misma
+de las observaciones: ahí se borra solo lo que instaló la app.
+
 ### Dependencias
 
 Un compilador de C, GNU make, pkg-config, GTK 2.24 con sus archivos de desarrollo, gettext (`msgfmt`) y git (o curl
