@@ -331,8 +331,12 @@ fi
 
 if [ -z "$DESTDIR" ]; then
     have update-desktop-database && $SUDO update-desktop-database -q "$PREFIX/share/applications" 2>/dev/null
-    have gtk-update-icon-cache && [ -f "$PREFIX/share/icons/hicolor/index.theme" ] && \
-        $SUDO gtk-update-icon-cache -q "$PREFIX/share/icons/hicolor" 2>/dev/null
+    # si hay una caché de íconos (o index.theme) en el PREFIX, se rehace: con una caché vieja el menú no ve los íconos
+    # de las apps nuevas. Sin caché, GTK busca en la carpeta y no hace falta crearla.
+    H=$PREFIX/share/icons/hicolor
+    if have gtk-update-icon-cache && { [ -f "$H/index.theme" ] || [ -f "$H/icon-theme.cache" ]; }; then
+        $SUDO gtk-update-icon-cache -q -f -t "$H" 2>/dev/null
+    fi
 fi
 
 step "Listo"

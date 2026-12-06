@@ -15,7 +15,8 @@ MENUDIR  ?= /etc/xdg/menus/applications-merged
 DESTDIR  ?=
 SHARE     = $(DESTDIR)$(PREFIX)/share
 DATADIR   = $(SHARE)/sculptor-astro-soft
-APPS     := $(shell awk '!/^[ \t]*\#/ && NF >= 3 { print $$1 }' apps.txt)
+# las líneas de apps.txt que no empiezan con # (\043): sin escribir # en el Makefile, que lo tomaría como comentario
+APPS     := $(shell awk 'NF >= 3 && substr($$1, 1, 1) != "\043" { print $$1 }' apps.txt)
 DISTNAME  = sculptor-observatorium-$(VERSION)
 ICON_SIZES = 16 22 24 32 48 64 128 256
 
