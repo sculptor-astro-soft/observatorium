@@ -342,4 +342,5 @@ fi
 step "Listo"
 say "Instaladas en $DESTDIR$PREFIX: $(echo $APPS)"
 case ":$PATH:" in *":$PREFIX/bin:"*) ;; *) say "Ojo: $PREFIX/bin no está en el PATH." ;; esac
+[ -z "$DESTDIR" ] && say "Para desinstalar: ./uninstall.sh$([ "$PREFIX" != /usr/local ] && printf ' --prefix=%s' "$PREFIX")"
 exit 0

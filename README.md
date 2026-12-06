@@ -86,6 +86,39 @@ cd sculptor-observatorium-0.1
 ./install.sh
 ```
 
+## Desinstalar
+
+```sh
+cd observatorium
+./uninstall.sh
+```
+
+`uninstall.sh` muestra todo lo que va a borrar y pregunta antes de hacerlo:
+
+- **Las apps:** de cada una borra el programa, sus datos, traducciones, documentación, ícono y entrada del menú.
+  No necesita las fuentes: cada cosa se borra por nombre, así que alcanza con el repo de la suite.
+- **Los datos comunes y el menú de la suite:** se borran solo si no queda ninguna app de la suite instalada en ese
+  PREFIX. Si desinstalás algunas, las demás siguen andando.
+
+Después pregunta si borra también **tus archivos de usuario**: configuración, registros y lo que guardaron las apps.
+Están en `~/.config/‹app›`, `~/.local/share/‹app›` y `~/.cache/‹app›`, y si no queda ninguna app, también en
+`~/.config/sculptor-astro-soft/`, donde están el idioma y el perfil del observador. Ahí hay cosas como catálogos
+bajados, integraciones de Mechanica u observaciones de Heliographia y Selenographia. El script muestra cuánto ocupa
+cada carpeta. **Por omisión se conservan**, así una instalación nueva los vuelve a usar.
+
+```sh
+./uninstall.sh photometria                 # solo algunas
+./uninstall.sh --prefix=$HOME/.local       # las que instalaste en tu carpeta (el mismo --prefix de install.sh)
+./uninstall.sh -n                          # solo muestra qué borraría
+./uninstall.sh -y                          # sin preguntar; los archivos de usuario se conservan
+./uninstall.sh -y --purge                  # sin preguntar, y borra también los archivos de usuario
+./uninstall.sh --help
+```
+
+`make uninstall PREFIX=...` hace lo mismo. Si el PREFIX no se puede escribir, el borrado usa `sudo`. Los archivos de
+usuario son los de quien corre el script; con `sudo`, los de quien lo llamó. Las fuentes que bajó `install.sh`
+quedan en `src/`: si no las querés, borrá la carpeta del repo.
+
 ## Paquetes
 
 - **Debian y Ubuntu:** `make deb` arma en `dist/deb/` un `sculptor-<app>` por app y el metapaquete
@@ -103,7 +136,8 @@ Mientras las apps no publiquen versiones con tag, la versión del paquete lleva 
 |---|---|
 | `apps.txt` | cada app con su versión y la ref (tag o commit) probada en conjunto |
 | `install.sh` | el instalador (sh de POSIX) |
-| `Makefile` | `make dist`, `make install-data`, `make deb`, `make check` |
+| `uninstall.sh` | el desinstalador: las apps, los datos comunes y, si se quiere, los archivos de usuario |
+| `Makefile` | `make dist`, `make install-data`, `make uninstall`, `make deb`, `make check` |
 | `data/` | lo común: las fuentes (Marcellus SC, EB Garamond, con su OFL), el ícono de la constelación de Sculptor y el `.directory` del menú |
 | `tools/menu.sh` | arma el menú XDG «Sculptor Astro Soft» desde `apps.txt` |
 | `tools/sculptor_icon.py` | dibuja el ícono de la constelación (`make icon`, necesita `rsvg-convert`) |

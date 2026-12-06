@@ -22,6 +22,7 @@ n=$(awk '!/^[ \t]*#/ && NF >= 3' apps.txt | wc -l)
 for sh in sh dash bash; do
     command -v $sh >/dev/null 2>&1 || continue
     $sh -n install.sh && ok "install.sh: sintaxis con $sh" || fail "install.sh: sintaxis con $sh"
+    $sh -n uninstall.sh && ok "uninstall.sh: sintaxis con $sh" || fail "uninstall.sh: sintaxis con $sh"
 done
 for f in tools/menu.sh packaging/debian/build-debs.sh tests/test_suite.sh; do
     sh -n "$f" && ok "$f: sintaxis" || fail "$f: sintaxis"
@@ -64,6 +65,38 @@ ok "make install-data"
 $MAKE -s uninstall-data DESTDIR="$tmp/root" PREFIX=/usr MENUDIR=/etc/xdg/menus/applications-merged
 left=$(find "$tmp/root" -type f | wc -l)
 [ "$left" -eq 0 ] && ok "make uninstall-data" || fail "uninstall-data deja $left archivos"
+
+# uninstall.sh: dos apps instaladas a mano y los datos comunes en un PREFIX de prueba, con un HOME de prueba
+./uninstall.sh --help | grep -q 'Uso:' && ok "uninstall.sh --help" || fail "uninstall.sh --help"
+P=$tmp/prefix; H=$tmp/home
+for a in photometria mechanica; do
+    mkdir -p $P/bin $P/share/$a/fonts $P/share/applications $P/share/doc/$a $P/share/locale/fr/LC_MESSAGES \
+             $P/share/icons/hicolor/48x48/apps $P/share/icons/hicolor/scalable/apps $H/.config/$a $H/.local/share/$a/logs
+    touch $P/bin/$a $P/share/$a/fonts/f.ttf $P/share/applications/$a.desktop $P/share/doc/$a/README.md \
+          $P/share/locale/fr/LC_MESSAGES/$a.mo $P/share/icons/hicolor/48x48/apps/$a.png \
+          $P/share/icons/hicolor/scalable/apps/$a.svg $H/.config/$a/$a.conf $H/.local/share/$a/logs/x.log
+done
+touch $P/share/applications/otro-programa.desktop
+mkdir -p $H/.config/sculptor-astro-soft && echo es > $H/.config/sculptor-astro-soft/idioma
+$MAKE -s install-data PREFIX=$P MENUDIR=$tmp/menus >/dev/null
+XDG_CONFIG_HOME= XDG_DATA_HOME= XDG_CACHE_HOME= HOME=$H \
+    ./uninstall.sh --prefix=$P --menudir=$tmp/menus -n >/dev/null && [ -f $P/bin/photometria ] \
+    && ok "uninstall.sh -n no borra" || fail "uninstall.sh -n borró algo"
+XDG_CONFIG_HOME= XDG_DATA_HOME= XDG_CACHE_HOME= HOME=$H \
+    ./uninstall.sh --prefix=$P --menudir=$tmp/menus -y photometria >/dev/null
+[ ! -e $P/bin/photometria ] && [ -f $P/bin/mechanica ] && [ -d $P/share/sculptor-astro-soft ] \
+    && ok "uninstall.sh de una app: deja la otra y los datos comunes" || fail "uninstall.sh de una app"
+[ -f $H/.config/photometria/photometria.conf ] && ok "uninstall.sh -y conserva los archivos de usuario" \
+    || fail "uninstall.sh -y borró archivos de usuario"
+XDG_CONFIG_HOME= XDG_DATA_HOME= XDG_CACHE_HOME= HOME=$H \
+    ./uninstall.sh --prefix=$P --menudir=$tmp/menus -y --purge >/dev/null
+left=$(find $P -type f ! -name otro-programa.desktop | wc -l)
+[ "$left" -eq 0 ] && [ ! -e $tmp/menus/sculptor-astro-soft.menu ] && [ -f $P/share/applications/otro-programa.desktop ] \
+    && ok "uninstall.sh: todo borrado, lo ajeno no" || fail "uninstall.sh deja $left archivos o borró lo ajeno"
+uleft=$(find $H -type f | wc -l)
+[ "$uleft" -eq 0 ] && ok "uninstall.sh --purge: archivos de usuario borrados" || fail "uninstall.sh --purge deja $uleft"
+echo n | XDG_CONFIG_HOME= HOME=$H ./uninstall.sh --prefix=$P --menudir=$tmp/menus >/dev/null \
+    && ok "uninstall.sh sin nada instalado" || fail "uninstall.sh sin nada instalado"
 rm -rf "$tmp"
 
 [ $fails -eq 0 ] && { echo "Todo bien."; exit 0; }
