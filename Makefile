@@ -3,7 +3,7 @@
 #   ./install.sh          baja, compila, prueba e instala todas las apps (ver ./install.sh --help)
 #   make install          lo mismo, con PREFIX=...
 #   make dist             tarball con las fuentes de todas las apps, para instalar sin red
-#   make install-data     solo los datos comunes: fuentes, ícono y el menú «Sculptor Astro Soft»
+#   make install-data     solo los datos comunes: fuentes, ícono y el menú «Sculptor Observatorium»
 #   make check            prueba el repo de la suite (apps.txt, install.sh, el menú)
 #   make deb              paquetes Debian sculptor-<app> y el metapaquete sculptor-observatorium
 #

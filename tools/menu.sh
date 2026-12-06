@@ -1,6 +1,6 @@
 #!/bin/sh
 # tools/menu.sh APPS.TXT — escribe en la salida el menú XDG que agrupa las apps de apps.txt en el
-# submenú «Sculptor Astro Soft» (va en .../xdg/menus/applications-merged/sculptor-astro-soft.menu).
+# submenú «Sculptor Observatorium» (va en .../xdg/menus/applications-merged/sculptor-astro-soft.menu).
 #
 # Las apps se nombran por su .desktop, así que no hace falta que tengan una categoría propia.
 # Siguen apareciendo también en sus categorías (Educación, Ciencia...): un <Exclude> acá no alcanza,
@@ -19,7 +19,7 @@ cat <<'EOF'
 <Menu>
   <Name>Applications</Name>
   <Menu>
-    <Name>Sculptor Astro Soft</Name>
+    <Name>Sculptor Observatorium</Name>
     <Directory>sculptor-astro-soft.directory</Directory>
     <Include>
 EOF

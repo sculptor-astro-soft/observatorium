@@ -48,7 +48,7 @@ cd observatorium
 
 `install.sh` verifica las dependencias, baja cada app en la versión de `apps.txt` (a `src/`), la compila, corre sus
 pruebas y la instala en `/usr/local` (con `sudo` para ese paso si hace falta), y después instala los datos comunes y
-el menú **Sculptor Astro Soft**, que agrupa todas las apps.
+el grupo **Sculptor Observatorium** del menú, que reúne todas las apps.
 
 ```sh
 ./install.sh photometria astrographia      # solo algunas
@@ -105,7 +105,7 @@ Mientras las apps no publiquen versiones con tag, la versión del paquete lleva 
 | `install.sh` | el instalador (sh de POSIX) |
 | `Makefile` | `make dist`, `make install-data`, `make deb`, `make check` |
 | `data/` | lo común: las fuentes (Marcellus SC, EB Garamond, con su OFL), el ícono de la constelación de Sculptor y el `.directory` del menú |
-| `tools/menu.sh` | arma el menú XDG «Sculptor Astro Soft» desde `apps.txt` |
+| `tools/menu.sh` | arma el grupo «Sculptor Observatorium» del menú XDG desde `apps.txt` |
 | `tools/sculptor_icon.py` | dibuja el ícono de la constelación (`make icon`, necesita `rsvg-convert`) |
 | `packaging/` | los paquetes Debian y sus descripciones |
 | `tests/` | `make check` |

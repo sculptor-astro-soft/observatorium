@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The icon of Sculptor Astro Soft: the constellation of Sculptor, as in the brand mark.
 
-In Sculptor Observatorium it is the icon of the "Sculptor Astro Soft" menu (data/icons, `make icon`).
+In Sculptor Observatorium it is the icon of the "Sculptor Observatorium" menu group (data/icons, `make icon`).
 It was the window icon of the apps until each one got the drawing of its own medallion.
 
 The same picture is drawn separately for each size, so the small ones stay legible: at 16-24 px only the
