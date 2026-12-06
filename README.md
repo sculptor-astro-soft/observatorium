@@ -16,7 +16,7 @@ todas en el mismo lugar, el tarball para instalar sin red, los datos comunes y l
 
 ## Las apps
 
-| App | Qué hace | Hermana Android |
+| App | Qué hace | Versión para Android |
 |---|---|---|
 | [Uranographia](https://github.com/sculptor-astro-soft/uranographia) | mapas estelares estilo atlas clásico + SkyView | `uranographia-android` |
 | [Photometria](https://github.com/sculptor-astro-soft/photometria) | procesamiento: calibración, alineado, apilado, fotometría, extinción | — |
@@ -24,7 +24,7 @@ todas en el mismo lugar, el tarball para instalar sin red, los datos comunes y l
 | [Heliographia](https://github.com/sculptor-astro-soft/heliographia) | manchas solares, número de Wolf, fichas selladas | `wolfcounter-android` |
 | [Selenographia](https://github.com/sculptor-astro-soft/selenographia) | la Luna: efeméride, mapa con libración y nombres IAU, observaciones | — |
 | [Planetographia](https://github.com/sculptor-astro-soft/planetographia) | videos planetarios: calidad de cuadros, alineado, apilado, wavelets | `planetary-android` |
-| Telescopium *(en preparación)* | star test, óptica del telescopio y seeing | `startest-android`, `seeing-android` |
+| [Telescopium](https://github.com/sculptor-astro-soft/telescopium) | simulación de la óptica del telescopio, star test y seeing | `startest-android`, `seeing-android` |
 | [Mechanica](https://github.com/sculptor-astro-soft/mechanica) | integración numérica de 2, 3 y N cuerpos | `nbody-android` |
 | [Ephemerides](https://github.com/sculptor-astro-soft/ephemerides) | efemérides, eclipses, ocultaciones y planificación de la noche | `ephemcalc-android`, `starplanner-android` |
 
