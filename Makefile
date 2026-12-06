@@ -2,6 +2,7 @@
 #
 #   ./install.sh          baja, compila, prueba e instala todas las apps (ver ./install.sh --help)
 #   make install          lo mismo, con PREFIX=...
+#   make uninstall        desinstala las apps y los datos comunes (pregunta; ver ./uninstall.sh --help)
 #   make dist             tarball con las fuentes de todas las apps, para instalar sin red
 #   make install-data     solo los datos comunes: fuentes, ícono y el menú «Sculptor Astro Soft»
 #   make check            prueba el repo de la suite (apps.txt, install.sh, el menú)
@@ -21,16 +22,19 @@ DISTNAME  = sculptor-observatorium-$(VERSION)
 ICON_SIZES = 16 22 24 32 48 64 128 256
 
 # lo que es de la suite (lo demás de make dist son las fuentes de las apps)
-SUITE_FILES = README.md LICENSE VERSION apps.txt install.sh Makefile .gitignore \
+SUITE_FILES = README.md LICENSE VERSION apps.txt install.sh uninstall.sh Makefile .gitignore \
               data tools packaging tests
 
-.PHONY: help install install-data uninstall-data fetch dist check deb icon clean
+.PHONY: help install uninstall install-data uninstall-data fetch dist check deb icon clean
 
 help:
-	@sed -n '3,10p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '3,11p' Makefile | sed 's/^# \{0,1\}//'
 
 install:
 	./install.sh --prefix=$(PREFIX) $(if $(DESTDIR),--destdir=$(DESTDIR)) --menudir=$(MENUDIR) $(APPS_ONLY)
+
+uninstall:
+	./uninstall.sh --prefix=$(PREFIX) --menudir=$(MENUDIR) $(APPS_ONLY)
 
 # Los datos que comparten todas las apps.  No dependen de cuáles estén instaladas: el menú nombra
 # a todas las de apps.txt y muestra las que encuentre.
