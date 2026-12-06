@@ -24,7 +24,7 @@ for sh in sh dash bash; do
     $sh -n install.sh && ok "install.sh: sintaxis con $sh" || fail "install.sh: sintaxis con $sh"
     $sh -n uninstall.sh && ok "uninstall.sh: sintaxis con $sh" || fail "uninstall.sh: sintaxis con $sh"
 done
-for f in tools/menu.sh packaging/debian/build-debs.sh tests/test_suite.sh; do
+for f in tools/menu.sh tools/app-uninstall.sh packaging/debian/build-debs.sh tests/test_suite.sh; do
     sh -n "$f" && ok "$f: sintaxis" || fail "$f: sintaxis"
 done
 ./install.sh --help | grep -q 'Uso:' && ok "install.sh --help" || fail "install.sh --help"
@@ -97,6 +97,29 @@ uleft=$(find $H -type f | wc -l)
 [ "$uleft" -eq 0 ] && ok "uninstall.sh --purge: archivos de usuario borrados" || fail "uninstall.sh --purge deja $uleft"
 echo n | XDG_CONFIG_HOME= HOME=$H ./uninstall.sh --prefix=$P --menudir=$tmp/menus >/dev/null \
     && ok "uninstall.sh sin nada instalado" || fail "uninstall.sh sin nada instalado"
+
+# Lo compartido (~/.config/sculptor-astro-soft): solo lo borra la suite entera, y no con --keep-shared
+inst() {   # app: una app «instalada» a mano y sus archivos de usuario
+    mkdir -p $P/bin $P/share/$1 $H/.config/$1 $H/.config/sculptor-astro-soft
+    touch $P/bin/$1 $P/share/$1/f $H/.config/$1/c; echo es > $H/.config/sculptor-astro-soft/idioma
+}
+U="env XDG_CONFIG_HOME= XDG_DATA_HOME= XDG_CACHE_HOME= HOME=$H ./uninstall.sh --prefix=$P --menudir=$tmp/menus -y"
+inst photometria; inst mechanica
+$U --purge photometria >/dev/null
+[ ! -e $H/.config/photometria ] && [ -f $H/.config/sculptor-astro-soft/idioma ] \
+    && ok "uninstall.sh de una app con --purge: borra sus archivos, no lo compartido" \
+    || fail "uninstall.sh de una app con --purge tocó lo compartido"
+$U --purge --keep-shared >/dev/null
+[ ! -e $H/.config/mechanica ] && [ -f $H/.config/sculptor-astro-soft/idioma ] \
+    && ok "uninstall.sh --keep-shared: conserva lo compartido" || fail "uninstall.sh --keep-shared"
+
+# El uninstall.sh común de las apps (tools/app-uninstall.sh): nunca toca lo compartido, ni con --purge
+inst photometria
+sed 's/^APP=app$/APP=photometria/; s/^NAME=App$/NAME=Photometria/' tools/app-uninstall.sh > $tmp/app-uninstall.sh
+env XDG_CONFIG_HOME= XDG_DATA_HOME= XDG_CACHE_HOME= HOME=$H sh $tmp/app-uninstall.sh --prefix $P -y --purge >/dev/null
+[ ! -e $P/bin/photometria ] && [ ! -e $H/.config/photometria ] && [ -f $H/.config/sculptor-astro-soft/idioma ] \
+    && ok "uninstall.sh de la app: borra la app y sus archivos, no lo compartido" \
+    || fail "uninstall.sh de la app"
 rm -rf "$tmp"
 
 [ $fails -eq 0 ] && { echo "Todo bien."; exit 0; }

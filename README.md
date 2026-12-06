@@ -95,23 +95,31 @@ cd observatorium
 
 `uninstall.sh` muestra todo lo que va a borrar y pregunta antes de hacerlo:
 
-- **Las apps:** de cada una borra el programa, sus datos, traducciones, documentación, ícono y entrada del menú.
-  No necesita las fuentes: cada cosa se borra por nombre, así que alcanza con el repo de la suite.
+- **Las apps:** de cada una borra el programa, sus datos, traducciones, documentación, ícono y entrada del menú. Usa
+  el `uninstall.sh` de la app si lo tiene; si no, borra lo mismo por nombre, así que alcanza con el repo de la suite.
 - **Los datos comunes y el menú de la suite:** se borran solo si no queda ninguna app de la suite instalada en ese
   PREFIX. Si desinstalás algunas, las demás siguen andando.
 
-Después pregunta si borra también **tus archivos de usuario**: configuración, registros y lo que guardaron las apps.
-Están en `~/.config/‹app›`, `~/.local/share/‹app›` y `~/.cache/‹app›`, y si no queda ninguna app, también en
-`~/.config/sculptor-astro-soft/`, donde están el idioma y el perfil del observador. Ahí hay cosas como catálogos
-bajados, integraciones de Mechanica u observaciones de Heliographia y Selenographia. El script muestra cuánto ocupa
-cada carpeta. **Por omisión se conservan**, así una instalación nueva los vuelve a usar.
+Después hace **dos preguntas**, y por omisión conserva todo (así una instalación nueva los vuelve a usar):
+
+1. **Los archivos de cada app:** observaciones, preferencias, catálogos bajados, integraciones, caché
+   (`~/.local/share/‹app›`, `~/.config/‹app›`, `~/.cache/‹app›`).
+2. **Lo compartido por todas las apps:** `~/.config/sculptor-astro-soft/`, con el idioma y el perfil del observador
+   (sitios y equipo). Solo se pregunta si no queda ninguna app de la suite instalada.
+
+Lo compartido solo lo ofrece borrar este script, el de la suite. El `uninstall.sh` de cada app borra únicamente esa
+app y pregunta solo por sus archivos.
+
+Con `--prefix=$HOME/.local`, la carpeta de datos que instala cada app es la misma donde guarda tus observaciones: si
+las conservás, se borra solo lo que instaló la app.
 
 ```sh
 ./uninstall.sh photometria                 # solo algunas
 ./uninstall.sh --prefix=$HOME/.local       # las que instalaste en tu carpeta (el mismo --prefix de install.sh)
 ./uninstall.sh -n                          # solo muestra qué borraría
 ./uninstall.sh -y                          # sin preguntar; los archivos de usuario se conservan
-./uninstall.sh -y --purge                  # sin preguntar, y borra también los archivos de usuario
+./uninstall.sh -y --purge                  # sin preguntar, y borra también tus archivos y lo compartido
+./uninstall.sh -y --purge --keep-shared    # borra tus archivos de las apps, pero conserva lo compartido
 ./uninstall.sh --help
 ```
 
@@ -136,7 +144,8 @@ Mientras las apps no publiquen versiones con tag, la versión del paquete lleva 
 |---|---|
 | `apps.txt` | cada app con su versión y la ref (tag o commit) probada en conjunto |
 | `install.sh` | el instalador (sh de POSIX) |
-| `uninstall.sh` | el desinstalador: las apps, los datos comunes y, si se quiere, los archivos de usuario |
+| `uninstall.sh` | el desinstalador: las apps, los datos comunes y, si se quiere, los archivos de usuario y lo compartido |
+| `tools/app-uninstall.sh` | la copia de referencia del `uninstall.sh` de cada app (módulo común, idéntico en todas salvo `APP=` y `NAME=`) |
 | `Makefile` | `make dist`, `make install-data`, `make uninstall`, `make deb`, `make check` |
 | `data/` | lo común: las fuentes (Marcellus SC, EB Garamond, con su OFL), el ícono de la constelación de Sculptor y el `.directory` del menú |
 | `tools/menu.sh` | arma el menú XDG «Sculptor Astro Soft» desde `apps.txt` |
