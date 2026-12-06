@@ -28,8 +28,8 @@ Uso: ./install.sh [opciones] [app ...]
 
 Instala las apps de Sculptor Observatorium (todas, o las que se nombren) en un mismo PREFIX:
 verifica las dependencias, baja cada app en la versión de apps.txt, la compila, corre sus
-pruebas y la instala, y después instala los datos comunes (fuentes, ícono y el menú
-«Sculptor Astro Soft»).
+pruebas y la instala, y después instala los datos comunes (fuentes, ícono y el grupo
+«Sculptor Observatorium» del menú).
 
   ./install.sh                          todas en /usr/local
   ./install.sh photometria astrographia solo esas dos
@@ -324,7 +324,7 @@ for a in $APPS; do
 done
 
 if [ $INSTALL_DATA = 1 ]; then
-    step "Datos comunes en $DESTDIR$PREFIX/share/sculptor-astro-soft y el menú «Sculptor Astro Soft»"
+    step "Datos comunes en $DESTDIR$PREFIX/share/sculptor-astro-soft y el grupo «Sculptor Observatorium» del menú"
     $SUDO $MAKE -C "$HERE" -s install-data PREFIX="$PREFIX" MENUDIR="$MENUDIR" \
         ${DESTDIR:+DESTDIR="$DESTDIR"} || die "fallaron los datos comunes"
 fi
