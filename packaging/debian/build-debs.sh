@@ -67,6 +67,12 @@ for a in $APPS; do
         echo "Installed-Size: $(du -sk "$root/usr" | cut -f1)"
         echo "Depends: $deps"
         echo "Recommends: curl"
+        old=$(former_name "$a")
+        if [ -n "$old" ]; then   # cambió de nombre: este paquete reemplaza al del nombre viejo
+            echo "Replaces: sculptor-$old"
+            echo "Breaks: sculptor-$old"
+            echo "Provides: sculptor-$old"
+        fi
         echo "Section: science"
         echo "Priority: optional"
         echo "Homepage: $HOMEPAGE/$a"

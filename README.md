@@ -20,7 +20,7 @@ todas en el mismo lugar, el tarball para instalar sin red, los datos comunes y l
 |---|---|---|
 | [Uranographia](https://github.com/sculptor-astro-soft/uranographia) | mapas estelares estilo atlas clásico + SkyView | `uranographia-android` |
 | [Photometria](https://github.com/sculptor-astro-soft/photometria) | procesamiento: calibración, alineado, apilado, fotometría, extinción | — |
-| [Astrographia](https://github.com/sculptor-astro-soft/astrographia) | astrometría, reportes ADES al MPC, órbitas; resuelve placas (WCS) | — |
+| [Astrometria](https://github.com/sculptor-astro-soft/astrometria) | astrometría, reportes ADES al MPC, órbitas; resuelve placas (WCS) | — |
 | [Heliographia](https://github.com/sculptor-astro-soft/heliographia) | manchas solares, número de Wolf, fichas selladas | `wolfcounter-android` |
 | [Selenographia](https://github.com/sculptor-astro-soft/selenographia) | la Luna: efeméride, mapa con libración y nombres IAU, observaciones | — |
 | [Planetographia](https://github.com/sculptor-astro-soft/planetographia) | videos planetarios: calidad de cuadros, alineado, apilado, wavelets | `planetary-android` |
@@ -31,7 +31,7 @@ todas en el mismo lugar, el tarball para instalar sin red, los datos comunes y l
 Son una suite porque comparten el diseño y unos módulos idénticos: la pantalla de inicio con el medallón de cada
 una (dorado sobre azul noche, el aro de astrolabio, Marcellus SC y EB Garamond), la barra de íconos de 20 px, la
 ventana GTK2 clásica con visión nocturna y F1, el idioma elegido una vez para todas (es, en, fr, pt) y el perfil
-del observador compartido en `~/.config/sculptor-astro-soft/`. Y se pasan trabajo: Astrographia escribe el WCS que
+del observador compartido en `~/.config/sculptor-astro-soft/`. Y se pasan trabajo: Astrometria escribe el WCS que
 usan Photometria y Uranographia; Planetographia apila para Selenographia, Heliographia y Photometria; Uranographia
 arma los campos; Ephemerides planifica la noche.
 
@@ -51,7 +51,7 @@ pruebas y la instala en `/usr/local` (con `sudo` para ese paso si hace falta), y
 el menú **Sculptor Astro Soft**, que agrupa todas las apps.
 
 ```sh
-./install.sh photometria astrographia      # solo algunas
+./install.sh photometria astrometria      # solo algunas
 ./install.sh --prefix=$HOME/.local         # en tu carpeta, sin root
 ./install.sh -j4                           # compilar con 4 trabajos
 ./install.sh --list                        # las apps, su versión y qué hay en src/
