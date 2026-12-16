@@ -95,6 +95,12 @@ installed() { [ -e "$PREFIX/bin/$1" ] || [ -e "$S/$1" ] || [ -e "$S/applications
 if [ -n "$CHOSEN" ]; then TARGETS=$CHOSEN; else TARGETS=$ALL_APPS; fi
 GONE=""
 for a in $TARGETS; do installed "$a" && GONE="$GONE $a"; done
+# Las apps que cambiaron de nombre (ver apps.txt): si quedó instalada la versión vieja, se va con la nueva
+RENAMED="astrometria:astrographia"
+for r in $RENAMED; do
+    new=${r%%:*}; old=${r#*:}
+    case " $(echo $TARGETS) " in *" $new "*) installed "$old" && GONE="$GONE $old" ;; esac
+done
 # ¿Quedan apps después? Si no, se van también los datos comunes de la suite.
 REST=""
 for a in $ALL_APPS; do
@@ -142,6 +148,9 @@ fi
 # Los archivos personales que se consideran: los de las apps que se van y, si se desinstala todo (sin nombrar
 # apps), los de todas las apps de la suite, aunque se hayan desinstalado antes.
 if [ -n "$CHOSEN" ]; then UAPPS=$GONE; else UAPPS=$ALL_APPS; fi
+for r in $RENAMED; do   # los archivos del nombre viejo: después de la mudanza son enlaces a los del nuevo
+    case " $(echo $UAPPS) " in *" ${r%%:*} "*) UAPPS="$UAPPS ${r#*:}" ;; esac
+done
 
 user_dirs() {   # los archivos personales que existen
     for a in $UAPPS; do

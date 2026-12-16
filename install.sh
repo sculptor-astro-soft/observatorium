@@ -32,7 +32,7 @@ pruebas y la instala, y después instala los datos comunes (fuentes, ícono y el
 «Sculptor Astro Soft»).
 
   ./install.sh                          todas en /usr/local
-  ./install.sh photometria astrographia solo esas dos
+  ./install.sh photometria astrometria solo esas dos
   ./install.sh --prefix=$HOME/.local    en tu carpeta, sin root
 
 Opciones:
@@ -322,6 +322,32 @@ for a in $APPS; do
     $SUDO $MAKE -C "$SRCDIR/$a" install PREFIX="$PREFIX" ${DESTDIR:+DESTDIR="$DESTDIR"} \
         || die "$a: falló la instalación"
 done
+
+# Las apps que cambiaron de nombre (ver apps.txt): al instalar la nueva se saca la versión vieja. Los archivos del
+# usuario (~/.config, ~/.local/share y ~/.cache de la vieja) no se tocan: la app nueva los muda la primera vez que se
+# abre y deja un enlace en el lugar viejo.
+RENAMED="astrometria:astrographia"
+if [ -z "$DESTDIR" ]; then
+    for r in $RENAMED; do
+        new=${r%%:*}; old=${r#*:}
+        case " $(echo $APPS) " in *" $new "*) ;; *) continue ;; esac
+        S=$PREFIX/share
+        [ -e "$PREFIX/bin/$old" ] || [ -e "$S/applications/$old.desktop" ] || continue
+        step "$old: es la versión anterior de $new (cambió de nombre); la saco"
+        UDATA=${XDG_DATA_HOME:-$HOME/.local/share}/$old
+        for f in "$PREFIX/bin/$old" "$S/$old" "$S/doc/$old" "$S/applications/$old.desktop" \
+                 "$S"/icons/hicolor/*/apps/"$old".png "$S"/icons/hicolor/*/apps/"$old".svg \
+                 "$S"/locale/*/LC_MESSAGES/"$old".mo; do
+            [ -e "$f" ] || [ -L "$f" ] || continue
+            # con --prefix=$HOME/.local, $S/$old es también la carpeta de los datos del usuario: no se toca
+            if [ "$f" = "$S/$old" ] && [ -d "$UDATA" ] && [ "$(cd "$f" && pwd -P)" = "$(cd "$UDATA" && pwd -P)" ]; then
+                say "  $f tiene también tus datos: se deja"; continue
+            fi
+            $SUDO rm -rf -- "$f" && say "  borrado $f"
+        done
+        say "  tus archivos de $old (configuración, órbitas, caché) no se tocan: $new los muda al abrirse."
+    done
+fi
 
 if [ $INSTALL_DATA = 1 ]; then
     step "Datos comunes en $DESTDIR$PREFIX/share/sculptor-astro-soft y el menú «Sculptor Astro Soft»"

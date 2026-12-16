@@ -6,6 +6,8 @@ DESC_TXT=$TOP/packaging/descriptions.txt
 SUITE_VERSION=$(cat "$TOP/VERSION")
 
 all_apps()  { awk '!/^[ \t]*#/ && NF >= 3 { print $1 }' "$APPS_TXT"; }
+# El nombre anterior de una app que cambió de nombre (vacío si no cambió); ver apps.txt
+former_name() { case $1 in astrometria) echo astrographia ;; esac; }
 app_field() { awk -v a="$1" -v f="$2" '!/^[ \t]*#/ && $1 == a { print $f; exit }' "$APPS_TXT"; }
 
 # resumen y descripción de packaging/descriptions.txt

@@ -7,10 +7,13 @@
 #
 # Una versión de la suite es una combinación de estas líneas que compila, pasa las pruebas y se instala junta.
 # El orden es el de instalación.  Las líneas que empiezan con # no cuentan.
+#
+# Apps que cambiaron de nombre (install.sh saca la versión vieja; uninstall.sh y los paquetes la reconocen):
+#   astrometria se llamaba astrographia hasta la 0.10 (16-dic-2026)
 
 uranographia     0.2       d368391c73673d3a0b06f4d4ffc4350693321f7d
 photometria      0.9.2     9319132abb69c62f66cd3b796fdf6b53f3483e5a
-astrographia     0.6       b5e3bd04eaada34056ce6892d88cbd1d103c23e4
+astrometria      0.10      700fecfde66862bb40b300f30c9ee2448ca95e73
 heliographia     0.1-dev   a8105fd1ae15b11c554cc3bec422080471a96b50
 selenographia    0.1-dev   4cd45c80f9b7b4ec194d6aab9a75a9086585bdb3
 planetographia   0.1-dev   3043102c5d479e0fdf864bafd4e240411ed16dda
