@@ -131,8 +131,13 @@ build_libpng()   { configure_host; make -j"$JOBS"; make install; }
 build_libffi()   { configure_host --disable-docs; make -j"$JOBS"; make install; }
 
 build_wininconv() {
-    make CC=$CC AR=$AR RANLIB=$RANLIB DLLWRAP="$HOST-dllwrap" CFLAGS="$CFLAGS $CPPFLAGS" -j"$JOBS" \
-        iconv.dll libiconv.a
+    # De a uno: las dos metas compilan el mismo win_iconv.o (una con -DMAKE_DLL), y en paralelo el .o de
+    # libiconv.a salía mezclado (la tabla de símbolos de una compilación y el código de la otra: iconv()
+    # apuntaba 16 bytes antes de la función, y las apps se caían al traducir el primer texto).
+    for t in iconv.dll libiconv.a; do
+        rm -f win_iconv.o
+        make CC=$CC AR=$AR RANLIB=$RANLIB DLLWRAP="$HOST-dllwrap" CFLAGS="$CFLAGS $CPPFLAGS" $t
+    done
     mkdir -p "$PREFIX/bin" "$PREFIX/lib" "$PREFIX/include"
     cp iconv.dll "$PREFIX/bin/"; cp libiconv.a "$PREFIX/lib/libiconv.dll.a"; cp iconv.h "$PREFIX/include/"
 }
