@@ -3,8 +3,8 @@
 Las apps de escritorio de Sculptor Astro Soft en **Windows 7 en adelante** (7, 8, 8.1, 10 y 11). Se compila todo
 desde Linux, con MinGW-w64: no hace falta una PC con Windows para compilar, solo para probar.
 
-**Estado:** la pila de GTK2 compila y el programa de prueba está listo. Las apps todavía no compilan para Windows:
-falta el módulo común `core/sas_compat` (ver el plan en el documento del proyecto, `windows-port.md`).
+**Estado:** la pila de GTK2 compila y el programa de prueba anda en Windows 7. Las apps pasan a Windows de a una,
+con el módulo común `core/sas_compat` y su `make windows`; la primera es Heliographia.
 
 ## Por qué una pila propia
 
@@ -38,7 +38,13 @@ sudo apt install gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools autoconf 
 pip install meson ninja
 sh windows/build-deps.sh          # la pila, en windows/build/i686/root (unos 6 minutos)
 sh windows/make-test.sh           # el programa de prueba: windows/build/i686/sas-prueba-win7-i686.zip
+sh windows/make-app.sh heliographia   # una app: windows/build/i686/heliographia-win7-i686.zip
 ```
+
+`make-app.sh` compila la app de `src/<app>` (o de la carpeta que se le pase) con su `make windows` y arma el zip:
+`bin\` (la app, `test_core.exe` y las DLL), el tema de Windows, `share\<app>\` (su carpeta `data`), y en
+`share\locale\` sus traducciones y las de GTK en los mismos idiomas. `pruebas.cmd` corre las pruebas del
+núcleo en Windows. `check-dlls.sh` revisa que nada pida una DLL o una función que Windows 7 no tenga.
 
 `ARCH=x86_64` arma la versión de 64 bits (necesita `gcc-mingw-w64-x86-64`). La de 32 bits anda en todas las
 versiones de Windows, también en las de 64.
