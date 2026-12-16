@@ -37,6 +37,8 @@ pango       1.40.14    p/pango1.0/pango1.0_1.40.14.orig.tar.xz
 atk         2.36.0     a/atk1.0/atk1.0_2.36.0.orig.tar.xz
 gdkpixbuf   2.36.11    g/gdk-pixbuf/gdk-pixbuf_2.36.11.orig.tar.xz
 gtk         2.24.33    g/gtk+2.0/gtk+2.0_2.24.33.orig.tar.xz
+mbedtls     2.28.8     universe/m/mbedtls/mbedtls_2.28.8.orig.tar.gz
+curl        8.5.0      c/curl/curl_8.5.0.orig.tar.gz
 "
 
 say() { printf '\n==> %s\n' "$*"; }
@@ -89,7 +91,8 @@ fetch() {   # nombre origen -> deja las fuentes en $WORK/src/nombre
             cp -R "$SRC/$name.git/." "$d/" ;;
         *)
             f=$SRC/$(basename "$from")
-            [ -f "$f" ] || curl -fsSL --retry 2 -o "$f" "$UBUNTU/$from" || die "no pude bajar $from"
+            case $from in universe/*) url=${UBUNTU%/main}/$from ;; *) url=$UBUNTU/$from ;; esac
+            [ -f "$f" ] || curl -fsSL --retry 2 -o "$f" "$url" || die "no pude bajar $from"
             tar xf "$f" -C "$d" --strip-components=1 ;;
     esac
     if grep -q " $(basename "$from")$" "$HERE/SHA256SUMS" 2>/dev/null; then
@@ -207,6 +210,29 @@ build_gtk() {
     configure_host --with-gdktarget=win32 --disable-cups --disable-papi --disable-introspection \
         --disable-gtk-doc --disable-man --disable-glibtest --enable-explicit-deps=no
     make -j"$JOBS" SRC_SUBDIRS="gdk gtk modules"; make install SRC_SUBDIRS="gdk gtk modules"
+}
+
+build_mbedtls() {
+    # el TLS de curl.exe, estático: no depende del de Windows 7 (que trae TLS 1.2 apagado)
+    make -j"$JOBS" CC=$CC AR=$AR WINDOWS=1 CFLAGS="$CFLAGS $CPPFLAGS -I../include" lib
+    mkdir -p "$WORK/static/lib" "$WORK/static/include"
+    cp library/libmbedtls.a library/libmbedx509.a library/libmbedcrypto.a "$WORK/static/lib/"
+    cp -R include/mbedtls include/psa "$WORK/static/include/"
+}
+
+build_curl() {
+    # curl.exe para las descargas de catálogos y órbitas (Windows 7 no trae curl): estático, con mbedTLS.
+    # Las apps lo buscan junto a ellas (bin\curl.exe), con los certificados en bin\curl-ca-bundle.crt.
+    ./configure --host=$HOST --prefix="$WORK/static" --disable-shared --enable-static \
+        --with-mbedtls="$WORK/static" --without-zlib --without-brotli --without-zstd --without-libpsl \
+        --without-libidn2 --without-nghttp2 --without-librtmp --without-libssh2 --disable-ldap --disable-ldaps \
+        --disable-rtsp --disable-dict --disable-telnet --disable-tftp --disable-pop3 --disable-imap --disable-smtp \
+        --disable-gopher --disable-mqtt --disable-smb --disable-manual --disable-docs \
+        --disable-pthreads LDFLAGS="$LDFLAGS -static" LIBS="-lbcrypt -lcrypt32 -lws2_32"
+    make -j"$JOBS" -C lib; make -j"$JOBS" -C src
+    mkdir -p "$PREFIX/bin"
+    cp src/curl.exe "$PREFIX/bin/"
+    $HOST-strip "$PREFIX/bin/curl.exe"
 }
 
 ONLY=" $* "

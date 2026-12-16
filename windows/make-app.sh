@@ -5,7 +5,7 @@
 #
 # La app se compila con su `make windows WINROOT=…` (necesita core/sas_compat en la app); por omisión, la de
 # src/<app> (la que baja install.sh --fetch).  El zip tiene la estructura del programa de prueba:
-#   bin\         la app, sus pruebas (test_core.exe) y las DLL de la pila
+#   bin\         la app, sus pruebas, las DLL de la pila y curl.exe con los certificados
 #   lib\gtk-2.0\ el motor del tema de Windows;  etc\gtk-2.0\gtkrc  el tema
 #   share\<app>\ los datos de la app (su carpeta data\);  share\locale\  las traducciones de la app y de GTK
 #   share\themes\
@@ -38,12 +38,27 @@ rm -rf "$OUT"; mkdir -p "$OUT/bin" "$OUT/etc/gtk-2.0" "$OUT/lib/gtk-2.0/2.10.0/e
     "$OUT/share/$APP" "$OUT/share/locale"
 
 cp "$B/$APP.exe" "$OUT/bin/"
-[ -f "$B/test_core.exe" ] && cp "$B/test_core.exe" "$OUT/bin/"
+# las pruebas: build-win/tests/*.exe (o build-win/test_core.exe, como Heliographia)
+TESTS=
+for t in "$B"/test_core.exe "$B"/tests/*.exe; do
+    [ -f "$t" ] || continue
+    cp "$t" "$OUT/bin/"; TESTS="$TESTS $(basename "$t")"
+done
 
 # las DLL de la pila (todas: GTK carga algunas recién al usarlas) y la de soporte de GCC
 cp "$PREFIX"/bin/*.dll "$OUT/bin/"
 GCCDLL=$($HOST-gcc -print-file-name=libgcc_s_dw2-1.dll)
 [ -f "$GCCDLL" ] && cp "$GCCDLL" "$OUT/bin/"
+# g_spawn de GLib los necesita en Windows; curl.exe para las descargas (Windows 7 no lo trae), con los
+# certificados de las autoridades (los de Mozilla, del paquete ca-certificates de Debian/Ubuntu)
+for e in gspawn-win32-helper.exe gspawn-win32-helper-console.exe curl.exe; do
+    [ -f "$PREFIX/bin/$e" ] && cp "$PREFIX/bin/$e" "$OUT/bin/"
+done
+CA=${CA_BUNDLE:-/etc/ssl/certs/ca-certificates.crt}
+if [ -f "$OUT/bin/curl.exe" ]; then
+    [ -f "$CA" ] || { echo "Faltan los certificados para curl ($CA; Debian/Ubuntu: apt install ca-certificates)"; exit 1; }
+    cp "$CA" "$OUT/bin/curl-ca-bundle.crt"
+fi
 cp "$PREFIX"/lib/gtk-2.0/2.10.0/engines/*.dll "$OUT/lib/gtk-2.0/2.10.0/engines/"
 cp -R "$PREFIX/share/themes/MS-Windows" "$PREFIX/share/themes/Raleigh" "$OUT/share/themes/"
 printf 'gtk-theme-name = "MS-Windows"\r\n' > "$OUT/etc/gtk-2.0/gtkrc"
@@ -67,15 +82,18 @@ sed -i 's/$/\r/' "$OUT"/*.txt
 $HOST-strip "$OUT"/bin/*.exe "$OUT"/bin/*.dll "$OUT"/lib/gtk-2.0/2.10.0/engines/*.dll
 sh "$HERE/check-dlls.sh" "$OUT"
 
-printf '@echo off\r\n"%%~dp0bin\\test_core.exe"\r\npause\r\n' > "$OUT/pruebas.cmd"
+{   printf '@echo off\r\n'
+    for t in $TESTS; do printf '"%%~dp0bin\\%s"\r\n' "$t"; done
+    printf 'pause\r\n'
+} > "$OUT/pruebas.cmd"
 
 cat > "$OUT/LEEME.txt" <<EOF
 $APP para Windows 7 en adelante (prueba)
 
 1. Descomprimir la carpeta en cualquier lugar (también un pendrive).
 2. Abrir bin\\$APP.exe.
-3. pruebas.cmd corre las pruebas del núcleo (bin\\test_core.exe) en una ventana de comandos:
-   tiene que terminar con «0 fallas».
+3. pruebas.cmd corre las pruebas del programa en una ventana de comandos: cada una tiene que
+   terminar sin fallas.
 
 No instala nada ni toca el registro. Para borrarlo, borrar la carpeta. Lo que guarda la app (observaciones,
 registros) queda en %LOCALAPPDATA%\\$APP; el idioma, en %LOCALAPPDATA%\\sculptor-astro-soft.

@@ -9,3 +9,5 @@ ca74a0dace179a8422187671aee97dd3892b53e168627145271cad5b5ac81307  libpng1.6_1.6.
 90af1beaa7bf9e4c52db29ec251ec4fd0a8f2cc185d521ad1f88d01b3a6a17e3  pango1.0_1.40.14.orig.tar.xz
 da66d6fd6e40aee70f7bd02e4f8f76fc3f006ec879d346bae6a723025cfbdde7  pixman_0.38.4.orig.tar.gz
 80c481411a4fe8463aeb8270149a0e80bb9eaf7da44132b6e16f2b5af01bc899  zlib_1.2.11.dfsg.orig.tar.gz
+edfe26dbc923a1d94aa53153d25b74f5dd51e89bfd222a6945eadec031fc9eb2  mbedtls_2.28.8.orig.tar.gz
+05fc17ff25b793a437a0906e0484b82172a9f4de02be5ed447e0cab8c3475add  curl_8.5.0.orig.tar.gz

@@ -7,9 +7,9 @@ set -e
 OUT=$1
 ARCH=${ARCH:-i686}
 HOST=$ARCH-w64-mingw32
-FILES=$(ls "$OUT"/bin/*.exe "$OUT"/bin/*.dll "$OUT"/lib/gtk-2.0/2.10.0/engines/*.dll 2>/dev/null)
+FILES=$(ls "$OUT"/bin/*.exe "$OUT"/bin/*.dll "$OUT"/lib/gtk-2.0/2.10.0/engines/*.dll 2>/dev/null || true)
 
-SYSTEM="KERNEL32 USER32 GDI32 ADVAPI32 SHELL32 ole32 OLEAUT32 WS2_32 IMM32 COMCTL32 COMDLG32 WINSPOOL USP10 MSIMG32 \
+SYSTEM="KERNEL32 USER32 GDI32 ADVAPI32 SHELL32 ole32 OLEAUT32 WS2_32 IMM32 COMCTL32 COMDLG32 WINSPOOL USP10 MSIMG32 bcrypt CRYPT32 \
 IPHLPAPI DNSAPI gdiplus msvcrt WINMM SHLWAPI DWMAPI UxTheme"
 missing=
 for f in $FILES; do
