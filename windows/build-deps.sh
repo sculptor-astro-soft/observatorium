@@ -179,6 +179,10 @@ build_cairo() {
 }
 
 build_pango() {
+    # Uniscribe (Script*) tiene que salir de usp10.dll: la libgdi32.a de MinGW también las trae, porque
+    # en Windows 8+ gdi32.dll las reexporta, y con -lgdi32 primero la DLL no arranca en Windows 7
+    # («ScriptIsComplex no se encuentra en GDI32.dll»).
+    sed -i 's/-lgdi32 -lusp10/-lusp10 -lgdi32/' pango/Makefile.in
     configure_host --with-cairo --disable-introspection --disable-gtk-doc --disable-doc-cross-references
     make -j"$JOBS"; make install
 }
