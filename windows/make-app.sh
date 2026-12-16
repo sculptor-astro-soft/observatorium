@@ -82,7 +82,9 @@ sed -i 's/$/\r/' "$OUT"/*.txt
 $HOST-strip "$OUT"/bin/*.exe "$OUT"/bin/*.dll "$OUT"/lib/gtk-2.0/2.10.0/engines/*.dll
 sh "$HERE/check-dlls.sh" "$OUT"
 
-{   printf '@echo off\r\n'
+# las pruebas que leen archivos del repositorio (tests/data) los encuentran al lado, como en Linux
+[ -d "$SRC/tests/data" ] && mkdir -p "$OUT/tests" && cp -R "$SRC/tests/data" "$OUT/tests/"
+{   printf '@echo off\r\ncd /d "%%~dp0"\r\n'
     for t in $TESTS; do printf '"%%~dp0bin\\%s"\r\n' "$t"; done
     printf 'pause\r\n'
 } > "$OUT/pruebas.cmd"
