@@ -2,7 +2,7 @@
 # packaging/debian/build-debs.sh [app ...] — paquetes Debian/Ubuntu de la suite, en dist/deb/:
 #   sculptor-<app>_<versión>-1_<arq>.deb   cada app, instalada en /usr
 #   sculptor-observatorium_<suite>-1_all.deb   el metapaquete: los datos comunes (fuentes, ícono,
-#       menú «Sculptor Astro Soft») y Depends de todas las apps, en la versión de apps.txt
+#       grupo «Sculptor Observatorium» del menú) y Depends de todas las apps, en la versión de apps.txt
 #
 # Paquetes binarios armados con dpkg-deb, sin debian/ de fuentes: compila, prueba e instala cada
 # app en un DESTDIR.  No hace falta root.  Uso: make deb (o make deb APPS_ONLY="photometria").
