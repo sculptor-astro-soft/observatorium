@@ -151,6 +151,8 @@ Mientras las apps no publiquen versiones con tag, la versión del paquete lleva 
 | `tools/menu.sh` | arma el menú XDG «Sculptor Astro Soft» desde `apps.txt` |
 | `tools/sculptor_icon.py` | dibuja el ícono de la constelación (`make icon`, necesita `rsvg-convert`) |
 | `packaging/` | los paquetes Debian y sus descripciones |
+| `windows/` | la pila de GTK2 para Windows 7 y el zip de cada app (ver `windows/README.md`) |
+| `bsd/` | FreeBSD y los otros BSD: `sas-bsd.mk` (común a todas las apps), `check-app.sh` y la guía (`bsd/README.md`) |
 | `tests/` | `make check` |
 
 Los datos comunes se instalan en `PREFIX/share/sculptor-astro-soft/` (`fonts/`, `icons/`), el ícono en el tema
