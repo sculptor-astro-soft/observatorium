@@ -60,19 +60,24 @@ sh windows/make-installer.sh astrometria ../astrometria
 # → windows/build/i686/astrometria-0.10-setup-win7-i686.exe
 ```
 
-- **Dónde instala**: en «Archivos de programa\Sculptor Astro Soft\<Nombre>».
-- **Accesos**: en el menú Inicio, el de la app y el de sus pruebas; en el escritorio, si se elige.
-- **Desinstalar**: la app aparece en «Agregar o quitar programas». El desinstalador no toca lo que guarda la app en
-  `%LOCALAPPDATA%`.
-- **Idiomas del instalador**: español, inglés, francés y portugués.
+- **Dónde instala**: en «Archivos de programa\Sculptor Observatorium\<Nombre>».
+- **Accesos**: en la carpeta «Sculptor Observatorium» del menú Inicio, la de la suite; en el escritorio, si se elige.
+- **Desinstalar**: la app aparece en «Agregar o quitar programas», con la clave «Sculptor Observatorium <Nombre>».
+  Al desinstalar pregunta si borra lo que guarda la app en `%LOCALAPPDATA%\<app>` (por omisión no), y nunca toca
+  lo compartido (`%LOCALAPPDATA%\sculptor-astro-soft`). Las carpetas «Sculptor Observatorium» se borran solo si
+  quedan vacías.
+- **Idiomas del instalador**: español, inglés, francés y portugués. Sirve para 32 y 64 bits (`ARCH=x86_64`).
 - **Versión anterior**: si ya estaba instalada, se reemplaza entera, sin dejar DLL viejas.
 - **De dónde salen los datos**: el nombre, de la línea `NAME=` del `uninstall.sh` de la app; la versión, de
   `src/version.h`; el ícono, de `art/icon/<app>.ico`. El script es `windows/app-installer.nsi`, el mismo para
-  todas las apps.
+  todas las apps. Sigue la convención de los instaladores que ya tienen algunas apps (como
+  `tools/windows-installer.nsi` de Mechanica), así el instalador de la suite puede usar las mismas claves sin
+  duplicar entradas.
 
-Cada app puede armarlo sola en GitHub Actions con cada cambio en `main` y publicarlo en una release. El primero es
-Astrometria (`.github/workflows/windows.yml`): baja observatorium, guarda la pila de GTK en caché y corre
-`make-app.sh` y `make-installer.sh`.
+Cada app puede armarlo sola en GitHub Actions con cada cambio en `main` y publicarlo en la release `windows`, con
+los nombres fijos `<app>-win7-setup.exe` y `<app>-win7-i686.zip`. Astrometria lo hace así
+(`.github/workflows/windows.yml`): baja observatorium, guarda la pila de GTK en caché y corre `make-app.sh` y
+`make-installer.sh`.
 
 ## El programa de prueba
 

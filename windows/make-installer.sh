@@ -4,8 +4,9 @@
 #   sh windows/make-installer.sh <app> [carpeta-de-la-app]
 # → windows/build/$ARCH/<app>-<versión>-setup-win7-$ARCH.exe
 #
-# Instala en «Archivos de programa\Sculptor Astro Soft\<Nombre>», con acceso en el menú Inicio, en el escritorio
-# (opcional) y en «Agregar o quitar programas»; el desinstalador no toca lo que guarda la app en %LOCALAPPDATA%.
+# Instala en «Archivos de programa\Sculptor Observatorium\<Nombre>», con acceso en la carpeta «Sculptor
+# Observatorium» del menú Inicio, en el escritorio (opcional) y en «Agregar o quitar programas»; al desinstalar
+# pregunta si borra lo que guarda la app en %LOCALAPPDATA% (por omisión no). Ver windows/app-installer.nsi.
 # Necesita makensis (Debian/Ubuntu: apt install nsis). El script está en windows/app-installer.nsi.
 #
 # El nombre que ve el usuario sale de la línea NAME= del uninstall.sh de la app (el común de la familia) y la
@@ -31,15 +32,13 @@ if [ -z "$VERSION" ]; then
     VERSION=$(sed -n 's/^#define [A-Z_]*VERSION "\([0-9.]*\)".*/\1/p' "$SRC"/src/version.h "$SRC"/ui/version.h 2>/dev/null | head -1)
 fi
 [ -n "$VERSION" ] || { echo "No encuentro la versión de $APP (src/version.h); pasala en VERSION=…"; exit 1; }
-# NSIS pide cuatro números (0.10 → 0.10.0.0); más de dos, se recortan
-VER2=$(echo "$VERSION" | cut -d. -f1-2)
 
 ICON=$(ls "$SRC"/art/icon/"$APP".ico 2>/dev/null | head -1)
 [ -n "$ICON" ] || { echo "Falta art/icon/$APP.ico en $SRC"; exit 1; }
 
 OUT=$WORK/$APP-$VERSION-setup-win7-$ARCH.exe
 makensis -V2 -INPUTCHARSET UTF8 \
-    -DAPP="$APP" -DNAME="$NAME" -DVERSION="$VER2" -DARCH="$ARCH" \
-    -DSRCDIR="$DIR" -DICON="$ICON" -DOUTFILE="$OUT" \
+    -DAPP="$APP" -DNAME="$NAME" -DVERSION="$VERSION" -DARCH="$ARCH" \
+    -DSRC="$DIR" -DICON="$ICON" -DOUT="$OUT" \
     "$HERE/app-installer.nsi"
 echo "$OUT ($(du -h "$OUT" | cut -f1))"
