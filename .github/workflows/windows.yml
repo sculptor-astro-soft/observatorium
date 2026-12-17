@@ -32,7 +32,8 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools autoconf automake libtool \
             gettext autopoint pkg-config zip nsis meson ninja-build bison flex gperf ca-certificates \
-            libglib2.0-dev-bin libgdk-pixbuf2.0-bin gtk-update-icon-cache
+            libglib2.0-dev-bin libgdk-pixbuf2.0-bin gtk-update-icon-cache libgtk2.0-dev
+          # libgtk2.0-dev: algunos Makefile de las apps piden GTK de Linux también para «make windows»
 
       # La pila de GTK2 para Windows 7 tarda unos 6 minutos: se guarda mientras no cambie su receta.
       - name: Pila guardada

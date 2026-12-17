@@ -222,7 +222,11 @@ check_deps() {
 }
 
 step "Dependencias"
-if check_deps; then
+if [ $MODE = fetch ]; then
+    # solo bajar (make dist, el instalador de Windows): alcanza con git, curl o wget
+    have git || have curl || have wget || die "para bajar las apps hace falta git, curl o wget"
+    say "Para bajar: $(have git && echo git || { have curl && echo curl || echo wget; })."
+elif check_deps; then
     say "Está todo: $(pkg-config --modversion gtk+-2.0 2>/dev/null | sed 's/^/GTK /'), $($MAKE --version 2>/dev/null | head -1)."
 else
     exit 1
