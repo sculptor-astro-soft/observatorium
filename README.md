@@ -48,7 +48,7 @@ cd observatorium
 
 `install.sh` verifica las dependencias, baja cada app en la versión de `apps.txt` (a `src/`), la compila, corre sus
 pruebas y la instala en `/usr/local` (con `sudo` para ese paso si hace falta), y después instala los datos comunes y
-el menú **Sculptor Astro Soft**, que agrupa todas las apps.
+el grupo **Sculptor Observatorium** del menú, que reúne todas las apps.
 
 ```sh
 ./install.sh photometria astrometria      # solo algunas
@@ -148,7 +148,7 @@ Mientras las apps no publiquen versiones con tag, la versión del paquete lleva 
 | `tools/app-uninstall.sh` | la copia de referencia del `uninstall.sh` de cada app (módulo común, idéntico en todas salvo `APP=` y `NAME=`) |
 | `Makefile` | `make dist`, `make install-data`, `make uninstall`, `make deb`, `make check` |
 | `data/` | lo común: las fuentes (Marcellus SC, EB Garamond, con su OFL), el ícono de la constelación de Sculptor y el `.directory` del menú |
-| `tools/menu.sh` | arma el menú XDG «Sculptor Astro Soft» desde `apps.txt` |
+| `tools/menu.sh` | arma el grupo «Sculptor Observatorium» del menú XDG desde `apps.txt` |
 | `tools/sculptor_icon.py` | dibuja el ícono de la constelación (`make icon`, necesita `rsvg-convert`) |
 | `packaging/` | los paquetes Debian y sus descripciones |
 | `tests/` | `make check` |
@@ -157,6 +157,18 @@ Los datos comunes se instalan en `PREFIX/share/sculptor-astro-soft/` (`fonts/`, 
 hicolor como `sculptor-astro-soft`, y el menú en `/etc/xdg/menus/applications-merged/` (en `~/.config/menus/` si el
 PREFIX está dentro de tu carpeta; en los BSD, `PREFIX/etc/xdg/`). Las apps aparecen en el submenú y también en sus
 categorías de siempre (Educación, Ciencia...).
+
+## El grupo del menú
+
+Las apps se reúnen en el menú del escritorio en un grupo que se llama como la suite: **Sculptor Observatorium**
+(decidido el 16-dic-2026), como hacen LibreOffice u Office con sus carpetas. En Windows, cuando haya instalador, la
+carpeta del menú Inicio se llama igual. «Sculptor Astro Soft» queda como la firma del autor: la pantalla de inicio,
+«Acerca de», los README y la web.
+
+- Cada app va en el grupo con su nombre solo (`Name=Photometria` en su `.desktop`), sin el prefijo «Sculptor».
+- El nombre del grupo está en `data/sculptor-astro-soft.directory` (`Name=`) y en `tools/menu.sh` (`<Name>`). Los
+  archivos siguen llamándose `sculptor-astro-soft.*`, para que una instalación nueva reemplace a la anterior.
+- `make check` falla si el grupo deja de llamarse «Sculptor Observatorium».
 
 ## Una versión nueva de la suite
 

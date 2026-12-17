@@ -45,6 +45,10 @@ fi
 for a in $(awk '!/^[ \t]*#/ && NF >= 3 { print $1 }' apps.txt); do
     grep -q "<Filename>$a.desktop</Filename>" "$tmp/menu.xml" || fail "menú: falta $a"
 done
+# el grupo del menú se llama como la suite (decidido el 16-dic-2026; ver «El grupo del menú» en el README)
+grep -q '^    <Name>Sculptor Observatorium</Name>$' "$tmp/menu.xml" && grep -q '^Name=Sculptor Observatorium$' \
+    data/sculptor-astro-soft.directory && ok "menú: el grupo se llama «Sculptor Observatorium»" \
+    || fail "menú: el grupo tiene que llamarse «Sculptor Observatorium» (no «Sculptor Astro Soft»)"
 command -v desktop-file-validate >/dev/null 2>&1 && \
     { desktop-file-validate data/sculptor-astro-soft.directory && ok ".directory válido" \
       || fail ".directory inválido"; }
