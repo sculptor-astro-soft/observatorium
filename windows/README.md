@@ -3,8 +3,8 @@
 Las apps de escritorio de Sculptor Astro Soft en **Windows 7 en adelante** (7, 8, 8.1, 10 y 11). Se compila todo
 desde Linux, con MinGW-w64: no hace falta una PC con Windows para compilar, solo para probar.
 
-**Estado:** la pila de GTK2 compila y el programa de prueba anda en Windows 7. Las apps pasan a Windows de a una,
-con el módulo común `core/sas_compat` y su `make windows`; la primera es Heliographia.
+**Estado:** las nueve apps compilan para Windows (`core/sas_compat` y `make windows` en cada una) y se probaron en
+Windows 7; hay un instalador de toda la suite.
 
 ## Por qué una pila propia
 
@@ -39,7 +39,15 @@ pip install meson ninja
 sh windows/build-deps.sh          # la pila, en windows/build/i686/root (unos 6 minutos)
 sh windows/make-test.sh           # el programa de prueba: windows/build/i686/sas-prueba-win7-i686.zip
 sh windows/make-app.sh heliographia   # una app: windows/build/i686/heliographia-win7-i686.zip
+sh install.sh --fetch && sh windows/make-suite.sh   # el instalador de la suite (necesita nsis)
 ```
+
+`make-suite.sh` compila cada app de `apps.txt` (en su ref, de `src/`) con `make-app.sh`, junta todo en una sola
+carpeta (las DLL, el tema y curl una sola vez) y arma con NSIS (`installer.nsi`)
+`SculptorObservatorium-<versión>-win7-i686-setup.exe`: elegir apps, menú Inicio «Sculptor Observatorium», idiomas
+español, inglés, francés y portugués, desinstalador que pregunta aparte por los archivos de las apps y por lo
+compartido. La acción `.github/workflows/windows.yml` lo rearma con cada cambio de `apps.txt` y lo publica en la
+versión «windows» del repo, siempre como `SculptorObservatorium-win7-setup.exe`.
 
 `make-app.sh` compila la app de `src/<app>` (o de la carpeta que se le pase) con su `make windows` y arma el zip:
 `bin\` (la app, `test_core.exe` y las DLL), el tema de Windows, `share\<app>\` (su carpeta `data`), y en
