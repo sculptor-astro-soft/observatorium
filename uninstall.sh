@@ -117,9 +117,10 @@ if [ -z "$GONE" ] && [ $SUITE_DATA = 0 ]; then
 fi
 
 # El usuario dueño de los archivos personales (bajo sudo, el que lo llamó)
-if [ "$(id -u)" = 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
-    UHOME=$(getent passwd "$SUDO_USER" 2>/dev/null | cut -d: -f6)
-    [ -n "$UHOME" ] || UHOME=$(eval echo "~$SUDO_USER")
+CALLER=${SUDO_USER:-${DOAS_USER:-}}             # sudo, o doas (lo habitual en los BSD)
+if [ "$(id -u)" = 0 ] && [ -n "$CALLER" ] && [ "$CALLER" != root ]; then
+    UHOME=$(getent passwd "$CALLER" 2>/dev/null | cut -d: -f6)
+    [ -n "$UHOME" ] || UHOME=$(eval echo "~$CALLER")
 else
     UHOME=$HOME
 fi
@@ -193,10 +194,11 @@ if [ $DRY = 0 ] && [ "$(id -u)" != 0 ]; then
     writable "$S" || need=1
     [ $SUITE_DATA = 1 ] && [ -e "$MENUDIR" ] && { writable "$MENUDIR" || need=1; }
     if [ $need = 1 ]; then
-        command -v sudo >/dev/null 2>&1 || die "no hay permiso para escribir en $PREFIX: correlo como root"
+        ROOT=$(command -v sudo >/dev/null 2>&1 && echo sudo || { command -v doas >/dev/null 2>&1 && echo doas; })
+        [ -n "$ROOT" ] || die "no hay permiso para escribir en $PREFIX: correlo como root"
         say "Hace falta permiso de administrador para $PREFIX."
         case $DATA_MODE in purge) M=--purge ;; *) M=--keep-data ;; esac
-        exec sudo sh "$0" --reexec --src="$SRCDIR" --prefix "$PREFIX" --menudir "$MENUDIR" --yes $M \
+        exec $ROOT sh "$0" --reexec --src="$SRCDIR" --prefix "$PREFIX" --menudir "$MENUDIR" --yes $M \
             --shared=$SHARED_MODE $CHOSEN
     fi
 fi

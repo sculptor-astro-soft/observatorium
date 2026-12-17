@@ -51,7 +51,7 @@ Opciones:
   -h, --help        esta ayuda
 
 Sin red: si ./src ya tiene las fuentes (por ejemplo, del tarball de make dist), se usan esas.
-Si el PREFIX no se puede escribir, la instalación usa sudo (o corré el script como root).
+Si el PREFIX no se puede escribir, la instalación usa sudo o doas (o corré el script como root).
 EOF
 }
 
@@ -311,11 +311,11 @@ targets="$DESTDIR$PREFIX"
 [ $INSTALL_DATA = 1 ] && targets="$targets $DESTDIR$MENUDIR"
 for t in $targets; do
     if ! writable "$t" && [ "$(id -u)" != 0 ]; then
-        have sudo || die "no puedo escribir en $t: corré el script como root (su -) o usá --prefix=\$HOME/.local"
-        SUDO=sudo
+        if have sudo; then SUDO=sudo; elif have doas; then SUDO=doas      # doas: lo habitual en los BSD
+        else die "no puedo escribir en $t: corré el script como root (su -) o usá --prefix=\$HOME/.local"; fi
     fi
 done
-[ -n "$SUDO" ] && say "" && say "Para instalar en $PREFIX uso sudo."
+[ -n "$SUDO" ] && say "" && say "Para instalar en $PREFIX uso $SUDO."
 
 for a in $APPS; do
     step "$a: instalando en $DESTDIR$PREFIX"
