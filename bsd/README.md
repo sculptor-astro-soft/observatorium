@@ -15,6 +15,17 @@ git clone https://github.com/sculptor-astro-soft/observatorium && cd observatori
 
 GhostBSD (FreeBSD con escritorio) sirve igual. Una app sola: `gmake`, `gmake test`, `gmake install`.
 
+## Instalar en NetBSD
+
+```sh
+pkgin install gtk2+ pkg-config gettext-tools gmake git curl
+git clone https://github.com/sculptor-astro-soft/observatorium && cd observatorium
+./install.sh                      # con gmake; instala en /usr/local (pide sudo o doas, o correrlo como root)
+```
+
+GTK y gettext quedan en `/usr/pkg`: `sas-bsd.mk` los busca ahí solo. Con `--prefix=/usr/pkg` las apps quedan junto
+a los paquetes.
+
 ## Qué cambia respecto de Linux
 
 | Qué | En Linux | En los BSD | Dónde se resuelve |
@@ -47,7 +58,9 @@ GhostBSD (FreeBSD con escritorio) sirve igual. Una app sola: `gmake`, `gmake tes
    `NAME=`): acepta doas.
 6. Correr desde observatorium `sh bsd/check-app.sh ../<app>` hasta que diga «Listo para probar en FreeBSD»:
    arreglar los avisos de clang y lo que marque como solo de GNU o de Linux.
-7. En el README de la app, en «Instalar», una línea para FreeBSD (`pkg install …` y `gmake`).
+7. En el README de la app, en «Instalar», la tabla por sistema y, en «Compilar», una parte **BSD** con los pasos
+   de FreeBSD (`pkg install …`) y de NetBSD (`pkgin install gtk2+ pkg-config …`), los dos con `gmake` (ver el de
+   Heliographia).
 
 Lo que es propio de una app (por ejemplo, el gráfico del procesador de Mechanica, que lee `/proc/stat`) va con
 `#ifdef __FreeBSD__` / `__NetBSD__` / `__OpenBSD__`, y si no hay cómo, que la app siga andando sin eso.

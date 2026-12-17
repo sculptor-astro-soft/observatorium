@@ -42,11 +42,13 @@ comandos, los repos y las carpetas, no (`photometria`, `~/.config/photometria`).
 
 | Sistema | Cómo |
 |---|---|
-| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe) y abrirlo |
-| **Linux** | clonar este repo y `./install.sh` (abajo) |
-| **FreeBSD** (y los otros BSD) | igual que en Linux, con `gmake` (abajo y en [`bsd/`](bsd/README.md)) |
+| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
+| **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | clonar este repo y `./install.sh` ([más abajo](#gnulinux-y-bsd)) |
+| **BSD**: FreeBSD (y GhostBSD), NetBSD | lo mismo, con `gmake` instalado ([más abajo](#gnulinux-y-bsd), y [`bsd/`](bsd/README.md)) |
 
-### Windows
+Cada app se puede instalar también sola: el README de cada una tiene los mismos pasos por sistema.
+
+### Windows 7, 8, 8.1, 10 y 11
 
 El [instalador](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe)
 trae las nueve apps ya compiladas (se puede elegir cuáles), con todo lo que necesitan: no hace falta instalar GTK
@@ -59,7 +61,7 @@ El instalador se rearma solo cada vez que cambia una app de la suite (ver la [ve
 `.github/workflows/windows.yml`; a mano, desde Linux: `sh windows/build-deps.sh`, `sh install.sh --fetch` y
 `sh windows/make-suite.sh` (ver [`windows/`](windows/README.md)).
 
-### Linux y FreeBSD
+### GNU/Linux y BSD
 
 ```sh
 git clone https://github.com/sculptor-astro-soft/observatorium
@@ -85,11 +87,18 @@ el grupo **Sculptor Observatorium** del menú, que reúne todas las apps.
 Un compilador de C, GNU make, pkg-config, GTK 2.24 con sus archivos de desarrollo, gettext (`msgfmt`) y git (o curl
 o wget) para bajar las apps. `install.sh --check` dice qué falta y cómo instalarlo.
 
+**GNU/Linux**
+
 - **Slackware 15.0** (también 32 bits): en una instalación completa está todo.
 - **Debian y Ubuntu:** `sudo apt install build-essential pkg-config libgtk2.0-dev gettext curl git`
 - **Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext git curl`
-- **FreeBSD** (y GhostBSD): `pkg install gtk2 pkgconf gettext-tools gmake git`. GNU make se llama `gmake`;
-  `install.sh` lo usa solo. Los otros BSD, en [`bsd/README.md`](bsd/README.md).
+
+**BSD**: GNU make se llama `gmake` e `install.sh` lo usa solo; para instalar pide `sudo` o `doas` (o correrlo como
+root). GTK y gettext se toman de los paquetes, que en NetBSD quedan en `/usr/pkg`.
+
+- **FreeBSD** (y GhostBSD): `pkg install gtk2 pkgconf gettext-tools gmake git curl`
+- **NetBSD:** `pkgin install gtk2+ pkg-config gettext-tools gmake git curl`
+- OpenBSD y DragonFly, en [`bsd/README.md`](bsd/README.md).
 
 Para comprobar a mano: `pkg-config --modversion gtk+-2.0` tiene que decir 2.24.x, y `msgfmt --version` tiene que
 responder.
@@ -175,6 +184,7 @@ Mientras las apps no publiquen versiones con tag, la versión del paquete lleva 
 | `packaging/` | los paquetes Debian y sus descripciones |
 | `windows/` | la pila de GTK2 para Windows 7 y el zip de cada app (ver `windows/README.md`) |
 | `bsd/` | FreeBSD y los otros BSD: `sas-bsd.mk` (común a todas las apps), `check-app.sh` y la guía (`bsd/README.md`) |
+| `tools/banner/` | el banner de cada app para su README: su pantalla de inicio, dibujada a PNG con su propio `splash.c` |
 | `tests/` | `make check` |
 
 Los datos comunes se instalan en `PREFIX/share/sculptor-astro-soft/` (`fonts/`, `icons/`), el ícono en el tema
