@@ -34,7 +34,7 @@ En Debian o Ubuntu:
 
 ```sh
 sudo apt install gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools autoconf automake libtool \
-                 gettext autopoint pkg-config zip
+                 gettext autopoint pkg-config zip libglib2.0-dev-bin libgdk-pixbuf2.0-bin bison
 pip install meson ninja
 sh windows/build-deps.sh          # la pila, en windows/build/i686/root (unos 6 minutos)
 sh windows/make-test.sh           # el programa de prueba: windows/build/i686/sas-prueba-win7-i686.zip
