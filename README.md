@@ -40,6 +40,27 @@ comandos, los repos y las carpetas, no (`photometria`, `~/.config/photometria`).
 
 ## Instalar
 
+| Sistema | Cómo |
+|---|---|
+| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe) y abrirlo |
+| **Linux** | clonar este repo y `./install.sh` (abajo) |
+| **FreeBSD** (y los otros BSD) | igual que en Linux, con `gmake` (abajo y en [`bsd/`](bsd/README.md)) |
+
+### Windows
+
+El [instalador](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe)
+trae las nueve apps ya compiladas (se puede elegir cuáles), con todo lo que necesitan: no hace falta instalar GTK
+ni nada más. Quedan en el menú Inicio, en la carpeta **Sculptor Observatorium**, y se desinstalan desde «Programas y
+características»; al desinstalar pregunta aparte si borrar los archivos que generaron las apps y lo compartido
+(idioma, perfil del observador). Lo que guardan las apps va a `%LOCALAPPDATA%\<app>`.
+
+El instalador se rearma solo cada vez que cambia una app de la suite (ver la [versión
+«windows»](https://github.com/sculptor-astro-soft/observatorium/releases/tag/windows)), con la acción
+`.github/workflows/windows.yml`; a mano, desde Linux: `sh windows/build-deps.sh`, `sh install.sh --fetch` y
+`sh windows/make-suite.sh` (ver [`windows/`](windows/README.md)).
+
+### Linux y FreeBSD
+
 ```sh
 git clone https://github.com/sculptor-astro-soft/observatorium
 cd observatorium
@@ -67,7 +88,8 @@ o wget) para bajar las apps. `install.sh --check` dice qué falta y cómo instal
 - **Slackware 15.0** (también 32 bits): en una instalación completa está todo.
 - **Debian y Ubuntu:** `sudo apt install build-essential pkg-config libgtk2.0-dev gettext curl git`
 - **Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext git curl`
-- **Los BSD** (a futuro): GNU make se llama `gmake`; `install.sh` lo usa solo.
+- **FreeBSD** (y GhostBSD): `pkg install gtk2 pkgconf gettext-tools gmake git`. GNU make se llama `gmake`;
+  `install.sh` lo usa solo. Los otros BSD, en [`bsd/README.md`](bsd/README.md).
 
 Para comprobar a mano: `pkg-config --modversion gtk+-2.0` tiene que decir 2.24.x, y `msgfmt --version` tiene que
 responder.
