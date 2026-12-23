@@ -86,29 +86,55 @@ de Bortle, el Sol y la Luna (la fase, contra el ejemplo 48.a de Meeus) y la cuen
 
 | Sistema | Cómo |
 |---|---|
-| **Windows** 7, 8, 8.1, 10 y 11 | con el [instalador de la suite](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe) ([más abajo](#windows-7-8-81-10-y-11)) |
+| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/observatorium-win7-setup.exe) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
 | **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | [con la suite](#con-la-suite) (`./install.sh observatorium`) o [compilando](#gnulinux) |
 | **BSD**: FreeBSD (y GhostBSD), NetBSD | [con la suite](#con-la-suite) o [compilando con `gmake`](#bsd) |
 
 ### Windows 7, 8, 8.1, 10 y 11
 
-Va en el
-[instalador de la suite](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe),
-donde se eligen las apps. Trae todo lo que necesita, con su propio `curl.exe` para el pronóstico. Tus archivos van en
-`%LOCALAPPDATA%\observatorium`, y lo que comparten las apps, en `%LOCALAPPDATA%\sculptor-astro-soft`.
+Para **Windows 7 en adelante** (32 bits; anda también en Windows de 64) hay un instalador y una versión portable,
+que se arman solos con cada cambio en `main`. Están en la versión
+[«windows»](https://github.com/sculptor-astro-soft/observatorium/releases/tag/windows) del repositorio, junto al de la suite:
+
+- **`observatorium-win7-setup.exe`**, el instalador: pone el programa en *Program Files\Sculptor
+  Observatorium\Observatorium*, con el acceso en el grupo *Sculptor Observatorium* del menú Inicio (y, si se elige, en
+  el escritorio).
+- **`observatorium-win7-i686.zip`**, la versión portable: se descomprime en cualquier carpeta y se abre
+  `bin\observatorium.exe`; no instala nada. `pruebas.cmd` corre las pruebas del núcleo.
+
+Trae todo lo que necesita: GTK 2, las traducciones y su propio `curl.exe` para el pronóstico (Windows 7 no lo trae).
+Tus archivos van en `%LOCALAPPDATA%\observatorium`, y lo que comparten las apps de la suite, en
+`%LOCALAPPDATA%\sculptor-astro-soft`. Se desinstala desde *Agregar o quitar programas*: pregunta si se borran también
+tus archivos (por omisión, no) y nunca toca lo compartido.
+
+Se arma desde Linux, con la acción [`windows.yml`](../.github/workflows/windows.yml) del repositorio. A mano, desde la
+carpeta del repositorio (qué hace falta, en [`windows/`](../windows/README.md)):
+
+```sh
+sh windows/build-deps.sh                          # la pila de GTK 2, una sola vez (unos 10 minutos)
+sh windows/make-app.sh observatorium "$PWD/app"         # el zip
+sh windows/make-installer.sh observatorium "$PWD/app"   # el instalador
+```
+
+Para instalar varias apps de una vez, el instalador de toda la suite (se eligen cuáles):
+[**SculptorObservatorium-win7-setup.exe**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe).
 
 ### Con la suite
+
+Observatorium se puede instalar sola o junto con las demás apps con el instalador de
+[Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium):
 
 ```sh
 git clone https://github.com/sculptor-astro-soft/observatorium.git
 cd observatorium
-./install.sh observatorium        # solo esta app; sin nombres, todas
+./install.sh observatorium        # solo Observatorium; sin nombres, todas las apps
 ```
 
 ### Compilar desde el código
 
+El código está en la carpeta `app/` del repositorio de la suite:
+
 ```sh
-cd observatorium/app
 make            # el programa
 make test       # las pruebas del núcleo, sin GTK
 make asan       # las mismas con AddressSanitizer y UBSan
@@ -116,22 +142,61 @@ make install    # en /usr/local; PREFIX=/usr para /usr, DESTDIR para armar paque
 ```
 
 Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99. `curl` (o `wget`) baja el
-pronóstico. **Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar.
+pronóstico.
+
+**Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
+
+```sh
+pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
+msgfmt --version                      # viene con gettext
+```
+
+Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
 
 #### GNU/Linux
 
 **Slackware 15.0** (también de 32 bits): en una instalación completa está todo.
 
-**Debian y Ubuntu:** `sudo apt install build-essential pkg-config libgtk2.0-dev gettext git curl`
+**Debian y Ubuntu:** GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04).
+
+```sh
+sudo apt install build-essential pkg-config libgtk2.0-dev gettext git curl
+git clone https://github.com/sculptor-astro-soft/observatorium.git
+cd observatorium/app
+make
+make test
+sudo make install          # o ./observatorium sin instalar
+```
 
 **Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext git curl`
 
 #### BSD
 
-Con GNU make (`gmake`, `gmake test`, `gmake install`):
+**FreeBSD** (y GhostBSD), con GNU make (`curl`, para el pronóstico, es un paquete):
 
-- **FreeBSD** (y GhostBSD): `pkg install gtk2 pkgconf gettext-tools gmake git curl`
-- **NetBSD:** `pkgin install gtk2+ pkg-config gettext-tools gmake git curl`
+```sh
+pkg install gtk2 pkgconf gettext-tools gmake git curl
+git clone https://github.com/sculptor-astro-soft/observatorium.git
+cd observatorium/app
+gmake
+gmake test
+gmake install              # en /usr/local
+```
+
+**NetBSD**, con los paquetes de pkgsrc (`pkgin`) y GNU make. GTK y gettext quedan en `/usr/pkg`, y el
+Makefile los busca ahí solo:
+
+```sh
+pkgin install gtk2+ pkg-config gettext-tools gmake git curl
+git clone https://github.com/sculptor-astro-soft/observatorium.git
+cd observatorium/app
+gmake
+gmake test
+gmake install              # en /usr/local, como root (su, sudo o doas)
+```
+
+**OpenBSD y DragonFly:** lo mismo, con GTK 2 de sus paquetes (en OpenBSD, `pkg_add gtk+2 gettext-tools gmake git`) y
+`gmake`.
 
 ### Desinstalar
 
@@ -140,9 +205,17 @@ Con GNU make (`gmake`, `gmake test`, `gmake install`):
 /usr/local/share/observatorium/uninstall.sh       # sin el código: make install deja una copia
 ```
 
-Borra **solo Observatorium** y después **pregunta si se borran también tus archivos** (`~/.local/share/observatorium`,
-`~/.config/observatorium`, `~/.cache/observatorium`), entre ellos los pronósticos guardados; por omisión se conservan.
-Nunca toca lo que comparten todas las apps (`~/.config/sculptor-astro-soft`).
+Borra **solo Observatorium**: el programa, sus datos, las traducciones, la entrada del menú, el ícono y la
+documentación. Después **pregunta si se borran también tus archivos de Observatorium** (`~/.local/share/observatorium`,
+con los pronósticos guardados, `~/.config/observatorium` y `~/.cache/observatorium`); por omisión se conservan. Si hace
+falta, pide `sudo` (o `doas`) solo; los archivos que borra son los del usuario que lo llamó.
+
+**Nunca toca lo que comparten todas las apps** (`~/.config/sculptor-astro-soft`: el idioma y el perfil del
+observador). Eso se ofrece borrar solo al desinstalar la suite entera, con el `uninstall.sh` de la raíz del repositorio.
+
+Busca solo dónde está instalada (si no, en `/usr/local`); para otro lugar, `--prefix`. Sin preguntas: `--purge` borra
+también tus archivos y `--keep-data` los conserva; `--dry-run` muestra lo que borraría. `make uninstall` borra solo
+lo instalado.
 
 ## Uso
 
