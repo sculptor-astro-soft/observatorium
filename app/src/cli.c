@@ -11,7 +11,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static const char *const ACTS[] = { "--places", "--forecast", "--update", "--version", "--help", "-h", NULL };
+static const char *const ACTS[] = { "--places", "--forecast", "--update", "--clock", "--version", "--help", "-h", NULL };
 
 int cli_wanted(int argc, char **argv)
 {
@@ -27,6 +27,7 @@ static void usage(void)
              "  --places             los lugares del perfil compartido\n"
              "  --forecast [LUGAR]   el último pronóstico guardado (por omisión, el lugar por defecto)\n"
              "  --update             pide el pronóstico de todos los lugares y lo guarda\n"
+             "  --clock              la hora y el desvío del reloj de la PC contra UTC, por NTP\n"
              "  --version, --help\n"));
 }
 
@@ -86,6 +87,24 @@ static int forecast(const SasProfile *p, const char *name)
     return 0;
 }
 
+/* 0: en hora; 1: no contestó nadie; 2: a más de medio segundo */
+static int clock_cli(void)
+{
+    char loc[48], utc[24];
+    SntpSample s;
+    int ok = sntp_measure(&s);
+    clock_times(sntp_now(), loc, sizeof loc, utc, sizeof utc);
+    printf("%s · %s\n", loc, utc);
+    if (!ok) { fprintf(stderr, "%s\n", _("No contestó ningún servidor de hora: no hay conexión, o la red bloquea NTP (UDP 123).")); return 1; }
+    char *t = clock_offset_text(&s, 0);
+    printf(_("El reloj de la PC %s, por NTP (%s)\n"), t, s.server);
+    g_free(t);
+    clock_log(&s);
+    if (fabs(s.offset) <= SNTP_ALERT) return 0;
+    fprintf(stderr, "%s\n", _("El reloj de la PC está a más de medio segundo de UTC: conviene ponerlo en hora antes de medir."));
+    return 2;
+}
+
 int cli_run(int argc, char **argv)
 {
     Settings st;
@@ -93,6 +112,7 @@ int cli_run(int argc, char **argv)
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h")) { usage(); return 0; }
         if (!strcmp(argv[i], "--version")) { printf("Observatorium %s\n", OB_VERSION); return 0; }
+        if (!strcmp(argv[i], "--clock")) return clock_cli();
         if (!strcmp(argv[i], "--update")) return update(&st.profile);
         if (!strcmp(argv[i], "--forecast")) return forecast(&st.profile, i + 1 < argc ? argv[i + 1] : NULL);
         if (!strcmp(argv[i], "--places")) {

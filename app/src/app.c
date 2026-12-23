@@ -188,6 +188,7 @@ void app_update(App *a, int force)
 static gboolean at_start(gpointer d)
 {
     App *a = d;
+    if (a->st.clock_at_start) clock_check(a);
     if (a->st.profile.nsites && a->st.at_start != AT_START_NEVER && (a->st.at_start == AT_START_AUTO || ask_forecast_at_start(a))) app_update(a, 0);
     return FALSE;
 }
@@ -201,6 +202,8 @@ static void act_archive(GtkAction *x, App *a) { show_page(a, PAGE_ARCHIVE); }
 static void act_new(GtkAction *x, App *a) { place_dialog(a, -1, NAN, NAN); }
 static void act_edit(GtkAction *x, App *a) { if (a->cur >= 0) place_dialog(a, a->cur, NAN, NAN); }
 static void act_update(GtkAction *x, App *a) { app_update(a, 1); }
+static void act_clock(GtkAction *x, App *a) { clock_check(a); }
+static void act_clock_help(GtkAction *x, App *a) { clock_help(a); }
 static void act_gear(GtkAction *x, App *a) { gear_dialog(a); }
 static void act_import(GtkAction *x, App *a) { profile_import(a); }
 static void act_export(GtkAction *x, App *a) { profile_export(a); }
@@ -277,7 +280,7 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, App *a)
 {
     if (e->state & (GDK_CONTROL_MASK | GDK_MOD1_MASK) || GTK_IS_ENTRY(gtk_window_get_focus(GTK_WINDOW(w)))) return FALSE;
     static const struct { guint k; const char *act; } K[] = { { '1', "Home" }, { '2', "Forecast" }, { '3', "Map" }, { '4', "Archive" },
-        { 'r', "Update" }, { 'n', "NewPlace" }, { 'e', "EditPlace" }, { 'q', "Gear" }, { 'v', "Night" }, { GDK_F12, "Night" } };
+        { 'r', "Update" }, { 'n', "NewPlace" }, { 'e', "EditPlace" }, { 'q', "Gear" }, { 'h', "Clock" }, { 'v', "Night" }, { GDK_F12, "Night" } };
     guint k = gdk_keyval_to_lower(e->keyval);
     for (guint i = 0; i < G_N_ELEMENTS(K); i++)
         if (K[i].k == k) { gtk_action_activate(gtk_action_group_get_action(a->actions, K[i].act)); return TRUE; }
@@ -287,12 +290,12 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, App *a)
 /* ------------------------------------------------------------------ armar la ventana */
 static const char UI[] =
     "<ui><menubar name='M'>"
-    "<menu action='FileMenu'><menuitem action='Import'/><menuitem action='Export'/><separator/><menuitem action='Quit'/></menu>"
+    "<menu action='FileMenu'><menuitem action='Import'/><menuitem action='Export'/><separator/><menuitem action='Clock'/><separator/><menuitem action='Quit'/></menu>"
     "<menu action='PlaceMenu'><menuitem action='NewPlace'/><menuitem action='EditPlace'/><separator/><menuitem action='Update'/></menu>"
     "<menu action='ViewMenu'><menuitem action='Home'/><menuitem action='Forecast'/><menuitem action='Map'/><menuitem action='Archive'/>"
     "<separator/><menuitem action='Night'/><menuitem action='Full'/></menu>"
     "<menu action='PrefMenu'><menuitem action='Gear'/><menuitem action='Prefs'/></menu>"
-    "<menu action='HelpMenu'><menuitem action='Keys'/><menuitem action='About'/></menu></menubar>"
+    "<menu action='HelpMenu'><menuitem action='Keys'/><menuitem action='ClockHelp'/><menuitem action='About'/></menu></menubar>"
     "<toolbar name='T'><toolitem action='Home'/><toolitem action='NewPlace'/><toolitem action='EditPlace'/><separator/>"
     "<toolitem action='Update'/><toolitem action='Map'/><toolitem action='Gear'/><separator/><toolitem action='Night'/></toolbar></ui>";
 
@@ -387,6 +390,8 @@ static void build(App *a)
         { "Update", "ob-forecast", N_("_Pedir el pronóstico"), NULL, N_("Pedir el pronóstico de todos los lugares (R)"), G_CALLBACK(act_update) },
         { "Gear", "ob-gear", N_("Observador y _equipo…"), NULL, N_("El observador y su equipo (Q)"), G_CALLBACK(act_gear) },
         { "Prefs", GTK_STOCK_PREFERENCES, N_("_Preferencias…"), "<control>P", NULL, G_CALLBACK(act_prefs) },
+        { "Clock", NULL, N_("Comprobar el _reloj de la PC"), "", N_("El reloj de la PC contra UTC, por NTP (H)"), G_CALLBACK(act_clock) },
+        { "ClockHelp", NULL, N_("Poner en _hora la PC…"), "", NULL, G_CALLBACK(act_clock_help) },
         { "Keys", GTK_STOCK_HELP, N_("_Teclas"), "F1", NULL, G_CALLBACK(act_keys) },
         { "About", GTK_STOCK_ABOUT, N_("_Acerca de Observatorium"), NULL, NULL, G_CALLBACK(act_about) } };
     const GtkToggleActionEntry G[] = {
@@ -407,7 +412,10 @@ static void build(App *a)
     if (!gtk_ui_manager_add_ui_from_string(a->ui, UI, -1, &err)) g_error("%s", err->message);
     GtkWidget *v = gtk_vbox_new(FALSE, 0), *hp = gtk_hpaned_new(), *h2 = gtk_hbox_new(FALSE, 0);
     gtk_container_add(GTK_CONTAINER(a->win), v);
-    gtk_box_pack_start(GTK_BOX(v), gtk_ui_manager_get_widget(a->ui, "/M"), FALSE, FALSE, 0);
+    GtkWidget *top = gtk_hbox_new(FALSE, 0);        /* el menú y, a la derecha, la hora: se ve en todas las páginas */
+    gtk_box_pack_start(GTK_BOX(top), gtk_ui_manager_get_widget(a->ui, "/M"), TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(top), clock_build(a), FALSE, FALSE, 4);
+    gtk_box_pack_start(GTK_BOX(v), top, FALSE, FALSE, 0);
     a->toolbar = gtk_ui_manager_get_widget(a->ui, "/T");
     gtk_box_pack_start(GTK_BOX(v), a->toolbar, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(v), hp, TRUE, TRUE, 0);

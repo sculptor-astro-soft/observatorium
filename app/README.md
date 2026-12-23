@@ -39,11 +39,28 @@ facultad. Está escrita en C con GTK2 y Cairo, sin otras dependencias.
 - **El observador y su equipo** (Q), en el perfil que comparten todas las apps de la suite. Se importa y se exporta en
   el formato de las apps Android.
 - **Las apps de la suite**: abre las que están instaladas y dice cómo instalar las que no.
+- **La hora**, siempre a la vista junto al menú: la local con su huso (UTC−03:00) y la UTC. Con **Comprobar** (H), el
+  desvío del reloj de la PC contra UTC por NTP; si pasa de medio segundo avisa en rojo y dice cómo ponerlo en hora en
+  ese sistema.
 - **Visión nocturna** (V), también en el mapa; **pantalla completa** (F11); **F1** muestra las teclas.
 - Español, inglés, francés y portugués (Preferencias → Idioma, el mismo para todas las apps de la familia).
 
 Próximas versiones: la bitácora de sesiones, con el formato de Observing Log de Android (0.2); las mediciones de
 seeing, extinción y brillo de cielo, y su comparación con los pronósticos guardados (0.3); los PDF (0.4).
+
+### El reloj de la PC
+
+Una PC puede andar segundos corrida sin que se note. La comprobación es la de Ephem Calc para Android (SNTP, RFC 4330):
+tres intercambios con cada servidor (time.google.com, time.cloudflare.com, pool.ntp.org, time.windows.com) hasta tener
+dos que contesten bien, y queda el de menor ida y vuelta; el error es la mitad de esa ida y vuelta. El signo también es el
+de Ephem Calc: **UTC = reloj + desvío**, positivo si el reloj atrasa.
+
+- La hora que se ve es la de la PC, sin corregir. La app no toca el reloj del sistema.
+- Se comprueba con el botón o, si se marca en Preferencias, también al abrir (viene sin marcar). Los servidores ven la
+  dirección de Internet de la PC, como con cualquier consulta.
+- Una comprobación vale 12 horas, o hasta que alguien cambie la hora de la PC; después la app pide otra.
+- Cada una queda en `reloj.csv`. Cuando lleguen las sesiones (0.2) y las mediciones (0.3), cada una guardará el desvío
+  que tenía el reloj en ese momento, sin corregir la hora anotada.
 
 ### El pronóstico y la red
 
@@ -63,7 +80,7 @@ que se guardó.
   provisorio: está calibrado solo en Uruguay.
 
 `make test` comprueba la lectura de los mosaicos, la elección del punto de grilla, las noches, el archivo y las clases
-de Bortle, y el Sol y la Luna (la fase, contra el ejemplo 48.a de Meeus).
+de Bortle, el Sol y la Luna (la fase, contra el ejemplo 48.a de Meeus) y la cuenta de NTP.
 
 ## Instalar
 
@@ -135,6 +152,7 @@ observatorium --places             # los lugares del perfil compartido
 observatorium --forecast           # el último pronóstico guardado del lugar por defecto
 observatorium --forecast Rocha     # … de otro lugar
 observatorium --update             # pide el pronóstico de todos los lugares y lo guarda
+observatorium --clock              # la hora y el desvío del reloj; termina en 2 si pasa de 0,5 s y en 1 si nadie contesta
 ```
 
 ## Datos y archivos
@@ -143,6 +161,7 @@ observatorium --update             # pide el pronóstico de todos los lugares y 
 ~/.config/sculptor-astro-soft/profile.json   el perfil compartido por la familia: observador, equipo y lugares
 ~/.config/observatorium/desktop.ini          preferencias de esta app
 ~/.local/share/observatorium/pronosticos/    los pronósticos: <lugar>/<AAAAMM>/<corrida>.json
+~/.local/share/observatorium/reloj.csv       las comprobaciones del reloj: hora_utc, desvio_s, error_s, servidor
 ~/.cache/observatorium/                      los mosaicos de la última corrida
 ```
 
@@ -153,7 +172,7 @@ El **perfil compartido** es el mismo `sculptor_profile.json` de las apps Android
 conoce se conservan. Al importar uno, el anterior queda al lado como `profile.json.anterior`.
 
 Para probar sin el servidor, `tests/mktiles.py` arma un árbol con números inventados y
-`OBSERVATORIUM_SEEING_MODEL` dice dónde buscarlo.
+`OBSERVATORIUM_SEEING_MODEL` dice dónde buscarlo; para el reloj, `tests/fake_ntp.py` y `OBSERVATORIUM_NTP`.
 
 El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.config/sculptor-astro-soft/`.
 
@@ -163,6 +182,7 @@ El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.co
   (CC BY 4.0) y DWD ICON (CC BY 4.0). Método del seeing: Ye (2011) y Trinquet y Vernin (2006).
 - Brillo de cielo: NASA VIIRS Black Marble. Clases de Bortle: Martínez-Ledesma et al. (2019).
 - El Sol y la Luna: J. Meeus, *Astronomical Algorithms*, 2.ª ed. (Willmann-Bell, 1998).
+- El reloj: SNTP, D. Mills, RFC 4330 (2006), como en Ephem Calc.
 - El mapa: Natural Earth (dominio público).
 - Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, ver `data/fonts`).
 - Módulos comunes de la familia: `src/splash`, `src/i18n`, `src/app_icon`, `src/sculptor_icons`, `src/about`,

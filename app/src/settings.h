@@ -9,7 +9,7 @@
 enum { AT_START_NEVER = 0, AT_START_ASK = 1, AT_START_AUTO = 2 };
 
 typedef struct {
-    int splash, classic_theme, night, at_start;
+    int splash, classic_theme, night, at_start, clock_at_start;
     SasProfile profile;                 /* ~/.config/sculptor-astro-soft/profile.json, el de toda la familia */
 } Settings;
 

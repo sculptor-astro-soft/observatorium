@@ -40,6 +40,7 @@ void settings_load(Settings *s)
         s->splash = geti(k, "splash", 1);
         s->classic_theme = geti(k, "theme", 0);
         s->night = geti(k, "night", 0);
+        s->clock_at_start = geti(k, "clock_at_start", 0) != 0;
         s->at_start = geti(k, "forecast_at_start", AT_START_ASK);
         if (s->at_start < AT_START_NEVER || s->at_start > AT_START_AUTO) s->at_start = AT_START_ASK;
     }
@@ -57,6 +58,7 @@ void settings_save(const Settings *s)
     g_key_file_set_integer(k, "app", "theme", s->classic_theme);
     g_key_file_set_integer(k, "app", "night", s->night);
     g_key_file_set_integer(k, "app", "forecast_at_start", s->at_start);
+    g_key_file_set_integer(k, "app", "clock_at_start", s->clock_at_start);
     gsize len;
     char *data = g_key_file_to_data(k, &len, NULL);
     g_file_set_contents(p, data, (gssize)len, NULL);

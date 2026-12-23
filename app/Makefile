@@ -44,9 +44,10 @@ I18N    = -DGETTEXT_PACKAGE='"observatorium"' -DLOCALEDIR='"$(LOCALEDIR)"'
 
 APP  = observatorium
 # core/: sin GTK. profile es el perfil del observador compartido por la familia; sastime, json y profile son los de
-# Ephemerides; forecast (seeing-model) y skynight (el Sol y la Luna) son propios.
-CORE = core/sastime.o core/json.o core/profile.o core/skynight.o core/forecast.o core/datasets.o core/sas_compat.o
-SRC  = src/settings.o src/net.o src/views.o src/skymap.o src/launcher.o src/dialogs.o src/cli.o src/app.o src/ob_icons.o \
+# Ephemerides; forecast (seeing-model), skynight (el Sol y
+# la Luna) y sntp (el reloj contra UTC) son propios.
+CORE = core/sastime.o core/json.o core/profile.o core/skynight.o core/forecast.o core/datasets.o core/sntp.o core/sas_compat.o
+SRC  = src/settings.o src/net.o src/views.o src/skymap.o src/launcher.o src/dialogs.o src/clock.o src/cli.o src/app.o src/ob_icons.o \
        src/mapview.o src/splash.o src/i18n.o src/app_icon.o src/about.o src/sculptor_icons.o
 
 all: $(APP) $(MO)
@@ -129,7 +130,7 @@ WCFLAGS  = -O2 -g -fno-omit-frame-pointer -std=gnu99 -D_FILE_OFFSET_BITS=64 -D_W
            -D__USE_MINGW_ANSI_STDIO=1 -mms-bitfields $(if $(filter i686%,$(WINHOST)),-march=i686 -msse2 -mfpmath=sse) \
            -Wall -Wextra -Wno-unused-parameter -Wno-format -DGETTEXT_PACKAGE='"observatorium"' -DLOCALEDIR='"share/locale"' \
            -Icore/winstub -I$(WINROOT)/include -include core/sas_compat.h
-WLIBS    = -L$(WINROOT)/lib -lintl -lz -lgdi32 -lshell32 -lm
+WLIBS    = -L$(WINROOT)/lib -lintl -lz -lgdi32 -lshell32 -lws2_32 -lm
 WCORE    = $(CORE:%.o=$(WB)/%.o)
 WSRC     = $(SRC:%.o=$(WB)/%.o) $(WB)/src/observatorium-rc.o
 

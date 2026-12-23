@@ -488,7 +488,7 @@ void prefs_dialog(App *a)
 {
     GtkWidget *d = gtk_dialog_new_with_buttons(_("Preferencias"), GTK_WINDOW(a->win), GTK_DIALOG_MODAL,
                                                GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, GTK_STOCK_OK, GTK_RESPONSE_OK, NULL);
-    GtkWidget *t = gtk_table_new(5, 2, FALSE);
+    GtkWidget *t = gtk_table_new(7, 2, FALSE);
     gtk_container_set_border_width(GTK_CONTAINER(t), 8);
     gtk_box_pack_start(GTK_BOX(GTK_DIALOG(d)->vbox), t, TRUE, TRUE, 0);
     GtkWidget *up = row(t, 0, _("El pronóstico, al abrir:"), gtk_combo_box_new_text());
@@ -500,14 +500,21 @@ void prefs_dialog(App *a)
     gtk_label_set_line_wrap(GTK_LABEL(pr), TRUE);
     gtk_misc_set_alignment(GTK_MISC(pr), 0, 0);
     row(t, 1, "", pr);
-    GtkWidget *lang = row(t, 2, _("Idioma:"), i18n_combo_new());
-    GtkWidget *th = row(t, 3, "", gtk_check_button_new_with_label(_("Tema «Clásico Unix» (Motif / NeXT)")));
-    GtkWidget *sp = row(t, 4, "", gtk_check_button_new_with_label(_("Mostrar la presentación al iniciar")));
+    GtkWidget *ck = row(t, 2, "", gtk_check_button_new_with_label(_("Comprobar el reloj de la PC al abrir")));
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(ck), a->st.clock_at_start);
+    GtkWidget *cp = gtk_label_new(_("Se le pregunta la hora a servidores NTP públicos (Google, Cloudflare, pool.ntp.org, Microsoft), que ven la dirección de Internet de la PC, como con cualquier consulta."));
+    gtk_label_set_line_wrap(GTK_LABEL(cp), TRUE);
+    gtk_misc_set_alignment(GTK_MISC(cp), 0, 0);
+    row(t, 3, "", cp);
+    GtkWidget *lang = row(t, 4, _("Idioma:"), i18n_combo_new());
+    GtkWidget *th = row(t, 5, "", gtk_check_button_new_with_label(_("Tema «Clásico Unix» (Motif / NeXT)")));
+    GtkWidget *sp = row(t, 6, "", gtk_check_button_new_with_label(_("Mostrar la presentación al iniciar")));
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(th), a->st.classic_theme);
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(sp), a->st.splash);
     gtk_widget_show_all(d);
     if (gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_OK) {
         a->st.at_start = gtk_combo_box_get_active(GTK_COMBO_BOX(up));
+        a->st.clock_at_start = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(ck));
         a->st.classic_theme = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(th));
         a->st.splash = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(sp));
         settings_save(&a->st);
@@ -521,7 +528,7 @@ void keys_dialog(App *a)
 {
     static const char *const K[][2] = {
         { "1  2  3  4", N_("Portada, pronóstico, mapa y archivo") }, { "R", N_("Pedir el pronóstico") }, { "N", N_("Un lugar nuevo") },
-        { "E", N_("Editar el lugar") }, { "Q", N_("Observador y equipo") }, { "V, F12", N_("Visión nocturna") },
+        { "E", N_("Editar el lugar") }, { "Q", N_("Observador y equipo") }, { "H", N_("Comprobar el reloj de la PC") }, { "V, F12", N_("Visión nocturna") },
         { "F11", N_("Pantalla completa") }, { "Ctrl+P", N_("Preferencias") }, { "Ctrl+Q", N_("Salir") }, { "F1", N_("Esta lista") } };
     GtkWidget *d = gtk_dialog_new_with_buttons(_("Teclas"), GTK_WINDOW(a->win), GTK_DIALOG_MODAL, GTK_STOCK_CLOSE, GTK_RESPONSE_CLOSE, NULL);
     GtkWidget *t = gtk_table_new(G_N_ELEMENTS(K), 2, FALSE);

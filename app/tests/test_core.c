@@ -3,6 +3,7 @@
 #include "../core/forecast.h"
 #include "../core/sastime.h"
 #include "../core/skynight.h"
+#include "../core/sntp.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -155,12 +156,57 @@ static void test_night(void)
     ok("en el verano polar no hay noche cerrada", isnan(d.dusk) && isnan(d.dawn));
 }
 
+static void test_clock(void)
+{
+    unsigned char a[48], r[48];
+    double t0 = 1798075323.25, o, d;
+    sntp_request(a, t0);
+    near("la hora de NTP, ida y vuelta", sntp_get(a + 40), t0, 1e-6);
+    static const unsigned char e1970[8] = { 0x83, 0xAA, 0x7E, 0x80, 0, 0, 0, 0 };      /* 2208988800 */
+    near("1970 en NTP", sntp_get(e1970), 0, 1e-9);
+    sntp_put(r, 2085978496.0 + 10);
+    near("después de la vuelta de 2036", sntp_get(r), 2085978506.0, 1e-6);
+    /* el reloj atrasa 2,3 s; 40 ms de ida, 20 de vuelta, 5 en el servidor */
+    sntp_solve(100, 100 + 2.3 + 0.040, 100 + 2.3 + 0.045, 100.065, &o, &d);
+    near("el desvío", o, 2.31, 1e-9);
+    near("la ida y vuelta", d, 0.060, 1e-9);
+    ok("dentro de media ida y vuelta", fabs(o - 2.3) <= d / 2);
+    memset(r, 0, sizeof r);
+    r[0] = 0x1C; r[1] = 2;
+    memcpy(r + 24, a + 40, 8);
+    sntp_put(r + 32, t0 + 1); sntp_put(r + 40, t0 + 1);
+    ok("una respuesta buena", sntp_valid(r, a));
+    r[1] = 0; ok("el servidor pide que no se insista", !sntp_valid(r, a)); r[1] = 2;
+    r[0] = 0xDC; ok("un servidor sin sincronizar", !sntp_valid(r, a)); r[0] = 0x1B;
+    ok("no es de un servidor", !sntp_valid(r, a)); r[0] = 0x1C;
+    r[31] ^= 1; ok("la respuesta a otro pedido", !sntp_valid(r, a));
+
+    SntpSample s = { 0.12, 0.01, 1000000, 500, "x" }, q;
+    ok("vale", sntp_current(&s, 1003600, 4100));
+    ok("no vale si cambiaron la hora", !sntp_current(&s, 1003602.3, 4100));
+    ok("no vale a las 13 horas", !sntp_current(&s, 1000000 + 46800, 500 + 46800));
+
+    char tmpd[700], dir[760];
+    snprintf(dir, sizeof dir, "%s/ob-reloj-%d", sas_tmp_dir(tmpd, sizeof tmpd), (int)getpid());
+    mkdir(dir, 0755);
+    ok("sin registro", !sntp_log_near(dir, t0, &q));
+    SntpSample u = { -2.3456, 0.0123, 1798075323, 0, "time.google.com" }, v = { 0.004, 0.02, 1798075323 + 7200, 0, "pool.ntp.org" };
+    ok("se anota", sntp_log_add(dir, &u) && sntp_log_add(dir, &v));
+    ok("la más cercana", sntp_log_near(dir, u.at + 600, &q) && !strcmp(q.server, "time.google.com"));
+    near("con su desvío", q.offset, -2.346, 1e-9);
+    near("y su hora", q.at, u.at, 0.01);
+    ok("la otra", sntp_log_near(dir, u.at + 7000, &q) && !strcmp(q.server, "pool.ntp.org") && fabs(q.offset - 0.004) < 1e-9);
+    ok("ninguna a menos de 12 horas", !sntp_log_near(dir, u.at - 50000, &q));
+    sas_rmtree(dir);
+}
+
 int main(void)
 {
     test_urls();
     test_tile();
     test_bortle();
     test_night();
+    test_clock();
     printf("%d comprobaciones, %d fallas\n", n, bad);
     return bad != 0;
 }

@@ -6,6 +6,7 @@
 
 #include <gtk/gtk.h>
 #include "../core/forecast.h"
+#include "../core/sntp.h"
 #include "mapview.h"
 #include "settings.h"
 
@@ -29,6 +30,10 @@ typedef struct {
     GtkWidget *arch_text;
 
     GtkWidget *place_label, *sky_label, *profile_label, *btn_default, *btn_edit, *btn_remove, *btn_update;
+
+    GtkWidget *clock_bar, *clock_time, *clock_text, *clock_check, *clock_help;
+    SntpSample clock;               /* la última comprobación de esta sesión; at = 0, ninguna */
+    int        clock_busy, clock_failed;
 
     Settings st;
     int      cur;                   /* el lugar elegido, −1 ninguno */
@@ -68,6 +73,15 @@ void skymap_focus(App *a);
 void launcher_fill(App *a);
 char *launcher_find(const char *id);            /* la ruta del programa, o NULL si no está instalado */
 void open_uri(GtkWidget *w, const char *uri);
+
+/* clock.c: la hora y el desvío del reloj de la PC */
+GtkWidget *clock_build(App *a);
+void clock_check(App *a);                       /* en otro hilo; no hace nada si ya hay una en curso */
+void clock_help(App *a);                        /* cómo poner en hora esta PC */
+void clock_log(const SntpSample *s);            /* al registro, reloj.csv */
+int  clock_current(App *a, SntpSample *out);    /* el desvío para guardar con algo que se registra ahora; 0 si no hay uno que valga */
+void clock_times(double unix_s, char *local, size_t nl, char *utc, size_t nu);
+char *clock_offset_text(const SntpSample *s, int brief);   /* «atrasa 0.12 s (±0.02 s)»; brief, sin el ±; liberar con g_free */
 
 /* dialogs.c */
 void ob_message(App *a, GtkMessageType t, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
