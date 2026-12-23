@@ -10,14 +10,15 @@ planetas, óptica, órbitas y efemérides, instalados juntos. C + GTK2, GPL v3.
 image processing and photometry, astrometry, the Sun, the Moon, planets, optics, orbits and ephemerides, installed
 together. C + GTK2, GPL v3.*
 
-Este repo no tiene el código de las apps: cada una está en su propio repo y compila sola desde ahí. Acá está lo que
-las junta: la lista de apps con la versión probada de cada una, un instalador que baja, compila, prueba e instala
+La app **Observatorium**, el punto de partida del observador, está en este repo, en [`app/`](app/README.md). Las demás
+están cada una en el suyo y compilan solas desde ahí. Acá está también lo que las junta: la lista de apps con la versión probada de cada una, un instalador que baja, compila, prueba e instala
 todas en el mismo lugar, el tarball para instalar sin red, los datos comunes y los paquetes.
 
 ## Las apps
 
 | App | Qué hace | Versión para Android |
 |---|---|---|
+| [Observatorium](app/README.md) | tus lugares, el pronóstico de seeing y de nubes, el brillo de cielo y las demás apps | `observatory-android` |
 | [Uranographia](https://github.com/sculptor-astro-soft/uranographia) | mapas estelares estilo atlas clásico + SkyView | `uranographia-android` |
 | [Photometria](https://github.com/sculptor-astro-soft/photometria) | procesamiento: calibración, alineado, apilado, fotometría, extinción | — |
 | [Astrometria](https://github.com/sculptor-astro-soft/astrometria) | astrometría, reportes ADES al MPC, órbitas; resuelve placas (WCS) | — |
@@ -51,7 +52,7 @@ Cada app se puede instalar también sola: el README de cada una tiene los mismos
 ### Windows 7, 8, 8.1, 10 y 11
 
 El [instalador](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe)
-trae las nueve apps ya compiladas (se puede elegir cuáles), con todo lo que necesitan: no hace falta instalar GTK
+trae las diez apps ya compiladas (se puede elegir cuáles), con todo lo que necesitan: no hace falta instalar GTK
 ni nada más. Quedan en el menú Inicio, en la carpeta **Sculptor Observatorium**, y se desinstalan desde «Programas y
 características»; al desinstalar pregunta aparte si borrar los archivos que generaron las apps y lo compartido
 (idioma, perfil del observador). Lo que guardan las apps va a `%LOCALAPPDATA%\<app>`.
@@ -160,8 +161,8 @@ quedan en `src/`: si no las querés, borrá la carpeta del repo.
 
 ## Paquetes
 
-- **Debian y Ubuntu:** `make deb` arma en `dist/deb/` un `sculptor-<app>` por app y el metapaquete
-  `sculptor-observatorium` (los datos comunes, y depende de todas las apps en la versión de `apps.txt`).
+- **Debian y Ubuntu:** `make deb` arma en `dist/deb/` un `sculptor-<app>` por app (la app Observatorium es `sculptor-observatorium-app`) y el
+  metapaquete `sculptor-observatorium` (los datos comunes, y depende de todas las apps en la versión de `apps.txt`).
   Se instalan con `sudo apt install ./dist/deb/*.deb`. No hace falta root para armarlos.
 - **Slackware:** los SlackBuilds se arman más adelante, para todas las apps juntas, cuando estén terminadas
   y con sus dependencias. Mientras tanto, en Slackware 15.0 se instala con `./install.sh`.
@@ -173,7 +174,8 @@ Mientras las apps no publiquen versiones con tag, la versión del paquete lleva 
 
 | | |
 |---|---|
-| `apps.txt` | cada app con su versión y la ref (tag o commit) probada en conjunto |
+| `app/` | la app Observatorium |
+| `apps.txt` | cada app con su versión y la ref (tag o commit; `app` es la de este repo) probada en conjunto |
 | `install.sh` | el instalador (sh de POSIX) |
 | `uninstall.sh` | el desinstalador: las apps, los datos comunes y, si se quiere, los archivos de usuario y lo compartido |
 | `tools/app-uninstall.sh` | la copia de referencia del `uninstall.sh` de cada app (módulo común, idéntico en todas salvo `APP=` y `NAME=`) |

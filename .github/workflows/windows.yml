@@ -1,5 +1,5 @@
 # El instalador de Windows de la suite, rearmado solo cada vez que cambia lo que lleva adentro: las versiones de las
-# apps (apps.txt), la versión de la suite, lo de windows/ o los datos comunes.  En main lo publica en la versión
+# apps (apps.txt y app/), la versión de la suite, lo de windows/ o los datos comunes.  En main lo publica en la versión
 # «windows» del repo, siempre con el mismo nombre, así el enlace de la página web no cambia:
 #   https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe
 # En un PR lo arma igual (para ver que compila) y lo deja como artefacto, sin publicarlo.
@@ -8,9 +8,9 @@ name: Instalador de Windows
 on:
   push:
     branches: [main]
-    paths: [apps.txt, VERSION, 'windows/**', 'data/**', .github/workflows/windows.yml]
+    paths: [apps.txt, VERSION, 'app/**', 'windows/**', 'data/**', .github/workflows/windows.yml]
   pull_request:
-    paths: [apps.txt, VERSION, 'windows/**', 'data/**', .github/workflows/windows.yml]
+    paths: [apps.txt, VERSION, 'app/**', 'windows/**', 'data/**', .github/workflows/windows.yml]
   workflow_dispatch:
 
 permissions:

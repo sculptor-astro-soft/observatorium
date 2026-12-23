@@ -3,7 +3,8 @@
 # Una línea por app:  nombre   versión   ref
 #   nombre   el repo y el comando (https://github.com/sculptor-astro-soft/<nombre>); el paquete es sculptor-<nombre>
 #   versión  la del programa en esa ref (la que muestra la pantalla de inicio)
-#   ref      el tag de esa versión o, mientras la app no publique versiones, el commit probado
+#   ref      el tag de esa versión o, mientras la app no publique versiones, el commit probado; «app» es la de este
+#            mismo repo (la carpeta app/), que va con la versión de la suite
 #
 # Una versión de la suite es una combinación de estas líneas que compila, pasa las pruebas y se instala junta.
 # El orden es el de instalación.  Las líneas que empiezan con # no cuentan.
@@ -11,6 +12,7 @@
 # Apps que cambiaron de nombre (install.sh saca la versión vieja; uninstall.sh y los paquetes la reconocen):
 #   astrometria se llamaba astrographia hasta la 0.10 (16-dic-2026)
 
+observatorium    0.1-dev   app
 uranographia     0.2       bee7ad0e79922f0d9191c9cb186fcefa9b0c8620
 photometria      0.13      484e13403054aa9ddf6101651ef0f4f096cdbc57
 astrometria      0.10      9f1aa5d31003ec08cd210a99fd1292d416f2c957

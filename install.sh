@@ -125,7 +125,9 @@ fi
 # Qué hay en src/<app>: «git <commit>», «tarball <ref>», «copia» o «falta»
 src_state() {
     d=$SRCDIR/$1
-    if [ -d "$d/.git" ]; then
+    if [ "$(app_field "$1" 3)" = app ]; then      # la de este repo
+        echo "app"
+    elif [ -d "$d/.git" ]; then
         echo "git $(git -C "$d" rev-parse HEAD 2>/dev/null)"
     elif [ -f "$d/.observatorium-ref" ]; then
         echo "tarball $(cat "$d/.observatorium-ref")"
@@ -143,6 +145,7 @@ if [ $MODE = list ]; then
         st=$(src_state "$a")
         case $st in
             "git $ref"*|"tarball $ref") st="la de apps.txt" ;;
+            app) st="la de este repo (app/)" ;;
             git*|tarball*) st="OTRA versión (${st#* })" ;;
         esac
         printf '%-16s %-10s %-12.12s %s\n' "$a" "$(app_field "$a" 2)" "$ref" "$st"
@@ -156,7 +159,7 @@ need_fetch=0
 for a in $APPS; do
     ref=$(app_field "$a" 3)
     case $(src_state "$a") in
-        "tarball $ref"|copia) ;;
+        "tarball $ref"|copia|app) ;;
         "git $ref"*) ;;
         *) need_fetch=1 ;;
     esac
@@ -237,6 +240,12 @@ fi
 fetch_app() {
     a=$1; ref=$2; d=$SRCDIR/$a
     case $(src_state "$a") in
+        app)
+            # la app Observatorium vive en este repo: un enlace, y lo demás la trata como a las otras
+            [ -f "$HERE/app/Makefile" ] || die "$a: falta $HERE/app"
+            [ -L "$d" ] && rm -f "$d"
+            [ -e "$d" ] || ln -s "$HERE/app" "$d" || die "$a: no pude enlazar $d"
+            say "$a: es la de este repo ($HERE/app)"; return 0 ;;
         "git $ref"*)  say "$a: ya está en $SRCDIR/$a"; return 0 ;;
         "tarball $ref") say "$a: fuentes de $ref en $SRCDIR/$a"; return 0 ;;
         copia) say "$a: uso la copia que hay en $SRCDIR/$a (sin verificar la versión)"; return 0 ;;

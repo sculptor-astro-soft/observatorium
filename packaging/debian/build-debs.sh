@@ -1,6 +1,7 @@
 #!/bin/sh
 # packaging/debian/build-debs.sh [app ...] — paquetes Debian/Ubuntu de la suite, en dist/deb/:
-#   sculptor-<app>_<versión>-1_<arq>.deb   cada app, instalada en /usr
+#   sculptor-<app>_<versión>-1_<arq>.deb   cada app, instalada en /usr (la app Observatorium, de app/, es
+#       sculptor-observatorium-app)
 #   sculptor-observatorium_<suite>-1_all.deb   el metapaquete: los datos comunes (fuentes, ícono,
 #       grupo «Sculptor Observatorium» del menú) y Depends de todas las apps, en la versión de apps.txt
 #
@@ -41,7 +42,7 @@ control_desc() {   # nombre
 }
 
 for a in $APPS; do
-    pkg=sculptor-$a
+    pkg=$(pkg_name "$a")
     ver=$(pkg_version "$a")-1
     root=$WORK/$pkg
     echo "==> $pkg $ver"
@@ -76,7 +77,7 @@ for a in $APPS; do
         echo "Section: science"
         echo "Priority: optional"
         echo "Homepage: $HOMEPAGE/$a"
-        control_desc "$a"
+        control_desc "${pkg#sculptor-}"
     } > "$root/DEBIAN/control"
     deb_build "$root"
 done
@@ -94,7 +95,7 @@ if [ $ALL = 1 ]; then
     cp "$TOP/apps.txt" "$root/usr/share/doc/$pkg/"
     echo /etc/xdg/menus/applications-merged/sculptor-astro-soft.menu > "$root/DEBIAN/conffiles"
     deps=
-    for a in $(all_apps); do deps="$deps${deps:+, }sculptor-$a (= $(pkg_version "$a")-1)"; done
+    for a in $(all_apps); do deps="$deps${deps:+, }$(pkg_name "$a") (= $(pkg_version "$a")-1)"; done
     {
         echo "Package: $pkg"
         echo "Version: $ver"

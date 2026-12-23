@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Observatorium
+GenericName=Observer's hub
+GenericName[es]=El hub del observador
+GenericName[fr]=Le poste de l'observateur
+GenericName[pt]=A central do observador
+Comment=Observing places, seeing forecast, sky brightness and the apps of the suite
+Comment[es]=Lugares de observación, pronóstico del seeing, brillo de cielo y las apps de la suite
+Comment[fr]=Lieux d'observation, prévision du seeing, luminosité du ciel et les applications de la suite
+Comment[pt]=Locais de observação, previsão do seeing, brilho do céu e os aplicativos da suíte
+Exec=observatorium
+Icon=observatorium
+Terminal=false
+Categories=Education;Science;Astronomy;
