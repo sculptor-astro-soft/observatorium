@@ -23,7 +23,7 @@ ICON_SIZES = 16 22 24 32 48 64 128 256
 
 # lo que es de la suite (lo demás de make dist son las fuentes de las apps)
 SUITE_FILES = README.md LICENSE VERSION apps.txt install.sh uninstall.sh Makefile .gitignore \
-              data tools packaging tests
+              data tools packaging tests app
 
 .PHONY: help install uninstall install-data uninstall-data fetch dist check deb icon clean
 
@@ -66,8 +66,10 @@ fetch:
 dist: fetch
 	rm -rf build/$(DISTNAME) && mkdir -p build/$(DISTNAME)/src
 	tar cf - $(SUITE_FILES) | (cd build/$(DISTNAME) && tar xf -)
+	@$(MAKE) -s -C build/$(DISTNAME)/app clean >/dev/null; rm -f build/$(DISTNAME)/app/.observatorium-prefix
 	@for a in $(APPS); do \
 	  ref=$$(awk -v a=$$a '$$1 == a { print $$3; exit }' apps.txt); \
+	  [ $$ref != app ] || continue; \
 	  if [ -d src/$$a/.git ]; then \
 	    git -C src/$$a archive --prefix=$$a/ $$ref | (cd build/$(DISTNAME)/src && tar xf -) || exit 1; \
 	  else \

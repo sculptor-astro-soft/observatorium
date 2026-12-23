@@ -1,16 +1,17 @@
 # El instalador de Windows de la suite, rearmado solo cada vez que cambia lo que lleva adentro: las versiones de las
-# apps (apps.txt), la versión de la suite, lo de windows/ o los datos comunes.  En main lo publica en la versión
+# apps (apps.txt y app/), la versión de la suite, lo de windows/ o los datos comunes.  En main lo publica en la versión
 # «windows» del repo, siempre con el mismo nombre, así el enlace de la página web no cambia:
 #   https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe
+# Al lado va la app Observatorium sola (instalador y zip portable), que vive en app/.
 # En un PR lo arma igual (para ver que compila) y lo deja como artefacto, sin publicarlo.
 name: Instalador de Windows
 
 on:
   push:
     branches: [main]
-    paths: [apps.txt, VERSION, 'windows/**', 'data/**', .github/workflows/windows.yml]
+    paths: [apps.txt, VERSION, 'app/**', 'windows/**', 'data/**', .github/workflows/windows.yml]
   pull_request:
-    paths: [apps.txt, VERSION, 'windows/**', 'data/**', .github/workflows/windows.yml]
+    paths: [apps.txt, VERSION, 'app/**', 'windows/**', 'data/**', .github/workflows/windows.yml]
   workflow_dispatch:
 
 permissions:
@@ -52,6 +53,24 @@ jobs:
       - name: Instalador
         run: sh windows/make-suite.sh
 
+      # La app Observatorium también sola, como las otras en sus repos: el instalador y el zip portable
+      - name: Observatorium, la app
+        run: |
+          sh windows/make-app.sh observatorium "$PWD/app"
+          sh windows/check-dlls.sh windows/build/i686/observatorium-win7-i686
+          sh windows/make-installer.sh observatorium "$PWD/app"
+          mkdir -p dist-app
+          cp windows/build/i686/observatorium-*-setup-win7-i686.exe dist-app/observatorium-win7-setup.exe
+          cp windows/build/i686/observatorium-win7-i686.zip dist-app/
+          ls -la dist-app
+
+      - name: Como artefacto (Observatorium, la app)
+        uses: actions/upload-artifact@v4
+        with:
+          name: observatorium-windows
+          path: dist-app/
+          retention-days: 14
+
       - name: Como artefacto
         uses: actions/upload-artifact@v4
         with:
@@ -72,6 +91,8 @@ jobs:
             echo
             echo "Bajar **SculptorObservatorium-win7-setup.exe** y abrirlo. Se rearma solo cada vez que cambia una app de la suite."
             echo
+            echo "Solo la app Observatorium: **observatorium-win7-setup.exe**, o **observatorium-win7-i686.zip**, la versión portable."
+            echo
             echo "Armado desde ${GITHUB_SHA::7} de observatorium, con:"
             awk '!/^#/ && NF >= 3 {printf "- %s %s (`%.7s`)\n", $1, $2, $3}' apps.txt
           } > notes.md
@@ -82,8 +103,9 @@ jobs:
           else
             gh release create windows --title "Sculptor Observatorium para Windows" --notes-file notes.md
           fi
-          gh release upload windows "$f" windows/build/i686/SculptorObservatorium-win7-setup.exe --clobber
-          # solo queda el instalador de esta vez (con versión) y el de nombre fijo
+          gh release upload windows "$f" windows/build/i686/SculptorObservatorium-win7-setup.exe \
+            dist-app/observatorium-win7-setup.exe dist-app/observatorium-win7-i686.zip --clobber
+          # solo quedan el instalador de esta vez (con versión), el de nombre fijo y los de la app
           for old in $(gh release view windows --json assets -q '.assets[].name'); do
-            case "$old" in SculptorObservatorium-win7-setup.exe|$(basename "$f")) ;; *) gh release delete-asset windows "$old" -y ;; esac
+            case "$old" in SculptorObservatorium-win7-setup.exe|observatorium-win7-setup.exe|observatorium-win7-i686.zip|$(basename "$f")) ;; *) gh release delete-asset windows "$old" -y ;; esac
           done

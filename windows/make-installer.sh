@@ -29,7 +29,7 @@ command -v makensis >/dev/null || { echo "Falta makensis (Debian/Ubuntu: apt ins
 NAME=$(sed -n 's/^NAME=//p' "$SRC/uninstall.sh" 2>/dev/null | head -1)
 [ -n "$NAME" ] || NAME=$APP
 if [ -z "$VERSION" ]; then
-    VERSION=$(sed -n 's/^#define [A-Z_]*VERSION "\([0-9.]*\)".*/\1/p' "$SRC"/src/version.h "$SRC"/ui/version.h 2>/dev/null | head -1)
+    VERSION=$(sed -n 's/^#define [A-Z_]*VERSION "\([0-9][^"]*\)".*/\1/p' "$SRC"/src/version.h "$SRC"/ui/version.h 2>/dev/null | head -1)
 fi
 [ -n "$VERSION" ] || { echo "No encuentro la versión de $APP (src/version.h); pasala en VERSION=…"; exit 1; }
 

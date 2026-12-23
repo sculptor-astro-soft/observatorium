@@ -13,8 +13,11 @@ bad=$(awk '!/^[ \t]*#/ && NF > 0 && NF < 3 { print NR }' apps.txt)
 [ -z "$bad" ] && ok "apps.txt: tres columnas" || fail "apps.txt: líneas incompletas: $bad"
 dup=$(awk '!/^[ \t]*#/ && NF >= 3 { print $1 }' apps.txt | sort | uniq -d)
 [ -z "$dup" ] && ok "apps.txt: sin repetidas" || fail "apps.txt: repetidas: $dup"
-badref=$(awk '!/^[ \t]*#/ && NF >= 3 && length($3) < 40 && $3 !~ /^v?[0-9]/ { print $1 }' apps.txt)
+badref=$(awk '!/^[ \t]*#/ && NF >= 3 && length($3) < 40 && $3 !~ /^v?[0-9]/ && !($1 == "observatorium" && $3 == "app") { print $1 }' apps.txt)
 [ -z "$badref" ] && ok "apps.txt: refs" || fail "apps.txt: ref que no es commit completo ni tag: $badref"
+av=$(sed -n 's/^#define OB_VERSION *"\(.*\)"/\1/p' app/src/version.h)
+[ "$av" = "$(awk '$1 == "observatorium" { print $2 }' apps.txt)" ] && ok "apps.txt: la versión de app/ ($av)" \
+    || fail "apps.txt: observatorium no tiene la versión de app/src/version.h ($av)"
 n=$(awk '!/^[ \t]*#/ && NF >= 3' apps.txt | wc -l)
 [ "$n" -ge 1 ] && ok "apps.txt: $n apps" || fail "apps.txt: sin apps"
 

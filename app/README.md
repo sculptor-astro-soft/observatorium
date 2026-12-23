@@ -1,0 +1,274 @@
+# Observatorium
+
+<img src="docs/banner.png" alt="Observatorium: la pantalla con la que arranca" width="600">
+
+*The observer's hub: places, seeing forecast and the night ahead*
+
+**Observatorium** es el punto de partida del observador en el escritorio (GNU/Linux, BSD y Windows): tus lugares de
+observación, la noche que viene en cada uno (el Sol, la Luna, el seeing, las nubes, la transparencia y el brillo de
+cielo) y las demás apps de la suite a un clic. Guarda cada pronóstico, para compararlo más adelante con lo que midas.
+El nombre es el del lugar desde donde se observa, en latín.
+
+Es la app que da nombre a la suite [Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium) de
+Sculptor Astro Soft, que reúne los programas de escritorio, y vive en el mismo repositorio, en `app/`. Su hermana de
+Android es **Observatory**. Está pensada para aficionados y para estudiantes de liceo y de los primeros años de
+facultad. Está escrita en C con GTK2 y Cairo, sin otras dependencias.
+
+**Página oficial:** [sculptor-astro.net/escritorio/observatorium.html](https://sculptor-astro.net/escritorio/observatorium.html)
+
+![Observatorium 0.1: la portada, con la noche del lugar por defecto (datos de prueba)](docs/captura.png)
+
+![El mapa de lugares con la capa del brillo de cielo (datos de prueba)](docs/captura-mapa.png)
+
+## Qué hace (versión 0.1, en desarrollo)
+
+- **Portada**: la noche del lugar elegido. Las horas del Sol, la noche cerrada (el Sol a −18°) y la Luna; la mediana
+  del seeing con su barra, las nubes, la probabilidad de cielo despejado, la transparencia y los avisos (atmósfera
+  inestable, un solo modelo); el gráfico de las próximas 48 horas y el resumen de las dos noches siguientes. El Sol y
+  la Luna se calculan sin conexión.
+- **Pronóstico hora por hora**: todas las noches de la corrida, con el gráfico completo y la tabla: seeing, despejado,
+  nubes bajas, medias y altas, transparencia, viento, jet stream, temperatura, humedad, separación con el punto de
+  rocío y lluvia.
+- **Mapa** de tus lugares, sin conexión (Natural Earth), con zoom. Un clic en un punto lo marca y **Agregar acá** lo
+  suma a tus lugares. La capa **Brillo de cielo** se prende aparte y muestra el brillo del cenit en mag/arcsec² y la
+  clase de Bortle de cualquier punto.
+- **Archivo**: los pronósticos guardados de cada lugar, uno por corrida, con lo que decía de la primera noche.
+- **Lugares** a la izquierda, con una miniatura que toma el color del cielo de cada uno, y arriba la ficha **Esta
+  noche**. De cada lugar se guardan las coordenadas, la altura, el huso horario y, si querés, tu propio Bortle, SQM y
+  magnitud límite a ojo.
+- **El observador y su equipo** (Q), en el perfil que comparten todas las apps de la suite. Se importa y se exporta en
+  el formato de las apps Android.
+- **Las apps de la suite**: abre las que están instaladas y dice cómo instalar las que no.
+- **La hora**, siempre a la vista junto al menú: la local con su huso (UTC−03:00) y la UTC. Con **Comprobar** (H), el
+  desvío del reloj de la PC contra UTC por NTP; si pasa de medio segundo avisa en rojo y dice cómo ponerlo en hora en
+  ese sistema.
+- **Visión nocturna** (V), también en el mapa; **pantalla completa** (F11); **F1** muestra las teclas.
+- Español, inglés, francés y portugués (Preferencias → Idioma, el mismo para todas las apps de la familia).
+
+Próximas versiones: la bitácora de sesiones, con el formato de Observing Log de Android (0.2); las mediciones de
+seeing, extinción y brillo de cielo, y su comparación con los pronósticos guardados (0.3); los PDF (0.4).
+
+### El reloj de la PC
+
+Una PC puede andar segundos corrida sin que se note. La comprobación es la de Ephem Calc para Android (SNTP, RFC 4330):
+tres intercambios con cada servidor (time.google.com, time.cloudflare.com, pool.ntp.org, time.windows.com) hasta tener
+dos que contesten bien, y queda el de menor ida y vuelta; el error es la mitad de esa ida y vuelta. El signo también es el
+de Ephem Calc: **UTC = reloj + desvío**, positivo si el reloj atrasa.
+
+- La hora que se ve es la de la PC, sin corregir. La app no toca el reloj del sistema.
+- Se comprueba con el botón o, si se marca en Preferencias, también al abrir (viene sin marcar). Los servidores ven la
+  dirección de Internet de la PC, como con cualquier consulta.
+- Una comprobación vale 12 horas, o hasta que alguien cambie la hora de la PC; después la app pide otra.
+- Cada una queda en `reloj.csv`. Cuando lleguen las sesiones (0.2) y las mediciones (0.3), cada una guardará el desvío
+  que tenía el reloj en ese momento, sin corregir la hora anotada.
+
+### El pronóstico y la red
+
+Los datos son de [seeing-model](https://sculptor-astro.net/seeing-model/), el servicio de Sculptor Astro Soft. **Nada
+se conecta sin que lo pidas o lo aceptes**: al abrir, la app pregunta (se puede dejar en sí o en no, en Preferencias) y
+la capa de brillo pide solo mientras está prendida. Lo que se manda es el nombre del mosaico de 1° (unos 100 km) donde
+está cada lugar: no van las coordenadas exactas ni ningún identificador. Todo lo demás anda sin conexión, con lo último
+que se guardó.
+
+- Cada vez que se pide se guarda la última corrida de cada lugar y se completan las de la última semana que falten,
+  mientras el servidor las tenga. No hay ninguna tarea en segundo plano.
+- El valor de un lugar es el del punto de la grilla (0,25°) que mejor lo representa: el más cercano, contando también
+  la diferencia de altura (10 m de desnivel pesan como 1 km) y sin tomar los de mar si hay uno de tierra.
+- El seeing es en el cenit y a 500 nm. Su barra es ±1σ y es provisoria mientras el servicio no la calibre con
+  mediciones; la app dice cuándo.
+- La clase de Bortle sale del brillo del cenit con los cortes de Martínez-Ledesma et al. (2019). El mapa de brillo es
+  provisorio: está calibrado solo en Uruguay.
+
+`make test` comprueba la lectura de los mosaicos, la elección del punto de grilla, las noches, el archivo y las clases
+de Bortle, el Sol y la Luna (la fase, contra el ejemplo 48.a de Meeus) y la cuenta de NTP.
+
+## Instalar
+
+| Sistema | Cómo |
+|---|---|
+| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/observatorium-win7-setup.exe) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
+| **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | [con la suite](#con-la-suite) (`./install.sh observatorium`) o [compilando](#gnulinux) |
+| **BSD**: FreeBSD (y GhostBSD), NetBSD | [con la suite](#con-la-suite) o [compilando con `gmake`](#bsd) |
+
+### Windows 7, 8, 8.1, 10 y 11
+
+Para **Windows 7 en adelante** (32 bits; anda también en Windows de 64) hay un instalador y una versión portable,
+que se arman solos con cada cambio en `main`. Están en la versión
+[«windows»](https://github.com/sculptor-astro-soft/observatorium/releases/tag/windows) del repositorio, junto al de la suite:
+
+- **`observatorium-win7-setup.exe`**, el instalador: pone el programa en *Program Files\Sculptor
+  Observatorium\Observatorium*, con el acceso en el grupo *Sculptor Observatorium* del menú Inicio (y, si se elige, en
+  el escritorio).
+- **`observatorium-win7-i686.zip`**, la versión portable: se descomprime en cualquier carpeta y se abre
+  `bin\observatorium.exe`; no instala nada. `pruebas.cmd` corre las pruebas del núcleo.
+
+Trae todo lo que necesita: GTK 2, las traducciones y su propio `curl.exe` para el pronóstico (Windows 7 no lo trae).
+Tus archivos van en `%LOCALAPPDATA%\observatorium`, y lo que comparten las apps de la suite, en
+`%LOCALAPPDATA%\sculptor-astro-soft`. Se desinstala desde *Agregar o quitar programas*: pregunta si se borran también
+tus archivos (por omisión, no) y nunca toca lo compartido.
+
+Se arma desde Linux, con la acción [`windows.yml`](../.github/workflows/windows.yml) del repositorio. A mano, desde la
+carpeta del repositorio (qué hace falta, en [`windows/`](../windows/README.md)):
+
+```sh
+sh windows/build-deps.sh                          # la pila de GTK 2, una sola vez (unos 10 minutos)
+sh windows/make-app.sh observatorium "$PWD/app"         # el zip
+sh windows/make-installer.sh observatorium "$PWD/app"   # el instalador
+```
+
+Para instalar varias apps de una vez, el instalador de toda la suite (se eligen cuáles):
+[**SculptorObservatorium-win7-setup.exe**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe).
+
+### Con la suite
+
+Observatorium se puede instalar sola o junto con las demás apps con el instalador de
+[Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium):
+
+```sh
+git clone https://github.com/sculptor-astro-soft/observatorium.git
+cd observatorium
+./install.sh observatorium        # solo Observatorium; sin nombres, todas las apps
+```
+
+### Compilar desde el código
+
+El código está en la carpeta `app/` del repositorio de la suite:
+
+```sh
+make            # el programa
+make test       # las pruebas del núcleo, sin GTK
+make asan       # las mismas con AddressSanitizer y UBSan
+make install    # en /usr/local; PREFIX=/usr para /usr, DESTDIR para armar paquetes
+```
+
+Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99. `curl` (o `wget`) baja el
+pronóstico.
+
+**Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
+
+```sh
+pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
+msgfmt --version                      # viene con gettext
+```
+
+Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
+
+#### GNU/Linux
+
+**Slackware 15.0** (también de 32 bits): en una instalación completa está todo.
+
+**Debian y Ubuntu:** GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04).
+
+```sh
+sudo apt install build-essential pkg-config libgtk2.0-dev gettext git curl
+git clone https://github.com/sculptor-astro-soft/observatorium.git
+cd observatorium/app
+make
+make test
+sudo make install          # o ./observatorium sin instalar
+```
+
+**Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext git curl`
+
+#### BSD
+
+**FreeBSD** (y GhostBSD), con GNU make (`curl`, para el pronóstico, es un paquete):
+
+```sh
+pkg install gtk2 pkgconf gettext-tools gmake git curl
+git clone https://github.com/sculptor-astro-soft/observatorium.git
+cd observatorium/app
+gmake
+gmake test
+gmake install              # en /usr/local
+```
+
+**NetBSD**, con los paquetes de pkgsrc (`pkgin`) y GNU make. GTK y gettext quedan en `/usr/pkg`, y el
+Makefile los busca ahí solo:
+
+```sh
+pkgin install gtk2+ pkg-config gettext-tools gmake git curl
+git clone https://github.com/sculptor-astro-soft/observatorium.git
+cd observatorium/app
+gmake
+gmake test
+gmake install              # en /usr/local, como root (su, sudo o doas)
+```
+
+**OpenBSD y DragonFly:** lo mismo, con GTK 2 de sus paquetes (en OpenBSD, `pkg_add gtk+2 gettext-tools gmake git`) y
+`gmake`.
+
+### Desinstalar
+
+```sh
+./uninstall.sh                                    # desde el código fuente
+/usr/local/share/observatorium/uninstall.sh       # sin el código: make install deja una copia
+```
+
+Borra **solo Observatorium**: el programa, sus datos, las traducciones, la entrada del menú, el ícono y la
+documentación. Después **pregunta si se borran también tus archivos de Observatorium** (`~/.local/share/observatorium`,
+con los pronósticos guardados, `~/.config/observatorium` y `~/.cache/observatorium`); por omisión se conservan. Si hace
+falta, pide `sudo` (o `doas`) solo; los archivos que borra son los del usuario que lo llamó.
+
+**Nunca toca lo que comparten todas las apps** (`~/.config/sculptor-astro-soft`: el idioma y el perfil del
+observador). Eso se ofrece borrar solo al desinstalar la suite entera, con el `uninstall.sh` de la raíz del repositorio.
+
+Busca solo dónde está instalada (si no, en `/usr/local`); para otro lugar, `--prefix`. Sin preguntas: `--purge` borra
+también tus archivos y `--keep-data` los conserva; `--dry-run` muestra lo que borraría. `make uninstall` borra solo
+lo instalado.
+
+## Uso
+
+```
+observatorium                      # la ventana
+observatorium --places             # los lugares del perfil compartido
+observatorium --forecast           # el último pronóstico guardado del lugar por defecto
+observatorium --forecast Rocha     # … de otro lugar
+observatorium --update             # pide el pronóstico de todos los lugares y lo guarda
+observatorium --clock              # la hora y el desvío del reloj; termina en 2 si pasa de 0,5 s y en 1 si nadie contesta
+```
+
+## Datos y archivos
+
+```
+~/.config/sculptor-astro-soft/profile.json   el perfil compartido por la familia: observador, equipo y lugares
+~/.config/observatorium/desktop.ini          preferencias de esta app
+~/.local/share/observatorium/pronosticos/    los pronósticos: <lugar>/<AAAAMM>/<corrida>.json
+~/.local/share/observatorium/reloj.csv       las comprobaciones del reloj: hora_utc, desvio_s, error_s, servidor
+~/.cache/observatorium/                      los mosaicos de la última corrida
+```
+
+Cada pronóstico guardado es un JSON con el punto de la grilla que se usó y todas sus horas, tal como lo publicó el
+servicio (unos 10 KB). Quitar un lugar no borra los suyos.
+
+El **perfil compartido** es el mismo `sculptor_profile.json` de las apps Android (versión 2). Las claves que esta app no
+conoce se conservan. Al importar uno, el anterior queda al lado como `profile.json.anterior`.
+
+Para probar sin el servidor, `tests/mktiles.py` arma un árbol con números inventados y
+`OBSERVATORIUM_SEEING_MODEL` dice dónde buscarlo; para el reloj, `tests/fake_ntp.py` y `OBSERVATORIUM_NTP`.
+
+El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.config/sculptor-astro-soft/`.
+
+## Créditos
+
+- Pronóstico: seeing-model, Sculptor Astro Soft, con datos modificados de NOAA/NCEP GFS (dominio público), ECMWF IFS
+  (CC BY 4.0) y DWD ICON (CC BY 4.0). Método del seeing: Ye (2011) y Trinquet y Vernin (2006).
+- Brillo de cielo: NASA VIIRS Black Marble. Clases de Bortle: Martínez-Ledesma et al. (2019).
+- El Sol y la Luna: J. Meeus, *Astronomical Algorithms*, 2.ª ed. (Willmann-Bell, 1998).
+- El reloj: SNTP, D. Mills, RFC 4330 (2006), como en Ephem Calc.
+- El mapa: Natural Earth (dominio público).
+- Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, ver `data/fonts`).
+- Módulos comunes de la familia: `src/splash`, `src/i18n`, `src/app_icon`, `src/sculptor_icons`, `src/about`,
+  `src/mapview` y `core/{profile,json,sastime,sas_compat}`, de Ephemerides.
+
+## Autor
+
+**MSc. Santiago Roland**, astrónomo, [Sculptor Astro Soft](https://sculptor-astro.net).
+
+Para el desarrollo de esta aplicación se utilizó la asistencia de herramientas de inteligencia artificial.
+
+## Licencia
+
+GNU General Public License, versión 3 o posterior (ver [`LICENSE`](LICENSE)). © 2026 Santiago Roland, Sculptor Astro Soft.
+
+Los datos de terceros conservan su licencia: ECMWF y DWD (CC BY 4.0), NOAA, NASA y Natural Earth (dominio público).

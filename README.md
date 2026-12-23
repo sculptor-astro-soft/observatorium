@@ -3,21 +3,28 @@
 *The Sculptor Astro Soft desktop suite*
 
 **Sculptor Observatorium** es la suite de escritorio de [Sculptor Astro Soft](https://github.com/sculptor-astro-soft)
-para aficionados y estudiantes: mapas estelares, procesamiento y fotometría, astrometría, el Sol, la Luna, los
-planetas, óptica, órbitas y efemérides, instalados juntos. C + GTK2, GPL v3.
+para aficionados y estudiantes: los lugares de observación con su pronóstico, mapas estelares, procesamiento y
+fotometría, astrometría, el Sol, la Luna, los planetas, óptica, órbitas y efemérides, instalados juntos. C + GTK2, GPL
+v3.
 
-*Sculptor Observatorium: the Sculptor Astro Soft desktop suite for amateur astronomers and students. Star charts,
-image processing and photometry, astrometry, the Sun, the Moon, planets, optics, orbits and ephemerides, installed
-together. C + GTK2, GPL v3.*
+*Sculptor Observatorium: the Sculptor Astro Soft desktop suite for amateur astronomers and students. Observing places
+and their seeing forecast, star charts, image processing and photometry, astrometry, the Sun, the Moon, planets,
+optics, orbits and ephemerides, installed together. C + GTK2, GPL v3.*
 
-Este repo no tiene el código de las apps: cada una está en su propio repo y compila sola desde ahí. Acá está lo que
-las junta: la lista de apps con la versión probada de cada una, un instalador que baja, compila, prueba e instala
-todas en el mismo lugar, el tarball para instalar sin red, los datos comunes y los paquetes.
+**Observatorium es también una app**, una más de las diez: el punto de partida del observador, con sus lugares, la noche
+que viene en cada uno y las demás apps a un clic. Se instala sola o con la suite, como cualquiera de las otras. En la
+documentación, «la suite» es el conjunto y «Observatorium» a secas, el programa.
+
+El código de Observatorium está en este repo, en [`app/`](app/README.md). Las demás apps están cada una en el suyo y
+compilan solas desde ahí. Acá está también lo que las junta: la lista de apps con la versión probada de cada una, un
+instalador que baja, compila, prueba e instala todas en el mismo lugar, el tarball para instalar sin red, los datos
+comunes y los paquetes.
 
 ## Las apps
 
 | App | Qué hace | Versión para Android |
 |---|---|---|
+| [Observatorium](app/README.md) | el punto de partida: tus lugares, el pronóstico de seeing y de nubes, el brillo de cielo, la hora y las demás apps | `observatory-android` |
 | [Uranographia](https://github.com/sculptor-astro-soft/uranographia) | mapas estelares estilo atlas clásico + SkyView | `uranographia-android` |
 | [Photometria](https://github.com/sculptor-astro-soft/photometria) | procesamiento: calibración, alineado, apilado, fotometría, extinción | — |
 | [Astrometria](https://github.com/sculptor-astro-soft/astrometria) | astrometría, reportes ADES al MPC, órbitas; resuelve placas (WCS) | — |
@@ -28,12 +35,16 @@ todas en el mismo lugar, el tarball para instalar sin red, los datos comunes y l
 | [Mechanica](https://github.com/sculptor-astro-soft/mechanica) | integración numérica de 2, 3 y N cuerpos | `nbody-android` |
 | [Ephemerides](https://github.com/sculptor-astro-soft/ephemerides) | efemérides, eclipses, ocultaciones y planificación de la noche | `ephemcalc-android`, `starplanner-android` |
 
+<img src="app/docs/captura.png" alt="Observatorium: la portada, con la noche del lugar por defecto (datos de prueba)" width="700">
+
+*Observatorium, la app: la noche del lugar elegido (datos de prueba).*
+
 Son una suite porque comparten el diseño y unos módulos idénticos: la pantalla de inicio con el medallón de cada
 una (dorado sobre azul noche, el aro de astrolabio, Marcellus SC y EB Garamond), la barra de íconos de 20 px, la
 ventana GTK2 clásica con visión nocturna y F1, el idioma elegido una vez para todas (es, en, fr, pt) y el perfil
 del observador compartido en `~/.config/sculptor-astro-soft/`. Y se pasan trabajo: Astrometria escribe el WCS que
 usan Photometria y Uranographia; Planetographia apila para Selenographia, Heliographia y Photometria; Uranographia
-arma los campos; Ephemerides planifica la noche.
+arma los campos; Ephemerides planifica la noche; Observatorium dice cómo viene y abre las demás.
 
 El nombre de producto lleva «Sculptor» adelante (*Sculptor Photometria*, paquete `sculptor-photometria`); los
 comandos, los repos y las carpetas, no (`photometria`, `~/.config/photometria`).
@@ -46,12 +57,14 @@ comandos, los repos y las carpetas, no (`photometria`, `~/.config/photometria`).
 | **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | clonar este repo y `./install.sh` ([más abajo](#gnulinux-y-bsd)) |
 | **BSD**: FreeBSD (y GhostBSD), NetBSD | lo mismo, con `gmake` instalado ([más abajo](#gnulinux-y-bsd), y [`bsd/`](bsd/README.md)) |
 
-Cada app se puede instalar también sola: el README de cada una tiene los mismos pasos por sistema.
+Cada app se puede instalar también sola: el README de cada una tiene los mismos pasos por sistema. Observatorium sola:
+en Windows, con [**su instalador**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/observatorium-win7-setup.exe); en GNU/Linux y BSD, con
+`./install.sh observatorium` ([más detalles](app/README.md#instalar)).
 
 ### Windows 7, 8, 8.1, 10 y 11
 
 El [instalador](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe)
-trae las nueve apps ya compiladas (se puede elegir cuáles), con todo lo que necesitan: no hace falta instalar GTK
+trae las diez apps ya compiladas (se puede elegir cuáles), con todo lo que necesitan: no hace falta instalar GTK
 ni nada más. Quedan en el menú Inicio, en la carpeta **Sculptor Observatorium**, y se desinstalan desde «Programas y
 características»; al desinstalar pregunta aparte si borrar los archivos que generaron las apps y lo compartido
 (idioma, perfil del observador). Lo que guardan las apps va a `%LOCALAPPDATA%\<app>`.
@@ -74,6 +87,7 @@ pruebas y la instala en `/usr/local` (con `sudo` para ese paso si hace falta), y
 el grupo **Sculptor Observatorium** del menú, que reúne todas las apps.
 
 ```sh
+./install.sh observatorium                 # solo Observatorium, la app
 ./install.sh photometria astrometria      # solo algunas
 ./install.sh --prefix=$HOME/.local         # en tu carpeta, sin root
 ./install.sh -j4                           # compilar con 4 trabajos
@@ -161,7 +175,8 @@ quedan en `src/`: si no las querés, borrá la carpeta del repo.
 ## Paquetes
 
 - **Debian y Ubuntu:** `make deb` arma en `dist/deb/` un `sculptor-<app>` por app y el metapaquete
-  `sculptor-observatorium` (los datos comunes, y depende de todas las apps en la versión de `apps.txt`).
+  `sculptor-observatorium` (los datos comunes, y depende de todas las apps en la versión de `apps.txt`). Como ese nombre
+  es el de la suite, el paquete de la app Observatorium es `sculptor-observatorium-app`.
   Se instalan con `sudo apt install ./dist/deb/*.deb`. No hace falta root para armarlos.
 - **Slackware:** los SlackBuilds se arman más adelante, para todas las apps juntas, cuando estén terminadas
   y con sus dependencias. Mientras tanto, en Slackware 15.0 se instala con `./install.sh`.
@@ -173,7 +188,8 @@ Mientras las apps no publiquen versiones con tag, la versión del paquete lleva 
 
 | | |
 |---|---|
-| `apps.txt` | cada app con su versión y la ref (tag o commit) probada en conjunto |
+| `app/` | la app Observatorium |
+| `apps.txt` | cada app con su versión y la ref (tag o commit; `app` es la de este repo) probada en conjunto |
 | `install.sh` | el instalador (sh de POSIX) |
 | `uninstall.sh` | el desinstalador: las apps, los datos comunes y, si se quiere, los archivos de usuario y lo compartido |
 | `tools/app-uninstall.sh` | la copia de referencia del `uninstall.sh` de cada app (módulo común, idéntico en todas salvo `APP=` y `NAME=`) |
