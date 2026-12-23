@@ -19,6 +19,6 @@ astrometria      0.10      9f1aa5d31003ec08cd210a99fd1292d416f2c957
 heliographia     0.1-dev   3b8f5d4f5c0236ef35aacf7baf4016c7bf0627e2
 selenographia    0.1-dev   e7c7739ab49661dc1f312a3e6e4c28db15a16258
 planetographia   0.1-dev   c725978d5dac558f25d701aad3b4b3c076861ba0
-telescopium      0.1-dev   6328b8dd276906dc848b507cb619f332c2d658fb
+telescopium      0.1-dev   fc30e4817111f4fe156bfde5889ac9b6e018b1ce
 mechanica        0.1-dev   54d953e39ef9f91bd51c28c9e2b4ea022494f95f
-ephemerides      0.1-dev   c436f37d309ca8cb94bbca696450b7a87f2083b3
+ephemerides      0.1-dev   7b445568359bc829e17500392c19d7d2ac3eb58e
