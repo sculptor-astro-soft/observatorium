@@ -10,8 +10,8 @@ cielo) y las demás apps de la suite a un clic. Guarda cada pronóstico, para co
 El nombre es el del lugar desde donde se observa, en latín.
 
 Es la app que da nombre a la suite [Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium) de
-Sculptor Astro Soft, que reúne los programas de escritorio, y vive en el mismo repositorio, en `app/`. Su hermana de
-Android es **Observatory**. Está pensada para aficionados y para estudiantes de liceo y de los primeros años de
+Sculptor Astro Soft, que reúne los programas de escritorio, y vive en el mismo repositorio, en `app/`. Tiene versión
+para Android: **Observatory**. Está pensada para aficionados y para estudiantes de liceo y de los primeros años de
 facultad. Está escrita en C con GTK2 y Cairo, sin otras dependencias.
 
 **Página oficial:** [sculptor-astro.net/escritorio/observatorium.html](https://sculptor-astro.net/escritorio/observatorium.html)
