@@ -12,7 +12,7 @@
 # Apps que cambiaron de nombre (install.sh saca la versión vieja; uninstall.sh y los paquetes la reconocen):
 #   astrometria se llamaba astrographia hasta la 0.10 (16-dic-2026)
 
-observatorium    0.1-dev   app
+observatorium    0.2-dev   app
 uranographia     0.2       bee7ad0e79922f0d9191c9cb186fcefa9b0c8620
 photometria      0.13      484e13403054aa9ddf6101651ef0f4f096cdbc57
 astrometria      0.10      9f1aa5d31003ec08cd210a99fd1292d416f2c957

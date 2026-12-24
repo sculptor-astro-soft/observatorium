@@ -1,0 +1,110 @@
+num,designations,names,type
+1,C1;NGC188,,open
+2,C2;NGC40,Bow-Tie nebula,planetary
+3,C3;NGC4236,,spiral
+4,C4;NGC7023,Iris Nebula,reflection
+5,C5;IC342,,spiral
+6,C6;NGC6543,Cat's Eye Nebula,planetary
+7,C7;NGC2403,,spiral
+8,C8;NGC559,,open
+9,C9;Sh2-155,Cave Nebula;Nebulosa de la Cueva,emission
+10,C10;NGC663,,open
+11,C11;NGC7635,Bubble Nebula,emission
+12,C12;NGC6946,Fireworks Galaxy,spiral
+13,C13;NGC457,Owl Cluster,open
+14,C14;NGC869;NGC884,Double Cluster;Doble Cúmulo de Perseo;h y chi Persei,open
+15,C15;NGC6826,Blinking Planetary,planetary
+16,C16;NGC7243,,open
+17,C17;NGC147,,elliptical
+18,C18;NGC185,,elliptical
+19,C19;IC5146,Cocoon Nebula,emission reflection
+20,C20;NGC7000,North America Nebula;Nebulosa Norteamérica,emission
+21,C21;NGC4449,,irregular
+22,C22;NGC7662,Copeland's Blue Snowball,planetary
+23,C23;NGC891,,spiral
+24,C24;NGC1275,Perseus A,elliptical
+25,C25;NGC2419,,globular
+26,C26;NGC4244,,spiral
+27,C27;NGC6888,Crescent Nebula,emission
+28,C28;NGC752,,open
+29,C29;NGC5005,,spiral
+30,C30;NGC7331,,spiral
+31,C31;IC405,Flaming Star Nebula,emission reflection
+32,C32;NGC4631,Whale Galaxy,spiral
+33,C33;NGC6992,Eastern Veil;Velo Oriental,snr
+34,C34;NGC6960,Veil Nebula;Velo Occidental;Western Veil,snr
+35,C35;NGC4889,,elliptical
+36,C36;NGC4559,,spiral
+37,C37;NGC6882,,open
+38,C38;NGC4565,Needle Galaxy,spiral
+39,C39;NGC2392,Eskimo Nebula;Nebulosa del Esquimal,planetary
+40,C40;NGC3626,,lenticular
+41,C41;Mel25,Hyades;Híades,open
+42,C42;NGC7006,,globular
+43,C43;NGC7814,,spiral
+44,C44;NGC7479,,spiral
+45,C45;NGC5248,,spiral
+46,C46;NGC2261,Hubble's Nebula,reflection
+47,C47;NGC6934,,globular
+48,C48;NGC2775,,spiral
+49,C49;NGC2238,Rosette Nebula;Nebulosa Roseta,emission
+50,C50;NGC2239,,open
+51,C51;IC1613,,irregular
+52,C52;NGC4697,,elliptical
+53,C53;NGC3115,Spindle Galaxy,lenticular
+54,C54;NGC2506,,open
+55,C55;NGC7009,Saturn Nebula;Nebulosa Saturno,planetary
+56,C56;NGC246,,planetary
+57,C57;NGC6822,Barnard's Galaxy,irregular
+58,C58;NGC2360,Caroline's Cluster,open
+59,C59;NGC3242,Jupiter's Ghost Nebula,planetary
+60,C60;NGC4038,Antennae Galaxies,spiral
+61,C61;NGC4039,Antennae Galaxies,spiral
+62,C62;NGC247,,spiral
+63,C63;NGC7293,Helix Nebula;Nebulosa Hélice,planetary
+64,C64;NGC2362,,open
+65,C65;NGC253,Sculptor Filament;Galaxia del Escultor;Sculptor Galaxy;Silver Coin,spiral
+66,C66;NGC5694,,globular
+67,C67;NGC1097,,spiral
+68,C68;NGC6729,,reflection
+69,C69;NGC6302,Bug Nebula;Nebulosa del Insecto,planetary
+70,C70;NGC300,,spiral
+71,C71;NGC2477,,open
+72,C72;NGC55,,spiral
+73,C73;NGC1851,,globular
+74,C74;NGC3132,Eight-Burst Nebula,planetary
+75,C75;NGC6124,,open
+76,C76;NGC6231,,open
+77,C77;NGC5128,Centaurus A,elliptical
+78,C78;NGC6541,,globular
+79,C79;NGC3201,,globular
+80,C80;NGC5139,Omega Centauri,globular
+81,C81;NGC6352,,globular
+82,C82;NGC6193,,open
+83,C83;NGC4945,,spiral
+84,C84;NGC5286,,globular
+85,C85;IC2391,omi Vel Cluster,open
+86,C86;NGC6397,,globular
+87,C87;NGC1261,,globular
+88,C88;NGC5823,,open
+89,C89;NGC6087,S Nor Cluster,open
+90,C90;NGC2867,,planetary
+91,C91;NGC3532,Wishing Well Cluster,open
+92,C92;NGC3372,Carina Nebula;Nebulosa de Eta Carinae;Eta Carinae,emission
+93,C93;NGC6752,,globular
+94,C94;NGC4755,Herschel's Jewel Box;Joyero;Jewel Box;Kappa Crucis,open
+95,C95;NGC6025,,open
+96,C96;NGC2516,Southern Beehive;Colmena del Sur,open
+97,C97;NGC3766,Pearl Cluster,open
+98,C98;NGC4609,Coalsack Cluster,open
+99,C99,Coalsack;Saco de Carbón,dark
+100,C100;IC2944,lam Cen Nebula,open emission
+101,C101;NGC6744,,spiral
+102,C102;IC2602,tet Car Cluster;Pléyades del Sur;Southern Pleiades;Theta Carinae Cluster,open
+103,C103;NGC2070,30 Dor Cluster;Nebulosa de la Tarántula;Tarantula Nebula;30 Doradus,emission
+104,C104;NGC362,,globular
+105,C105;NGC4833,,globular
+106,C106;NGC104,47 Tuc Cluster;47 Tucanae;47 Tuc;Tucán 47,globular
+107,C107;NGC6101,,globular
+108,C108;NGC4372,,globular
+109,C109;NGC3195,,planetary

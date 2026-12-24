@@ -6,35 +6,45 @@
 
 **Observatorium** es el punto de partida del observador en el escritorio (GNU/Linux, BSD y Windows): tus lugares de
 observación, la noche que viene en cada uno (el Sol, la Luna, el seeing, las nubes, la transparencia y el brillo de
-cielo) y las demás apps de la suite a un clic. Guarda cada pronóstico, para compararlo más adelante con lo que midas.
+cielo), tu bitácora de observación y las demás apps de la suite a un clic. Guarda cada pronóstico, para compararlo más
+adelante con lo que midas.
 El nombre es el del lugar desde donde se observa, en latín.
 
 Es la app que da nombre a la suite [Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium) de
 Sculptor Astro Soft, que reúne los programas de escritorio, y vive en el mismo repositorio, en `app/`. Tiene versión
-para Android: **Observatory**. Está pensada para aficionados y para estudiantes de liceo y de los primeros años de
-facultad. Está escrita en C con GTK2 y Cairo, sin otras dependencias.
+para Android: **Observatory**, y su bitácora es la de **Observing Log**. Está pensada para aficionados y para estudiantes de liceo y de los primeros años de
+facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que ya viene con GTK.
 
 **Página oficial:** [sculptor-astro.net/escritorio/observatorium.html](https://sculptor-astro.net/escritorio/observatorium.html)
 
-![Observatorium 0.1: la noche que viene en el lugar elegido (datos de prueba)](docs/captura.png)
+![Observatorium 0.2: la noche que viene en el lugar elegido (datos de prueba)](docs/captura.png)
+
+![La bitácora: una sesión sellada con su línea de tiempo (datos de prueba)](docs/captura-bitacora.png)
 
 ![El mapa de lugares con la capa del brillo de cielo (datos de prueba)](docs/captura-mapa.png)
 
-## Qué hace (versión 0.1, en desarrollo)
+## Qué hace (versión 0.2, en desarrollo)
 
 - **Esta noche**: la noche que viene en el lugar elegido. La puesta y la salida del Sol, los crepúsculos civil y náutico
-  (para los flats), la noche cerrada (el Sol a −18°) y la Luna; la mediana del seeing con su barra, las nubes, la
-  probabilidad de cielo despejado, la transparencia y los avisos (atmósfera inestable, un solo modelo); el gráfico de las
+  (para los flats), la noche cerrada (el Sol a −18°) y la Luna; la mediana del seeing con su barra, la probabilidad de
+  nublado, cuánto cielo taparían las nubes, la transparencia y los avisos (atmósfera inestable, un solo modelo); el gráfico de las
   próximas 48 horas, con el fondo del color del cielo (día, crepúsculos y noche), y el resumen de las dos noches
   siguientes. El Sol y la Luna se calculan sin conexión.
-- **Pronóstico hora por hora**: todas las noches del pronóstico, con el gráfico completo y la tabla: seeing, despejado,
-  nubes bajas, medias y altas, transparencia, viento, jet stream, temperatura, humedad, separación con el punto de
+- **Pronóstico hora por hora**: todas las noches del pronóstico, con el gráfico completo y la tabla: seeing, probabilidad
+  de nublado, cielo cubierto (total y nubes bajas, medias y altas), transparencia, viento, jet stream, temperatura, humedad, separación con el punto de
   rocío y lluvia. La noche va de la puesta a la salida del Sol, y cada hora de crepúsculo dice cuál es; los promedios
   de la noche son con el Sol a menos de −12°.
 - **Mapa** de tus lugares, sin conexión (Natural Earth), con zoom. Un clic en un punto lo marca y **Agregar acá** lo
   suma a tus lugares. La capa **Brillo de cielo** se prende aparte y muestra el brillo del cenit en mag/arcsec² y la
   clase de Bortle de cualquier punto.
 - **Historial**: los pronósticos guardados de cada lugar, con su fecha y hora y lo que decían de la primera noche.
+- **Bitácora**: tus noches de observación, cada una con su línea de tiempo. Observaciones con sus datos según el objeto
+  (qué se vio en cada planeta, cómo se separó una doble, un conteo de meteoros con su THZ…), condiciones del cielo
+  (seeing medido, Pickering y Antoniadi, transparencia, magnitud límite, SQM), star tests, cambios de equipo, notas, fotos
+  y resultados de otras apps. Al terminar se **sella** y después solo se le suman **adendas**.
+  [Más abajo](#la-bitácora), los detalles.
+- **Listas**: Messier, Caldwell, Lunar 100 y dobles australes y boreales. Se marcan solas con lo que observás; lo demás,
+  a mano.
 - **Lugares** a la izquierda, con una miniatura que toma el color del cielo de cada uno, y arriba la ficha **Esta
   noche**. De cada lugar se guardan las coordenadas, la altura, el huso horario y, si querés, tu propio Bortle, SQM y
   magnitud límite a ojo.
@@ -47,8 +57,29 @@ facultad. Está escrita en C con GTK2 y Cairo, sin otras dependencias.
 - **Visión nocturna** (V), también en el mapa; **pantalla completa** (F11); **F1** muestra las teclas.
 - Español, inglés, francés y portugués (Preferencias → Idioma, el mismo para todas las apps de la familia).
 
-Próximas versiones: la bitácora de sesiones, con el formato de Observing Log de Android (0.2); las mediciones de
-seeing, extinción y brillo de cielo, y su comparación con los pronósticos guardados (0.3); los PDF (0.4).
+Próximas versiones: las mediciones de seeing, extinción y brillo de cielo, y su comparación con los pronósticos
+guardados (0.3); los PDF (0.4).
+
+### La bitácora
+
+Cada sesión se guarda en el mismo formato que **Observing Log** de Android. El respaldo ZIP va y vuelve entre los dos
+(menú Bitácora → Exportar e Importar) y también sirve para pasar las sesiones a otra PC.
+
+- **Se anota durante la noche o después.** Cada entrada lleva su hora, que se puede corregir mientras la sesión está
+  abierta; se puede empezar una sesión con fecha de una noche anterior.
+- **El objeto se reconoce por su nombre**: al escribir «M 42», «Alfa Centauri» o «Copérnico» la app propone qué es, toma
+  el tipo de las listas y lo marca como visto. El aumento y el campo salen del equipo del perfil.
+- **Star test y seeing de Telescopium**: si tenés estudios guardados en Telescopium, se eligen de una lista y traen el
+  Strehl y el error (sin la coma, como allá), o el seeing en el cenit a 500 nm. También se cargan a mano, con el informe adjunto.
+- **Sellar** es definitivo: lo escrito no se cambia ni se quita. Las adendas llevan su fecha y una equivocada se puede
+  quitar.
+- **Al importar** no se pisa nada: una sesión sellada recibe solo sus adendas nuevas, y si una abierta es distinta en el
+  ZIP la app pregunta. Observing Log, por ahora, saltea las sesiones que ya tiene: una adenda escrita en la PC después de
+  importar esa sesión no llega al teléfono.
+- **La hora no se corrige**: si el reloj de la PC se comprobó por NTP en las últimas 12 horas, cada entrada guarda el
+  desvío que tenía.
+- Las notas de voz de Android se escuchan con el reproductor del sistema; la PC no las graba. Tampoco pide el tiempo a
+  Open-Meteo ni tiene la medida de magnitud límite por conteo de estrellas, que son de Android; si una sesión los trae, se ven.
 
 ### El reloj de la PC
 
@@ -61,8 +92,8 @@ de Ephem Calc: **UTC = reloj + desvío**, positivo si el reloj atrasa.
 - Se comprueba con el botón o, si se marca en Preferencias, también al abrir (viene sin marcar). Los servidores ven la
   dirección de Internet de la PC, como con cualquier consulta.
 - Una comprobación vale 12 horas, o hasta que alguien cambie la hora de la PC; después la app pide otra.
-- Cada una queda en `reloj.csv`. Cuando lleguen las sesiones (0.2) y las mediciones (0.3), cada una guardará el desvío
-  que tenía el reloj en ese momento, sin corregir la hora anotada.
+- Cada una queda en `reloj.csv`, y cada entrada de la bitácora guarda el desvío que tenía el reloj en ese momento, sin
+  corregir la hora anotada. Las mediciones (0.3) harán lo mismo.
 
 ### El pronóstico y la red
 
@@ -78,11 +109,15 @@ que se guardó.
   la diferencia de altura (10 m de desnivel pesan como 1 km) y sin tomar los de mar si hay uno de tierra.
 - El seeing es en el cenit y a 500 nm. Su barra es ±1σ y es provisoria mientras el servicio no la calibre con
   mediciones; la app dice cuándo.
+- **Dos números para las nubes**, que no son lo mismo. La **probabilidad de nublado** es la de que las nubes tapen más del
+  30 % del cielo, calibrada con observaciones meteorológicas. El **cielo cubierto** es qué parte taparían según los
+  modelos: el total y las capas baja, media y alta, que se superponen y por eso no se suman.
 - La clase de Bortle sale del brillo del cenit con los cortes de Martínez-Ledesma et al. (2019). El mapa de brillo es
   provisorio: está calibrado solo en Uruguay.
 
 `make test` comprueba la lectura de los mosaicos, la elección del punto de grilla, las noches, el archivo y las clases
-de Bortle, el Sol y la Luna (la fase, contra el ejemplo 48.a de Meeus) y la cuenta de NTP.
+de Bortle, el Sol y la Luna (la fase, contra el ejemplo 48.a de Meeus), la cuenta de
+NTP y la bitácora: las reglas del sellado, el respaldo ZIP de ida y vuelta, el reconocimiento de los objetos y la THZ.
 
 ## Instalar
 
@@ -143,7 +178,7 @@ make asan       # las mismas con AddressSanitizer y UBSan
 make install    # en /usr/local; PREFIX=/usr para /usr, DESTDIR para armar paquetes
 ```
 
-Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99. `curl` (o `wget`) baja el
+Hace falta GTK 2.24 (con Cairo y Pango), zlib, gettext (`msgfmt`) y un compilador de C99. `curl` (o `wget`) baja el
 pronóstico.
 
 **Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
@@ -153,7 +188,7 @@ pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
 msgfmt --version                      # viene con gettext
 ```
 
-Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
+Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C y zlib.
 
 #### GNU/Linux
 
@@ -209,7 +244,7 @@ gmake install              # en /usr/local, como root (su, sudo o doas)
 
 Borra **solo Observatorium**: el programa, sus datos, las traducciones, la entrada del menú, el ícono y la
 documentación. Después **pregunta si se borran también tus archivos de Observatorium** (`~/.local/share/observatorium`,
-con los pronósticos guardados, `~/.config/observatorium` y `~/.cache/observatorium`); por omisión se conservan. Si hace
+con la bitácora y los pronósticos guardados, `~/.config/observatorium` y `~/.cache/observatorium`); por omisión se conservan. Si hace
 falta, pide `sudo` (o `doas`) solo; los archivos que borra son los del usuario que lo llamó.
 
 **Nunca toca lo que comparten todas las apps** (`~/.config/sculptor-astro-soft`: el idioma y el perfil del
@@ -227,6 +262,9 @@ observatorium --places             # los lugares del perfil compartido
 observatorium --forecast           # el último pronóstico guardado del lugar por defecto
 observatorium --forecast Rocha     # … de otro lugar
 observatorium --update             # pide el pronóstico de todos los lugares y lo guarda
+observatorium --log                # las sesiones de la bitácora
+observatorium --log-export X.zip   # todas, en el respaldo de Observing Log
+observatorium --log-import X.zip   # suma lo nuevo de un respaldo; no reemplaza ninguna sesión
 observatorium --clock              # la hora y el desvío del reloj; termina en 2 si pasa de 0,5 s y en 1 si nadie contesta
 ```
 
@@ -236,6 +274,8 @@ observatorium --clock              # la hora y el desvío del reloj; termina en 
 ~/.config/sculptor-astro-soft/profile.json   el perfil compartido por la familia: observador, equipo y lugares
 ~/.config/observatorium/desktop.ini          preferencias de esta app
 ~/.local/share/observatorium/pronosticos/    los pronósticos: <lugar>/<AAAAMM>/<fecha y hora>.json
+~/.local/share/observatorium/sessions/       la bitácora: una carpeta por sesión, con session.json y sus archivos
+~/.local/share/observatorium/lists_manual.json   lo marcado a mano en las listas
 ~/.local/share/observatorium/reloj.csv       las comprobaciones del reloj: hora_utc, desvio_s, error_s, servidor
 ~/.cache/observatorium/                      los mosaicos del último pronóstico
 ```
@@ -257,6 +297,8 @@ El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.co
   (CC BY 4.0) y DWD ICON (CC BY 4.0). Método del seeing: Ye (2011) y Trinquet y Vernin (2006).
 - Brillo de cielo: NASA VIIRS Black Marble. Clases de Bortle: Martínez-Ledesma et al. (2019).
 - El Sol y la Luna: J. Meeus, *Astronomical Algorithms*, 2.ª ed. (Willmann-Bell, 1998).
+- La bitácora, las listas y sus datos: Observing Log, Sculptor Astro Soft. Lluvias de meteoros y THZ: lista de trabajo y
+  fórmula de la International Meteor Organization.
 - El reloj: SNTP, D. Mills, RFC 4330 (2006), como en Ephem Calc.
 - El mapa: Natural Earth (dominio público).
 - Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, ver `data/fonts`).

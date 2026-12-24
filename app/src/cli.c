@@ -11,7 +11,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static const char *const ACTS[] = { "--places", "--forecast", "--update", "--clock", "--version", "--help", "-h", NULL };
+static const char *const ACTS[] = { "--places", "--forecast", "--update", "--clock", "--log", "--log-export", "--log-import", "--version", "--help", "-h", NULL };
 
 int cli_wanted(int argc, char **argv)
 {
@@ -28,6 +28,9 @@ static void usage(void)
              "  --forecast [LUGAR]   el último pronóstico guardado (por omisión, el lugar por defecto)\n"
              "  --update             pide el pronóstico de todos los lugares y lo guarda\n"
              "  --clock              la hora y el desvío del reloj de la PC contra UTC, por NTP\n"
+             "  --log                las sesiones de la bitácora\n"
+             "  --log-export ARCHIVO todas las sesiones en un ZIP, el respaldo de Observing Log\n"
+             "  --log-import ARCHIVO suma las sesiones y adendas nuevas de un ZIP; no reemplaza ninguna\n"
              "  --version, --help\n"));
 }
 
@@ -105,6 +108,42 @@ static int clock_cli(void)
     return 2;
 }
 
+static int log_cli(void)
+{
+    LogSession *s;
+    int n = log_list(app_user_dir(), &s);
+    for (int i = 0; i < n; i++) {
+        char t[24];
+        sas_fmt_iso(log_jd(s[i].started), t, sizeof t, ' ');
+        printf("%s  %s UTC  %-9s %3d  %s%s%s\n", s[i].id, t, s[i].finished ? _("sellada") : _("abierta"), s[i].ne, s[i].name, *s[i].place ? " · " : "", s[i].place);
+    }
+    if (!n) printf("%s\n", _("Todavía no hay sesiones en la bitácora."));
+    log_list_free(s, n);
+    return 0;
+}
+
+static int log_import_cli(const char *path)
+{
+    LogImport im;
+    int fresh = 0, add = 0, same = 0, bad = 0;
+    if (!log_import_open(&im, app_user_dir(), path)) { fprintf(stderr, _("«%s» no es un respaldo de bitácoras, o está dañado.\n"), path); return 1; }
+    for (int i = 0; i < im.n; i++) {
+        int r = log_import_apply(&im, app_user_dir(), i, 0);
+        if (r < 0) bad++;
+        else if (!r) same++;
+        else if (im.it[i].kind == LI_ADDENDA) add += im.it[i].fresh;
+        else fresh++;
+        if (im.it[i].kind == LI_ASK) fprintf(stderr, _("«%s» está abierta acá y es distinta: importala desde la ventana para elegir.\n"), im.it[i].s.name);
+    }
+    char p[1000];
+    snprintf(p, sizeof p, "%s/lists_manual.json", im.tmp);
+    if (im.marks && !lists_marks_merge(app_user_dir(), p)) bad++;
+    log_import_close(&im);
+    printf(_("Importado: %d bitácoras y %d adendas. Sin cambios: %d.\n"), fresh, add, same);
+    if (bad) fprintf(stderr, _("No se pudo guardar en %s.\n"), app_user_dir());
+    return bad != 0;
+}
+
 int cli_run(int argc, char **argv)
 {
     Settings st;
@@ -113,6 +152,13 @@ int cli_run(int argc, char **argv)
         if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h")) { usage(); return 0; }
         if (!strcmp(argv[i], "--version")) { printf("Observatorium %s\n", OB_VERSION); return 0; }
         if (!strcmp(argv[i], "--clock")) return clock_cli();
+        if (!strcmp(argv[i], "--log")) return log_cli();
+        if (!strcmp(argv[i], "--log-export") && i + 1 < argc) {
+            if (log_export(app_user_dir(), argv[i + 1], NULL, 0, NULL, 0)) return 0;
+            fprintf(stderr, _("No se pudo escribir «%s».\n"), argv[i + 1]);
+            return 1;
+        }
+        if (!strcmp(argv[i], "--log-import") && i + 1 < argc) return log_import_cli(argv[i + 1]);
         if (!strcmp(argv[i], "--update")) return update(&st.profile);
         if (!strcmp(argv[i], "--forecast")) return forecast(&st.profile, i + 1 < argc ? argv[i + 1] : NULL);
         if (!strcmp(argv[i], "--places")) {

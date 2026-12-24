@@ -12,7 +12,7 @@ and their seeing forecast, star charts, image processing and photometry, astrome
 optics, orbits and ephemerides, installed together. C + GTK2, GPL v3.*
 
 **Observatorium es también una app**, una más de las diez: el punto de partida del observador, con sus lugares, la noche
-que viene en cada uno y las demás apps a un clic. Se instala sola o con la suite, como cualquiera de las otras. En la
+que viene en cada uno, su bitácora de observación y las demás apps a un clic. Se instala sola o con la suite, como cualquiera de las otras. En la
 documentación, «la suite» es el conjunto y «Observatorium» a secas, el programa.
 
 El código de Observatorium está en este repo, en [`app/`](app/README.md). Las demás apps están cada una en el suyo y
@@ -24,7 +24,7 @@ comunes y los paquetes.
 
 | App | Qué hace | Versión para Android |
 |---|---|---|
-| [Observatorium](app/README.md) | el punto de partida: tus lugares, el pronóstico de seeing y de nubes, el brillo de cielo, la hora y las demás apps | `observatory-android` |
+| [Observatorium](app/README.md) | el punto de partida: tus lugares, el pronóstico de seeing y de nubes, el brillo de cielo, la bitácora de observación, la hora y las demás apps | `observatory-android` |
 | [Uranographia](https://github.com/sculptor-astro-soft/uranographia) | mapas estelares estilo atlas clásico + SkyView | `uranographia-android` |
 | [Photometria](https://github.com/sculptor-astro-soft/photometria) | procesamiento: calibración, alineado, apilado, fotometría, extinción | — |
 | [Astrometria](https://github.com/sculptor-astro-soft/astrometria) | astrometría, reportes ADES al MPC, órbitas; resuelve placas (WCS) | — |
