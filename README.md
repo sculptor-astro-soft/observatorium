@@ -211,8 +211,8 @@ categorías de siempre (Educación, Ciencia...).
 ## El grupo del menú
 
 Las apps se reúnen en el menú del escritorio en un grupo que se llama como la suite: **Sculptor Observatorium**
-(decidido el 16-dic-2026), como hacen LibreOffice u Office con sus carpetas. En Windows, cuando haya instalador, la
-carpeta del menú Inicio se llama igual. «Sculptor Astro Soft» queda como la firma del autor: la pantalla de inicio,
+(decidido el 16-dic-2026), como hacen LibreOffice u Office con sus carpetas. En Windows, la carpeta del
+menú Inicio se llama igual. «Sculptor Astro Soft» queda como la firma del autor: la pantalla de inicio,
 «Acerca de», los README y la web.
 
 - Cada app va en el grupo con su nombre solo (`Name=Photometria` en su `.desktop`), sin el prefijo «Sculptor».
