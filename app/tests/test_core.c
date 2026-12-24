@@ -8,12 +8,14 @@
 #include "../core/sastime.h"
 #include "../core/skynight.h"
 #include "../core/sntp.h"
+#include "../core/tasks.h"
 #include "../core/zip.h"
 
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 #include "../core/sas_compat.h"
 
@@ -420,6 +422,54 @@ static void test_obs(void)
     ok("con el radiante bajo, nada", isnan(obs_zhr("PER", 20, 60, 6.5, jd, -34.9, -56.2)));
 }
 
+static void test_tasks(const char *dir)
+{
+    TaskList l, r;
+    char b[60];
+    const long long T = (long long)time(NULL) * 1000;
+    tasks_load(&l, dir);
+    ok("sin tareas", l.n == 0);
+    char id[12];
+    snprintf(id, sizeof id, "%s", tasks_add(&l, "Tomar \"flats\"\\", "ETX-90", T + 5000)->id);
+    tasks_add(&l, "Enfocar", "", T + 1000);
+    tasks_add(&l, "Vieja", "", T - 61LL * 86400000);
+    ok("por la hora", l.n == 3 && !strcmp(l.t[1].text, "Enfocar") && !strcmp(l.t[2].id, id));
+    l.t[1].done = T;
+    l.t[1].told = 1;
+    ok("se guardan, sin las viejas", tasks_save(&l, dir));
+    tasks_load(&r, dir);
+    ok("y se leen igual", r.n == 2 && r.t[0].done == T && r.t[0].told && !strcmp(r.t[1].text, "Tomar \"flats\"\\") && !strcmp(r.t[1].scope, "ETX-90") && r.t[1].time == T + 5000);
+    tasks_move(&r, id, T);
+    ok("se posponen", !strcmp(r.t[0].id, id) && !r.t[0].told);
+    tasks_remove(&r, id);
+    ok("se quitan", r.n == 1 && !tasks_find(&r, id));
+    tasks_free(&l);
+    tasks_free(&r);
+    ok("la cuenta regresiva", !strcmp(tasks_countdown(7500000, b, sizeof b), "faltan 2 h 05 min") && !strcmp(tasks_countdown(272000, b, sizeof b), "faltan 4:32") &&
+       !strcmp(tasks_countdown(-3000, b, sizeof b), "¡ahora!") && !strcmp(tasks_countdown(-720000, b, sizeof b), "hace 12 min"));
+}
+
+static void test_scopes(void)
+{
+    LogSession s;
+    const char *sc[8];
+    log_session_init(&s, "dos", 1000000);
+    log_strings_set(&s.scope, &s.nscope, (char *[]){ (char *)"R80" }, 1);
+    LogEntry a = obs("planet", "Marte", 1), b = obs("planet", "Marte", 2), c = obs("cluster", "M 45", 3), d;
+    log_scope_set(&a, "R80");
+    log_set(&a, "eyepiece", "10 mm");
+    log_scope_set(&b, "ETX");
+    log_set(&b, "eyepiece", "25 mm");
+    log_scope_set(&c, "@binocular");
+    log_entry_init(&d, "note", 4);
+    LogEntry *all[] = { &a, &b, &c, &d };
+    for (int i = 0; i < 4; i++) log_add(&s, all[i]);
+    ok("los instrumentos de la sesión", log_scopes(&s, sc, 8) == 3 && !strcmp(sc[0], "R80") && !strcmp(sc[1], "ETX") && !strcmp(sc[2], "@binocular"));
+    ok("el equipo de cada uno", !strcmp(log_get(&s.e[log_last_setup(&s, "R80")], "eyepiece"), "10 mm") && log_last_setup(&s, NULL) == 2 && log_last_setup(&s, "otro") < 0);
+    for (int i = 0; i < 4; i++) log_entry_free(all[i]);
+    log_session_free(&s);
+}
+
 static void test_curve(void)
 {
     const double x[7] = { 0, 3, 6, 9, 12, 15, 18 }, y[7] = { 1.2, 1.1, 1.5, 1.5, 0.8, NAN, 2 };
@@ -467,6 +517,8 @@ int main(void)
     test_logbook(dir);
     test_lists(dir);
     test_obs();
+    test_tasks(dir);
+    test_scopes();
     sas_rmtree(dir);
     printf("%d comprobaciones, %d fallas\n", n, bad);
     return bad != 0;

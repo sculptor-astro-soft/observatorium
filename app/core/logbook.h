@@ -66,8 +66,15 @@ int  log_replace(LogSession *s, const LogEntry *e);                            /
 int  log_remove(LogSession *s, const char *entry_id);
 void log_seal(LogSession *s, long long time);
 int  log_find(const LogSession *s, const char *entry_id);                      /* −1 si no está */
-/* El instrumento de la última observación o cambio de equipo, para proponerlo en la siguiente; −1 si no hubo. */
-int  log_last_setup(const LogSession *s);
+/* El instrumento de la última observación o cambio de equipo, para proponerlo en la siguiente; −1 si no hubo.
+ * scope: solo con ese instrumento (ver log_scope); NULL, con cualquiera. */
+int  log_last_setup(const LogSession *s, const char *scope);
+/* Con qué instrumento es una entrada: el nombre del telescopio, "@eye", "@binocular", o "" si no es de ninguno. Las fotos y
+ * las notas también pueden llevarlo (Android conserva la clave). */
+const char *log_scope(const LogEntry *e);
+void log_scope_set(LogEntry *e, const char *scope);
+/* Los instrumentos de una sesión: los de sus datos y los que aparecen en las entradas. Devuelve cuántos. */
+int  log_scopes(const LogSession *s, const char **out, int max);
 const char *log_cover(const LogSession *s);                                    /* la foto de la ficha, o NULL */
 
 /* Copia un archivo a la carpeta de la sesión, con la hora como nombre. 1 si se pudo; en name, cómo quedó. */

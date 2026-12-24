@@ -9,6 +9,7 @@
 #include "../core/lists.h"
 #include "../core/logbook.h"
 #include "../core/sntp.h"
+#include "../core/tasks.h"
 #include "mapview.h"
 #include "settings.h"
 
@@ -23,8 +24,8 @@ typedef struct {
     GtkWidget *tonight, *tonight_label, *places_view, *apps_box;
     GtkListStore *places;
 
-    GtkWidget *home_title, *home_text, *home_graph, *home_next, *home_foot, *home_empty, *home_full;
-    GtkWidget *fc_title, *fc_graph, *fc_view, *fc_notes;
+    GtkWidget *home_title, *home_text, *home_graph, *home_close, *home_foot, *home_empty, *home_full;
+    GtkWidget *fc_title, *fc_next, *fc_graph, *fc_view, *fc_notes;
     GtkTreeStore *fc_rows;
     MapView *map;
     GtkWidget *map_layer, *map_text;
@@ -41,6 +42,10 @@ typedef struct {
     LogSession *log;                /* todas, de la más nueva a la más vieja */
     int      nlog, log_cur;         /* la elegida, −1 ninguna */
     ListProgress prog;
+    char     scope[96];             /* la pestaña de instrumento (ver log_scope); "" = todo */
+    GtkWidget *scope_nb;
+    TaskList tasks;                 /* las tareas de la noche (tasks.c) */
+    GtkWidget *tasks_box, *tasks_sw;
     GtkWidget *left, *log_view, *log_title, *log_bar, *log_box, *log_sw, *log_empty;
     GtkListStore *log_rows;
     GtkWidget *list_combo, *list_bar, *list_view, *list_mark;
@@ -105,12 +110,27 @@ int  log_commit(App *a);                        /* guarda la elegida y la muestr
 LogSession *log_current(App *a);                /* NULL si no hay ninguna elegida */
 void log_new(App *a);
 void log_edit(App *a);
-void log_seal_ask(App *a);
 void log_delete_ask(App *a);
 void log_export_ask(App *a, int all);
 void log_import_ask(App *a);
 void log_tonight(App *a);                       /* la de esta noche: la abierta, o una nueva */
 void log_place(const App *a, const LogSession *s, SasSite *out);   /* el lugar de una sesión, para sus horas locales */
+
+void log_show(App *a, const char *id);          /* elige una sesión y va a su página */
+char *log_summary(App *a, const LogSession *s); /* la noche en unas líneas, con marcas; liberar con g_free */
+char *scope_label(const char *scope);           /* el nombre de un instrumento; liberar con g_free */
+
+/* tasks.c: las tareas de la noche y su cierre */
+GtkWidget *tasks_build(App *a);
+void tasks_start(App *a);                       /* las lee y arranca la cuenta regresiva */
+void tasks_fill(App *a);
+int  task_shown(const Task *t);
+void tasks_menu(App *a, const char *id, long long time, GdkEventButton *e);
+void task_dialog(App *a, const char *id, long long time);
+int  tasks_into_log(App *a, LogSession *s);
+int  log_open_now(const App *a);                /* la bitácora abierta de esta noche; −1 si no hay */
+void night_close(App *a, const char *id);       /* NULL: la abierta */
+void night_dont_ask(const char *id);
 
 /* logdlg.c: lo que se agrega a una bitácora. e NULL: una entrada nueva; si no, se corrige esa. */
 int  log_session_dialog(App *a, LogSession *s, int is_new);

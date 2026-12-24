@@ -34,6 +34,13 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
   por dato y seis tonos, con su escala; el Sol en el horizonte y los tres crepúsculos en verticales, rotulados a la derecha; altura de la Luna con su eje a la derecha; el seeing con una
   curva monótona (`core/curve`), nunca un spline que se pase de los datos, y con los datos marcados.
 - **El título de la ventana es «Observatorium»**, sin «Sculptor» (pedido del usuario): con el prefijo se confunde con la suite.
+- **Una sesión, varios instrumentos** (24-dic-2026): no hay una bitácora por telescopio. Cada entrada lleva el suyo en `telescope` o
+  `instrument` (las claves de Observing Log; en fotos y notas Android las conserva) y las pestañas filtran. Las condiciones y el
+  tiempo son de todos.
+- **Las tareas son de la PC** (`tareas.json`), no de la bitácora, que registra lo que pasó y no lo planeado: entran al hacerse, como
+  nota con `tarea` = `hecha` y `tarea_prevista`. Lo que no se hizo entra al cerrar la noche, en una sola nota (`tarea` = `pendiente`).
+- **Cerrar la noche es sellar**, con un repaso antes. La app lo ofrece a la salida del Sol; nunca sella sola.
+- **«Esta noche» muestra una sola noche**; las demás, en Pronóstico.
 - **No se dice «corrida»**: es la jerga de los modelos. Se dice «pronóstico», con su fecha y hora.
 - **La noche lleva la fecha del atardecer**, aunque su primera hora de pronóstico caiga después de medianoche.
 - **El punto de grilla** se elige como en Observatory y con la altura (`eleccion_de_nodo` del mosaico).
@@ -61,6 +68,7 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
 | `core/logbook`, `core/zip` | las sesiones, el sellado y el respaldo ZIP |
 | `core/lists`, `core/obs` | las listas y el reconocimiento (Lists.kt); los datos de cada tipo de objeto y la THZ (ObsDetails.kt) |
 | `src/logpage`, `src/logdlg` | la página de la bitácora y las listas; los diálogos de lo que se agrega |
+| `core/tasks`, `src/tasks` | las tareas de la noche, sus avisos y el cierre |
 | `core/curve` | la curva suave de los gráficos |
 | `src/net` | curl o wget, de a uno; el pedido del pronóstico |
 | `src/{app,views,skymap,launcher,dialogs}` | la ventana, las páginas, el mapa, las apps y los diálogos |

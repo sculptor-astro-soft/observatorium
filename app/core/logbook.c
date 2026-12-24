@@ -418,10 +418,39 @@ int log_remove(LogSession *s, const char *id)
 
 void log_seal(LogSession *s, long long time) { if (!s->finished) s->finished = time; }
 
-int log_last_setup(const LogSession *s)
+const char *log_scope(const LogEntry *e)
+{
+    const char *i = log_get(e, "instrument");
+    return !strcmp(i, "eye") ? "@eye" : !strcmp(i, "binocular") ? "@binocular" : log_get(e, "telescope");
+}
+
+void log_scope_set(LogEntry *e, const char *scope)
+{
+    int at = scope[0] == '@';
+    log_set(e, "instrument", at ? scope + 1 : "");
+    log_set(e, "telescope", at ? "" : scope);
+}
+
+static int add_scope(const char **out, int n, int max, const char *s)
+{
+    for (int i = 0; i < n; i++) if (!strcmp(out[i], s)) return n;
+    if (*s && n < max) out[n++] = s;
+    return n;
+}
+
+int log_scopes(const LogSession *s, const char **out, int max)
+{
+    int n = 0;
+    for (int i = 0; i < s->nscope; i++) n = add_scope(out, n, max, s->scope[i]);
+    for (int i = 0; i < s->ne; i++) n = add_scope(out, n, max, log_scope(&s->e[i]));
+    return n;
+}
+
+int log_last_setup(const LogSession *s, const char *scope)
 {
     for (int i = s->ne - 1; i >= 0; i--) {
         const LogEntry *e = &s->e[i];
+        if (scope && strcmp(log_scope(e), scope)) continue;
         if (!strcmp(e->type, "equip") || (!strcmp(e->type, "obs") && (*log_get(e, "telescope") || *log_get(e, "instrument")))) return i;
     }
     return -1;

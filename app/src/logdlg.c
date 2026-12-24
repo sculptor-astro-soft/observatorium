@@ -240,6 +240,13 @@ static void f_name(Form *f, int kind, const char *label, const char *key, const 
     g_signal_connect(x->w[0], "changed", G_CALLBACK(on_gear), f);
 }
 
+/* En una sesión con varios instrumentos, de cuál es una nota. */
+static void f_whose(Form *f)
+{
+    const char *sc[16];
+    if (log_scopes(log_current(f->a), sc, 16) > 1 || *log_get(&f->e, "telescope")) f_name(f, F_NAME, _("Instrumento:"), "telescope", "telescope");
+}
+
 static void f_setup(Form *f, int eye)
 {
     f_name(f, eye ? F_SCOPE : F_NAME, _("Instrumento:"), "telescope", "telescope");
@@ -331,7 +338,11 @@ static int form_open(Form *f, App *a, const LogEntry *e, const char *type, const
     f->sealed = s->finished != 0;
     log_place(a, s, &f->place);
     if (e) log_entry_copy(&f->e, e);
-    else log_entry_init(&f->e, type, default_time(s));
+    else {
+        log_entry_init(&f->e, type, default_time(s));
+        /* en la pestaña de un instrumento, lo nuevo es suyo; las condiciones del cielo son de todos */
+        if (strcmp(type, "cond")) log_scope_set(&f->e, a->scope);
+    }
     f->dlg = gtk_dialog_new_with_buttons(title, GTK_WINDOW(a->win), GTK_DIALOG_MODAL, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
                                          f->is_new ? GTK_STOCK_ADD : GTK_STOCK_OK, GTK_RESPONSE_OK, NULL);
     gtk_dialog_set_default_response(GTK_DIALOG(f->dlg), GTK_RESPONSE_OK);
@@ -401,6 +412,8 @@ static void form_close(Form *f, int keep)
         put_clock(a, &f->e);
         if (f->is_new) log_add(s, &f->e);
         else log_replace(s, &f->e);
+        /* si quedó en otro instrumento, se va a su pestaña para que se vea */
+        if (a->scope[0] && strcmp(f->e.type, "cond")) g_strlcpy(a->scope, log_scope(&f->e), sizeof a->scope);
         log_commit(a);
     }
     log_entry_free(&f->e);
@@ -528,10 +541,10 @@ void log_observation(App *a, const LogEntry *e)
     if (!form_open(&f, a, e, "obs", e ? _("Corregir la observación") : _("Una observación"))) return;
     const LogSession *s = log_current(a);
     if (!e) {
-        int k = log_last_setup(s);
+        int k = log_last_setup(s, a->scope[0] ? a->scope : NULL);
         static const char *const K[] = { "telescope", "eyepiece", "barlow", "filter", "instrument" };
         for (int i = 0; k >= 0 && i < 5; i++) log_set(&f.e, K[i], log_get(&s->e[k], K[i]));
-        if (k < 0 && s->nscope == 1) log_set(&f.e, "telescope", s->scope[0]);
+        if (k < 0 && s->nscope == 1 && !a->scope[0]) log_set(&f.e, "telescope", s->scope[0]);
         log_set(&f.e, "with", "visual");
         log_set(&f.e, "category", "planet");
     }
@@ -795,7 +808,8 @@ void log_startest(App *a, const LogEntry *e)
     Pick p = { NULL, NULL, 0, NULL, 0 };
     if (!form_open(&f, a, e, "res", e ? _("Corregir el star test") : _("Un star test"))) return;
     const LogSession *s = log_current(a);
-    if (!e && s->nscope == 1) log_set(&f.e, "telescope", s->scope[0]);
+    if (!e && s->nscope == 1 && !a->scope[0]) log_set(&f.e, "telescope", s->scope[0]);
+    if (a->scope[0] == '@') log_scope_set(&f.e, *log_get(&f.e, "telescope") ? log_get(&f.e, "telescope") : "");
     f_study(&f, &p, "startest");
     f_name(&f, F_NAME, _("Telescopio:"), "telescope", "telescope");
     f_num(&f, _("Strehl (0 a 1):"), "strehl", 0, 1);
@@ -840,7 +854,7 @@ void log_equipment(App *a, const LogEntry *e)
     Form f;
     if (!form_open(&f, a, e, "equip", e ? _("Corregir el cambio de equipo") : _("Un cambio de equipo"))) return;
     const LogSession *s = log_current(a);
-    int k = e ? -1 : log_last_setup(s);
+    int k = e ? -1 : log_last_setup(s, a->scope[0] ? a->scope : NULL);
     static const char *const K[] = { "telescope", "eyepiece", "barlow", "filter" };
     for (int i = 0; k >= 0 && i < 4; i++) log_set(&f.e, K[i], log_get(&s->e[k], K[i]));
     f_setup(&f, 0);
@@ -858,6 +872,7 @@ void log_note(App *a, const LogEntry *e)
 {
     Form f;
     if (!form_open(&f, a, e, "note", e ? _("Corregir la nota") : _("Una nota"))) return;
+    f_whose(&f);
     f_notes(&f, _("Nota:"), 140);
     gtk_widget_grab_focus(f.f[f.nf - 1].w[0]);
     int ok;
@@ -871,6 +886,7 @@ static void caption(App *a, const LogEntry *e)
     Form f;
     if (!form_open(&f, a, e, e->type, _("Corregir la descripción"))) return;
     if (!strcmp(e->type, "photo")) f_one(&f, _("Qué muestra:"), "kind", obs_opts(OS_PHOTO));
+    f_whose(&f);
     f_line(&f, _("Descripción:"), "caption");
     form_close(&f, form_run(&f));
 }
@@ -933,6 +949,7 @@ static void add_files(App *a, int photo)
             log_entry_init(&e, photo ? "photo" : "res", default_time(s) + n);
             log_set(&e, photo ? "kind" : "source", code);
             log_set(&e, "caption", text);
+            log_scope_set(&e, a->scope);
             if (attach(a, &e, k->data)) { log_add(s, &e); n++; }
             log_entry_free(&e);
             g_free(k->data);

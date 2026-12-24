@@ -203,7 +203,7 @@ static void act_log(GtkAction *x, App *a) { show_page(a, PAGE_LOG); gtk_notebook
 static void act_lists(GtkAction *x, App *a) { show_page(a, PAGE_LISTS); }
 static void act_log_new(GtkAction *x, App *a) { log_new(a); }
 static void act_log_edit(GtkAction *x, App *a) { act_log(x, a); log_edit(a); }
-static void act_log_seal(GtkAction *x, App *a) { act_log(x, a); log_seal_ask(a); }
+static void act_log_seal(GtkAction *x, App *a) { act_log(x, a); { const LogSession *s = log_current(a); night_close(a, s ? s->id : NULL); } }
 static void act_log_delete(GtkAction *x, App *a) { act_log(x, a); log_delete_ask(a); }
 static void act_log_one(GtkAction *x, App *a) { log_export_ask(a, 0); }
 static void act_log_all(GtkAction *x, App *a) { log_export_ask(a, 1); }
@@ -244,6 +244,7 @@ static void act_night(GtkToggleAction *x, App *a)
     places_fill(a);
     app_select(a, a->cur);
     log_reload(a, NULL);
+    tasks_fill(a);
 }
 
 static void act_full(GtkToggleAction *x, App *a)
@@ -363,6 +364,7 @@ static GtkWidget *build_left(App *a)
     gtk_container_add(GTK_CONTAINER(a->tonight), a->tonight_label);
     g_signal_connect(a->tonight, "clicked", G_CALLBACK(on_tonight), a);
     gtk_box_pack_start(GTK_BOX(v), a->tonight, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(v), tasks_build(a), FALSE, FALSE, 0);
     a->places = gtk_list_store_new(P_COLS, GDK_TYPE_PIXBUF, G_TYPE_STRING, G_TYPE_INT);
     a->places_view = gtk_tree_view_new_with_model(GTK_TREE_MODEL(a->places));
     gtk_tree_view_set_headers_visible(GTK_TREE_VIEW(a->places_view), FALSE);
@@ -428,7 +430,7 @@ static void build(App *a)
         { "AddNote", NULL, N_("Agregar una no_ta…"), NULL, NULL, G_CALLBACK(act_add) },
         { "AddPhoto", NULL, N_("Agregar _fotos…"), NULL, NULL, G_CALLBACK(act_add) },
         { "AddFile", NULL, N_("Agregar un a_rchivo o resultado…"), NULL, NULL, G_CALLBACK(act_add) },
-        { "SealLog", NULL, N_("Terminar y _sellar…"), NULL, NULL, G_CALLBACK(act_log_seal) },
+        { "SealLog", NULL, N_("_Cerrar la noche y sellar…"), NULL, NULL, G_CALLBACK(act_log_seal) },
         { "DeleteLog", NULL, N_("_Borrar la bitácora…"), NULL, NULL, G_CALLBACK(act_log_delete) },
         { "ExportLog", GTK_STOCK_SAVE_AS, N_("E_xportar esta bitácora…"), "", NULL, G_CALLBACK(act_log_one) },
         { "ExportLogs", GTK_STOCK_SAVE_AS, N_("Exportar to_das…"), "", N_("Un respaldo ZIP, el mismo de Observing Log para Android"), G_CALLBACK(act_log_all) },
@@ -527,6 +529,7 @@ int main(int argc, char **argv)
     app_profile_changed(a, -1);
     splash_step(0.9, _("Leyendo la bitácora…"));
     log_reload(a, NULL);
+    tasks_start(a);
     splash_step(1, "");
     splash_close();
     app_status(a, _("Observatorium %s — F1 muestra las teclas"), OB_VERSION);
