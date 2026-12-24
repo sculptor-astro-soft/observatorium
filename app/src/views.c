@@ -262,9 +262,9 @@ static void put_vertical(cairo_t *cr, GtkWidget *w, VNotes *q, double x, const c
     pango_layout_get_pixel_size(l, &tw, &th);
     x = floor(x) + 0.5;
     double at = x, y = B - 5;
-    static const double TRY[5] = { 0, -13, 13, -20, 20 };
+    static const double TRY[3] = { 0, -13, 13 };
     int k = 0, hit = 1;
-    for (; k < (line ? 1 : 5) && hit; k++) {
+    for (; k < (line ? 1 : 3) && hit; k++) {
         hit = x + TRY[k] < L + 6 || x + TRY[k] > R - 6;
         for (int i = 0; i < q->n; i++) hit |= fabs(q->v[i].x - x - TRY[k]) < 12;
         if (!hit) at = x + TRY[k];
@@ -791,7 +791,7 @@ static gboolean draw_side(GtkWidget *w, GdkEventExpose *e, App *a)
     int cur = 0;
     for (int i = 1; i < n; i++) if (fabs(h[i]->jd - now) < fabs(h[cur]->jd - now)) cur = i;
     SET(soft);
-    put_text(cr, w, XC + 14, S_HEAD / 2.0, 0.5, _("cub. %"), 1);
+    put_text(cr, w, XC + 23, S_HEAD / 2.0, 1, _("cub. %"), 1);
     put_text(cr, w, XL + 8, S_HEAD / 2.0, 0.5, _("b m a"), 1);
     put_text(cr, w, XT, S_HEAD / 2.0, 1, "°C", 1);
     put_text(cr, w, XW + 2, S_HEAD / 2.0, 1, "km/h", 1);
