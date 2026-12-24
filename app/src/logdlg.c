@@ -15,15 +15,15 @@
 #include "../core/sas_compat.h"
 
 /* ------------------------------------------------------------------ un formulario sobre una entrada */
-enum { F_ONE, F_MANY, F_NUM, F_LINE, F_NOTES, F_NAME, F_SCOPE };
-#define MAXF 32
+enum { F_ONE, F_MANY, F_NUM, F_LINE, F_NOTES, F_NAME, F_SCOPE, F_GEARS, F_DIR };
+#define MAXF 48
 
 typedef struct {
     const char *key, *label;
     int         kind, spec;             /* spec: depende del tipo de objeto, se rehace con él */
     ObsOpts     o;
     double      lo, hi;
-    GtkWidget  *w[12];
+    GtkWidget  *w[24], *row;            /* row: lo que ocupa el renglón, para mostrarlo u ocultarlo */
 } Field;
 
 typedef struct {
@@ -31,8 +31,10 @@ typedef struct {
     LogEntry    e;                      /* la copia que se edita */
     int         is_new, sealed, nf, in_spec;
     Field       f[MAXF];
-    GtkWidget  *dlg, *table, *time, *spec_box, *spec, *cat, *obj, *mag;
+    GtkWidget  *dlg, *table, *time, *spec_box, *spec, *cat, *obj, *mag, *tech, *no_camera, *shot, *chip;
     GtkSizeGroup *labels;                /* las dos tablas, con los rótulos del mismo ancho */
+    int         with_eye;               /* se miró por el ocular: hay aumento, no escala de placa */
+    int         gear_new;               /* se agregó algo al perfil */
     int         row, chosen, guessing;  /* chosen: el tipo de objeto lo eligió el usuario */
     SasSite     place;
     char        time_text[24];          /* como se mostró: si no se toca, la hora queda exacta */
@@ -75,11 +77,14 @@ static Field *add_field(Form *f, int kind, const char *label, const char *key)
     return x;
 }
 
+/* El rótulo de un renglón. */
+static GtkWidget *row_label(GtkWidget *w) { return g_object_get_data(G_OBJECT(w), "label"); }
+
 static void f_one(Form *f, const char *label, const char *key, ObsOpts o)
 {
     Field *x = add_field(f, F_ONE, label, key);
     x->o = o;
-    x->w[0] = add_row(f, label, gtk_combo_box_new_text());
+    x->row = x->w[0] = add_row(f, label, gtk_combo_box_new_text());
     gtk_combo_box_append_text(GTK_COMBO_BOX(x->w[0]), "—");
     int k = 0;
     for (int i = 0; i < o.n; i++) {
@@ -99,7 +104,7 @@ static void f_many(Form *f, const char *label, const char *key, ObsOpts o)
         gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(x->w[i]), log_has(&f->e, key, o.o[i].code));
         gtk_box_pack_start(GTK_BOX(h), x->w[i], FALSE, FALSE, 0);
     }
-    add_row(f, label, h);
+    x->row = add_row(f, label, h);
 }
 
 static GtkWidget *f_num(Form *f, const char *label, const char *key, double lo, double hi)
@@ -107,15 +112,32 @@ static GtkWidget *f_num(Form *f, const char *label, const char *key, double lo, 
     Field *x = add_field(f, F_NUM, label, key);
     x->lo = lo;
     x->hi = hi;
-    x->w[0] = add_row(f, label, gtk_entry_new());
+    x->row = x->w[0] = add_row(f, label, gtk_entry_new());
     gtk_entry_set_text(GTK_ENTRY(x->w[0]), log_get(&f->e, key));
+    return x->w[0];
+}
+
+/* Un número corto, varios en el mismo renglón. */
+static GtkWidget *f_small(Form *f, GtkWidget *box, const char *label, const char *key, double lo, double hi, int chars)
+{
+    Field *x = add_field(f, F_NUM, label, key);
+    GtkWidget *l = gtk_label_new(label);
+    x->lo = lo;
+    x->hi = hi;
+    x->row = x->w[0] = gtk_entry_new();
+    gtk_entry_set_width_chars(GTK_ENTRY(x->w[0]), chars);
+    gtk_entry_set_activates_default(GTK_ENTRY(x->w[0]), TRUE);
+    gtk_entry_set_text(GTK_ENTRY(x->w[0]), log_get(&f->e, key));
+    g_object_set_data(G_OBJECT(x->w[0]), "label", l);
+    gtk_box_pack_start(GTK_BOX(box), l, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), x->w[0], FALSE, FALSE, 0);
     return x->w[0];
 }
 
 static GtkWidget *f_line(Form *f, const char *label, const char *key)
 {
     Field *x = add_field(f, F_LINE, label, key);
-    x->w[0] = add_row(f, label, gtk_entry_new());
+    x->row = x->w[0] = add_row(f, label, gtk_entry_new());
     gtk_entry_set_text(GTK_ENTRY(x->w[0]), log_get(&f->e, key));
     return x->w[0];
 }
@@ -167,6 +189,16 @@ static double optics(const App *a, const LogEntry *e, double *tfov)
     return m;
 }
 
+/* La escala de placa (″/píxel) y la relación focal con la Barlow; 0 si falta el píxel o la focal. */
+static double plate(const App *a, const LogEntry *e, double *ratio)
+{
+    const SasGear *t = gear(a, "telescope", log_get(e, "telescope")), *c = gear(a, "camera", log_get(e, "camera")), *b = gear(a, "barlow", log_get(e, "barlow"));
+    double bin = atof(log_get(e, "binning")), fl = t ? t->focal * (b && b->factor > 0 ? b->factor : 1) : 0;
+    *ratio = t && t->aperture > 0 && fl > 0 ? fl / t->aperture : 0;
+    if (!c || !(c->pixel > 0) || !(fl > 0)) return 0;
+    return 206.264806 * c->pixel * (bin >= 1 ? bin : 1) / fl;
+}
+
 static void combo_text(GtkWidget *w, char *out, size_t n)
 {
     char *t = gtk_combo_box_get_active(GTK_COMBO_BOX(w)) > 0 ? gtk_combo_box_get_active_text(GTK_COMBO_BOX(w)) : NULL;
@@ -194,32 +226,97 @@ static void on_gear(GtkWidget *w, Form *f)
     double tf;
     int scope = 1;
     log_entry_copy(&e, &f->e);
-    for (int i = 0; i < f->nf; i++) if (f->f[i].kind == F_NAME || f->f[i].kind == F_SCOPE) collect_name(&f->f[i], &e);
+    for (int i = 0; i < f->nf; i++) {
+        if (f->f[i].kind == F_NAME || f->f[i].kind == F_SCOPE) collect_name(&f->f[i], &e);
+        if (!strcmp(f->f[i].key, "binning")) log_set(&e, "binning", gtk_entry_get_text(GTK_ENTRY(f->f[i].w[0])));
+    }
     for (int i = 0; i < f->nf; i++) if (f->f[i].kind == F_SCOPE) scope = *log_get(&e, "telescope") != 0;
     for (int i = 0; i < f->nf; i++)
-        if (f->f[i].kind == F_NAME && (!strcmp(f->f[i].key, "eyepiece") || !strcmp(f->f[i].key, "barlow"))) gtk_widget_set_sensitive(f->f[i].w[0], scope);
+        if (f->f[i].kind == F_NAME && (!strcmp(f->f[i].key, "eyepiece") || !strcmp(f->f[i].key, "barlow"))) gtk_widget_set_sensitive(f->f[i].row, scope);
     if (f->mag) {
-        double m = scope ? optics(f->a, &e, &tf) : 0;
+        double m = scope ? optics(f->a, &e, &tf) : 0, fr = 0, pl = 0;
+        if (f->tech && !f->with_eye) { m = 0; pl = scope ? plate(f->a, &e, &fr) : 0; }
         const SasGear *t = gear(f->a, "telescope", log_get(&e, "telescope"));
         GString *g = g_string_new(NULL);
         if (m > 0) g_string_append_printf(g, "%.0f×", m);
         if (m > 0 && tf > 0) g_string_append_printf(g, _(" · campo %.2f°"), tf);
         if (m > 0 && t && t->aperture > 0 && m > 2 * t->aperture) g_string_append_printf(g, _(" · más que el aumento útil (%.0f×)"), 2 * t->aperture);
+        if (fr > 0) g_string_append_printf(g, "f/%.1f", fr);
+        if (pl > 0) g_string_append_printf(g, _(" · %.2f″ por píxel"), pl);
         gtk_label_set_text(GTK_LABEL(f->mag), g->str);
         g_string_free(g, TRUE);
     }
     log_entry_free(&e);
 }
 
+static void show_row(GtkWidget *w, int on)
+{
+    GtkWidget *l = g_object_get_data(G_OBJECT(w), "label");
+    gtk_widget_set_no_show_all(w, !on);         /* para que el show_all del diálogo no lo muestre igual */
+    gtk_widget_set_no_show_all(l, !on);
+    gtk_widget_set_visible(w, on);
+    gtk_widget_set_visible(l, on);
+}
+
+/* Con qué se observó: "visual", "planetary", "ccd" o "photo". */
+static const char *tech_code(const Form *f)
+{
+    int k = f->tech ? gtk_combo_box_get_active(GTK_COMBO_BOX(f->tech)) : 0;
+    return obs_opts(OS_TECHNIQUE).o[MAX(k, 0)].code;
+}
+
+static void cameras_fill(Form *f);
+static void gears_add(Field *x, const char *name, int on);
+
+/* «+»: lo que falta se carga en el perfil sin salir de acá, y queda elegido. */
+static void on_plus(GtkWidget *w, Form *f)
+{
+    const char *kind = g_object_get_data(G_OBJECT(w), "kind"), *key = g_object_get_data(G_OBJECT(w), "key");
+    char name[120];
+    Field *x = NULL;
+    for (int i = 0; i < f->nf; i++) if (!strcmp(f->f[i].key, key)) x = &f->f[i];
+    if (!x || !gear_new(f->a, f->dlg, kind, !strcmp(kind, "camera") && f->tech ? tech_code(f) : "", name, sizeof name)) return;
+    f->gear_new = 1;
+    const SasGear *g = gear(f->a, kind, name);
+    if (!g) return;                             /* en el diálogo le puso otro tipo */
+    if (x->kind == F_GEARS) {
+        gears_add(x, name, 1);
+        return;
+    }
+    if (!strcmp(kind, "camera")) { log_set(&f->e, "camera", name); cameras_fill(f); return; }
+    int at = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(x->w[0]), "plain"));
+    if (x->kind == F_SCOPE) {                   /* antes de «a ojo» y los binoculares */
+        gtk_combo_box_insert_text(GTK_COMBO_BOX(x->w[0]), at, name);
+        g_object_set_data(G_OBJECT(x->w[0]), "plain", GINT_TO_POINTER(at + 1));
+    } else {
+        at = gtk_tree_model_iter_n_children(gtk_combo_box_get_model(GTK_COMBO_BOX(x->w[0])), NULL);
+        gtk_combo_box_append_text(GTK_COMBO_BOX(x->w[0]), name);
+    }
+    gtk_combo_box_set_active(GTK_COMBO_BOX(x->w[0]), at);
+}
+
+static GtkWidget *plus_button(Form *f, const char *kind, const char *key)
+{
+    GtkWidget *b = gtk_button_new_with_label("+");
+    gtk_widget_set_tooltip_text(b, _("Agregar uno a tu perfil"));
+    gtk_button_set_focus_on_click(GTK_BUTTON(b), FALSE);
+    g_object_set_data(G_OBJECT(b), "kind", (gpointer)kind);
+    g_object_set_data(G_OBJECT(b), "key", (gpointer)key);
+    g_signal_connect(b, "clicked", G_CALLBACK(on_plus), f);
+    return b;
+}
+
 static void f_name(Form *f, int kind, const char *label, const char *key, const char *gk)
 {
     const SasProfile *p = &f->a->st.profile;
     const char *v = log_get(&f->e, key);
-    int n = 1, k = 0, any = 0;
-    for (int i = 0; i < p->ngear; i++) any |= !strcmp(p->gear[i].kind, gk);
-    if (!any && !*v && kind == F_NAME) return;
+    int n = 1, k = 0;
     Field *x = add_field(f, kind, label, key);
-    x->w[0] = add_row(f, label, gtk_combo_box_new_text());
+    GtkWidget *h = gtk_hbox_new(FALSE, 4);
+    x->w[0] = gtk_combo_box_new_text();
+    gtk_box_pack_start(GTK_BOX(h), x->w[0], TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(h), plus_button(f, gk, key), FALSE, FALSE, 0);
+    x->row = add_row(f, label, h);
     gtk_combo_box_append_text(GTK_COMBO_BOX(x->w[0]), "—");
     for (int i = 0; i < p->ngear; i++) {
         if (strcmp(p->gear[i].kind, gk)) continue;
@@ -240,11 +337,116 @@ static void f_name(Form *f, int kind, const char *label, const char *key, const 
     g_signal_connect(x->w[0], "changed", G_CALLBACK(on_gear), f);
 }
 
+/* 1 si es uno de los renglones de una lista separada por \n. */
+static int in_lines(const char *l, const char *name)
+{
+    size_t n = strlen(name);
+    while (*l) {
+        size_t z = strcspn(l, "\n");
+        if (z == n && !strncmp(l, name, n)) return 1;
+        l += z + (l[z] == '\n');
+    }
+    return 0;
+}
+
+/* Varios a la vez, de a cuatro por renglón: los filtros de una serie LRGB. */
+static void gears_add(Field *x, const char *name, int on)
+{
+    int n = 0;
+    while (n < 24 && x->w[n]) n++;
+    if (n == 24) return;
+    GtkWidget *t = g_object_get_data(G_OBJECT(x->row), "table");
+    x->w[n] = gtk_check_button_new_with_label(name);
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(x->w[n]), on);
+    gtk_table_attach(GTK_TABLE(t), x->w[n], n % 4, n % 4 + 1, n / 4, n / 4 + 1, GTK_FILL, GTK_FILL, 2, 0);
+    gtk_widget_show(x->w[n]);
+}
+
+static void f_gears(Form *f, const char *label, const char *key, const char *gk)
+{
+    const SasProfile *p = &f->a->st.profile;
+    Field *x = add_field(f, F_GEARS, label, key);
+    GtkWidget *h = gtk_hbox_new(FALSE, 4), *t = gtk_table_new(1, 4, FALSE), *al = gtk_alignment_new(1, 0, 0, 0);
+    gtk_box_pack_start(GTK_BOX(h), t, FALSE, FALSE, 0);
+    gtk_container_add(GTK_CONTAINER(al), plus_button(f, gk, key));
+    gtk_box_pack_end(GTK_BOX(h), al, FALSE, FALSE, 0);
+    x->row = add_row(f, label, h);
+    g_object_set_data(G_OBJECT(h), "table", t);
+    for (int i = 0; i < p->ngear; i++) if (!strcmp(p->gear[i].kind, gk)) gears_add(x, p->gear[i].name, in_lines(log_get(&f->e, key), p->gear[i].name));
+    char **v = g_strsplit(log_get(&f->e, key), "\n", -1);
+    for (int i = 0; v[i]; i++) if (*v[i] && !gear(f->a, gk, v[i])) gears_add(x, v[i], 1);
+    g_strfreev(v);
+}
+
+static void on_folder(GtkWidget *b, Form *f)
+{
+    GtkWidget *e = g_object_get_data(G_OBJECT(b), "entry");
+    GtkWidget *d = gtk_file_chooser_dialog_new(_("La carpeta donde están las imágenes"), GTK_WINDOW(f->dlg), GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER,
+                                               GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, GTK_STOCK_OPEN, GTK_RESPONSE_ACCEPT, NULL);
+    const char *now = gtk_entry_get_text(GTK_ENTRY(e));
+    if (g_file_test(now, G_FILE_TEST_IS_DIR)) gtk_file_chooser_set_filename(GTK_FILE_CHOOSER(d), now);
+    if (gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_ACCEPT) {
+        char *p = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(d)), *u = p ? g_filename_to_utf8(p, -1, NULL, NULL, NULL) : NULL;
+        if (u) gtk_entry_set_text(GTK_ENTRY(e), u);
+        g_free(u);
+        g_free(p);
+    }
+    gtk_widget_destroy(d);
+}
+
+static void f_folder(Form *f, const char *label, const char *key)
+{
+    Field *x = add_field(f, F_DIR, label, key);
+    GtkWidget *h = gtk_hbox_new(FALSE, 4), *b = gtk_button_new_with_label(_("Buscar…"));
+    x->w[0] = gtk_entry_new();
+    gtk_entry_set_activates_default(GTK_ENTRY(x->w[0]), TRUE);
+    gtk_entry_set_text(GTK_ENTRY(x->w[0]), log_get(&f->e, key));
+    gtk_widget_set_tooltip_text(x->w[0], _("Solo se anota dónde están: las imágenes no se copian ni se tocan"));
+    g_object_set_data(G_OBJECT(b), "entry", x->w[0]);
+    g_signal_connect(b, "clicked", G_CALLBACK(on_folder), f);
+    gtk_box_pack_start(GTK_BOX(h), x->w[0], TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(h), b, FALSE, FALSE, 0);
+    x->row = add_row(f, label, h);
+}
+
+/* Las cámaras del perfil que son de la clase elegida, y las que no dicen de qué clase son. */
+static void cameras_fill(Form *f)
+{
+    const SasProfile *p = &f->a->st.profile;
+    const char *te = tech_code(f), *v = log_get(&f->e, "camera");
+    Field *x = NULL;
+    for (int i = 0; i < f->nf; i++) if (!strcmp(f->f[i].key, "camera")) x = &f->f[i];
+    if (!x) return;
+    GtkComboBox *c = GTK_COMBO_BOX(x->w[0]);
+    int n = 1, k = 0, only = 0, own = 0;
+    g_signal_handlers_block_by_func(c, on_gear, f);
+    gtk_list_store_clear(GTK_LIST_STORE(gtk_combo_box_get_model(c)));
+    gtk_combo_box_append_text(c, "—");
+    for (int i = 0; i < p->ngear; i++) {
+        const SasGear *g = &p->gear[i];
+        if (strcmp(g->kind, "camera") || (g->camera[0] && strcmp(g->camera, te))) continue;
+        gtk_combo_box_append_text(c, g->name);
+        if (!strcmp(g->name, v)) k = n;
+        if (g->camera[0]) { own++; only = n; }
+        n++;
+    }
+    if (*v && !k && !gear(f->a, "camera", v)) { gtk_combo_box_append_text(c, v); k = n++; }
+    gtk_combo_box_set_active(c, k ? k : own == 1 ? only : 0);       /* si hay una sola de esa clase, es esa */
+    g_signal_handlers_unblock_by_func(c, on_gear, f);
+    const char *l = !strcmp(te, "ccd") ? _("Cámara CCD:") : !strcmp(te, "planetary") ? _("Cámara planetaria:") : _("Cámara de fotos:");
+    gtk_label_set_text(GTK_LABEL(row_label(x->row)), l);
+    show_row(f->no_camera, n == 1 && strcmp(te, "visual"));
+    gtk_label_set_text(GTK_LABEL(f->no_camera), !strcmp(te, "ccd") ? _("No hay ninguna cámara CCD en tu perfil: ingresala con el «+».") :
+                       !strcmp(te, "planetary") ? _("No hay ninguna cámara planetaria en tu perfil: ingresala con el «+».") :
+                       _("No hay ninguna cámara de fotos en tu perfil: ingresala con el «+»."));
+    on_gear(NULL, f);
+}
+
 /* En una sesión con varios instrumentos, de cuál es una nota. */
 static void f_whose(Form *f)
 {
     const char *sc[16];
-    if (log_scopes(log_current(f->a), sc, 16) > 1 || *log_get(&f->e, "telescope")) f_name(f, F_NAME, _("Instrumento:"), "telescope", "telescope");
+    if (!*log_get(&f->e, "instrumentos") && (log_scopes(log_current(f->a), sc, 16) > 1 || *log_get(&f->e, "telescope"))) f_name(f, F_NAME, _("Instrumento:"), "telescope", "telescope");
 }
 
 static void f_setup(Form *f, int eye)
@@ -297,7 +499,13 @@ static int collect(Form *f, int strict)
             }
             if (isnan(v)) log_set(&f->e, x->key, "");
             else log_setf(&f->e, x->key, "%.6g", v);
-        } else if (x->kind == F_LINE) {
+        } else if (x->kind == F_GEARS) {
+            GString *g = g_string_new(NULL);
+            for (int k = 0; k < 24 && x->w[k]; k++)
+                if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(x->w[k]))) g_string_append_printf(g, "%s%s", g->len ? "\n" : "", gtk_button_get_label(GTK_BUTTON(x->w[k])));
+            log_set(&f->e, x->key, g->str);
+            g_string_free(g, TRUE);
+        } else if (x->kind == F_LINE || x->kind == F_DIR) {
             char *t = g_strstrip(g_strdup(gtk_entry_get_text(GTK_ENTRY(x->w[0]))));
             log_set(&f->e, x->key, t);
             g_free(t);
@@ -417,6 +625,7 @@ static void form_close(Form *f, int keep)
         log_commit(a);
     }
     log_entry_free(&f->e);
+    if (f->gear_new) app_profile_changed(a, a->cur);
 }
 
 /* ------------------------------------------------------------------ una observación */
@@ -491,31 +700,34 @@ static void spec_build(Form *f)
     gtk_widget_show_all(f->spec);
 }
 
-static void show_row(GtkWidget *w, int on)
+/* Qué renglones van: con cámara, los de la toma; a simple vista, los del ocular. Los meteoros y los satélites no llevan
+ * ocular ni tiempo, y a ojo tampoco instrumento. */
+static void rows_show(Form *f)
 {
-    GtkWidget *l = g_object_get_data(G_OBJECT(w), "label");
-    gtk_widget_set_no_show_all(w, !on);         /* para que el show_all del diálogo no lo muestre igual */
-    gtk_widget_set_no_show_all(l, !on);
-    gtk_widget_set_visible(w, on);
-    gtk_widget_set_visible(l, on);
-}
-
-/* Los meteoros y los satélites se miran a ojo: sin objeto, instrumento ni tiempo en el ocular. */
-static void show_scope_rows(Form *f, const char *cat)
-{
-    int meteor = !strcmp(cat, "meteor"), on = !meteor && strcmp(cat, "satellite");
+    static const struct { const char *key, *in; } R[] = { { "telescope", "ipcf" }, { "eyepiece", "if" }, { "barlow", "ipcf" }, { "filter", "i" }, { "quality", "iom" },
+        { "minutes", "i" }, { "with", "iom" }, { "capture", "iom" }, { "camera", "pcf" }, { "filtros", "pcf" }, { "exposicion_ms", "p" }, { "exposicion_s", "cf" },
+        { "tomas", "pcf" }, { "ganancia", "pc" }, { "iso", "f" }, { "binning", "pc" }, { "temp_sensor_c", "c" }, { "carpeta", "pcf" } };
+    const char *cat = cat_code(f), *te = tech_code(f);
+    int meteor = !strcmp(cat, "meteor"), sky = meteor || !strcmp(cat, "satellite");
+    char m = !strcmp(te, "planetary") ? 'p' : !strcmp(te, "ccd") ? 'c' : !strcmp(te, "photo") ? 'f' : sky ? 'o' : 'i';
+    f->with_eye = m == 'i';
     for (int i = 0; i < f->nf; i++) {
         const Field *x = &f->f[i];
         if (x->spec) continue;
-        if (x->kind == F_NAME || x->kind == F_SCOPE || !strcmp(x->key, "minutes")) show_row(x->w[0], on);
-        else if (!strcmp(x->key, "quality") || !strcmp(x->key, "object")) show_row(x->w[0], !meteor);
+        for (guint k = 0; k < G_N_ELEMENTS(R); k++) if (!strcmp(R[k].key, x->key)) show_row(x->row, strchr(R[k].in, m) != NULL && !(meteor && !strcmp(x->key, "quality")));
+        if (!strcmp(x->key, "object")) show_row(x->row, !meteor);
     }
-    show_row(f->mag, on);
+    show_row(f->mag, m != 'o');
+    show_row(f->shot, m != 'o' && m != 'i');
+    show_row(f->chip, m != 'o' && m != 'i');
+    cameras_fill(f);
 }
+
+static void on_technique(GtkWidget *w, Form *f) { rows_show(f); }
 
 static void on_category(GtkWidget *w, Form *f)
 {
-    show_scope_rows(f, cat_code(f));
+    rows_show(f);
     int sun = !strcmp(cat_code(f), "sun"), meteor = !strcmp(cat_code(f), "meteor");
     if (w && !f->guessing) f->chosen = 1;
     if (sun && !f->guessing) gtk_entry_set_text(GTK_ENTRY(f->obj), _("Sol"));
@@ -535,21 +747,69 @@ static void on_object(GtkWidget *w, Form *f)
     spec_build(f);
 }
 
-void log_observation(App *a, const LogEntry *e)
+/* Lo que es de la toma con cámara, y lo que es de mirar por el ocular: se guarda solo lo que corresponde. */
+static const char *const OF_CAMERA[] = { "camera", "filtros", "exposicion_ms", "exposicion_s", "tomas", "ganancia", "iso", "binning", "temp_sensor_c", "carpeta", "escala_arcsec_px" };
+
+/* El renglón que se lee en cualquier lado: «Cámara planetaria · SV205 · 5 ms × 3000 · 0.25″ por píxel · Carpeta: …». */
+static void camera_text(const App *a, LogEntry *e, const char *te)
+{
+    GString *g = g_string_new(obs_label(OS_TECHNIQUE, te));
+    double ratio, pl = plate(a, e, &ratio);
+#define P(key, ...) do { if (*log_get(e, key)) { g_string_append(g, " · "); g_string_append_printf(g, __VA_ARGS__); } } while (0)
+    P("camera", "%s", log_get(e, "camera"));
+    const char *ms = log_get(e, "exposicion_ms"), *sec = log_get(e, "exposicion_s"), *n = log_get(e, "tomas");
+    if (*ms || *sec) g_string_append_printf(g, " · %s %s%s%s", *ms ? ms : sec, *ms ? "ms" : "s", *n ? " × " : "", n);
+    else P("tomas", _("%s tomas"), n);
+    P("ganancia", _("ganancia %s"), log_get(e, "ganancia"));
+    P("iso", "ISO %s", log_get(e, "iso"));
+    P("binning", "bin %s×%s", log_get(e, "binning"), log_get(e, "binning"));
+    P("temp_sensor_c", _("sensor a %s °C"), log_get(e, "temp_sensor_c"));
+    log_set(e, "escala_arcsec_px", "");
+    if (pl > 0 && *log_get(e, "telescope")) {
+        log_setf(e, "escala_arcsec_px", "%.3f", pl);
+        g_string_append_printf(g, _(" · %.2f″ por píxel"), pl);
+    }
+    P("carpeta", _("Carpeta: %s"), log_get(e, "carpeta"));
+#undef P
+    auto_text(e, g->str);
+    g_string_free(g, TRUE);
+}
+
+/* La última observación hecha así, en el instrumento de la pestaña. */
+static const LogEntry *last_like(const App *a, const LogSession *s, const char *te)
+{
+    for (int i = s->ne - 1; i >= 0; i--) {
+        const LogEntry *e = &s->e[i];
+        const char *t = log_get(e, "tecnica");
+        if (!strcmp(e->type, "obs") && !strcmp(*t ? t : "visual", te) && (!a->scope[0] || !strcmp(log_scope(e), a->scope))) return e;
+    }
+    return NULL;
+}
+
+static void observation(App *a, const LogEntry *e, const char *te)
 {
     Form f;
     if (!form_open(&f, a, e, "obs", e ? _("Corregir la observación") : _("Una observación"))) return;
     const LogSession *s = log_current(a);
     if (!e) {
-        int k = log_last_setup(s, a->scope[0] ? a->scope : NULL);
+        /* como la anterior: el mismo equipo y los mismos datos de la toma */
+        int k = log_last_setup(s, a->scope[0] ? a->scope : NULL), cam = strcmp(te, "visual") != 0;
+        const LogEntry *l = last_like(a, s, te);
+        if (!l && k >= 0) l = &s->e[k];
         static const char *const K[] = { "telescope", "eyepiece", "barlow", "filter", "instrument" };
-        for (int i = 0; k >= 0 && i < 5; i++) log_set(&f.e, K[i], log_get(&s->e[k], K[i]));
-        if (k < 0 && s->nscope == 1 && !a->scope[0]) log_set(&f.e, "telescope", s->scope[0]);
+        for (int i = 0; l && i < 5; i++) log_set(&f.e, K[i], log_get(l, K[i]));
+        for (guint i = 0; l && cam && i < G_N_ELEMENTS(OF_CAMERA); i++) log_set(&f.e, OF_CAMERA[i], log_get(l, OF_CAMERA[i]));
+        if (!l && s->nscope == 1 && !a->scope[0]) log_set(&f.e, "telescope", s->scope[0]);
         log_set(&f.e, "with", "visual");
-        log_set(&f.e, "category", "planet");
+        log_set(&f.e, "tecnica", te);
+        log_set(&f.e, "category", cam && strcmp(te, "planetary") ? "nebula" : "planet");
     }
     f.chosen = e != NULL;
-    ObsOpts c = obs_opts(OS_CATEGORY);
+    ObsOpts t = obs_opts(OS_TECHNIQUE), c = obs_opts(OS_CATEGORY);
+    f.tech = add_row(&f, _("Cómo observaste:"), gtk_combo_box_new_text());
+    for (int i = 0; i < t.n; i++) gtk_combo_box_append_text(GTK_COMBO_BOX(f.tech), _(t.o[i].label));
+    gtk_combo_box_set_active(GTK_COMBO_BOX(f.tech), 0);
+    for (int i = 0; i < t.n; i++) if (!strcmp(t.o[i].code, log_get(&f.e, "tecnica"))) gtk_combo_box_set_active(GTK_COMBO_BOX(f.tech), i);
     int k = c.n - 1;
     f.cat = add_row(&f, _("Qué es:"), gtk_combo_box_new_text());
     for (int i = 0; i < c.n; i++) {
@@ -562,13 +822,32 @@ void log_observation(App *a, const LogEntry *e)
     f.spec_box = gtk_vbox_new(FALSE, 0);
     gtk_table_attach(GTK_TABLE(f.table), f.spec_box, 0, 2, f.row, f.row + 1, GTK_EXPAND | GTK_FILL, GTK_FILL, 0, 0);
     f.row++;
-    f_setup(&f, 1);
+    f_name(&f, F_SCOPE, _("Instrumento:"), "telescope", "telescope");
+    f_name(&f, F_NAME, _("Cámara:"), "camera", "camera");
+    f.no_camera = add_row(&f, "", gtk_label_new(""));
+    gtk_misc_set_alignment(GTK_MISC(f.no_camera), 0, 0.5);
+    f_name(&f, F_NAME, _("Ocular:"), "eyepiece", "eyepiece");
+    f_name(&f, F_NAME, _("Barlow:"), "barlow", "barlow");
+    f_name(&f, F_NAME, _("Filtro:"), "filter", "filter");
+    f_gears(&f, _("Filtros:"), "filtros", "filter");
+    f.mag = add_row(&f, "", gtk_label_new(""));
+    gtk_misc_set_alignment(GTK_MISC(f.mag), 0, 0.5);
+    GtkWidget *shot = f.shot = add_row(&f, _("La toma:"), gtk_hbox_new(FALSE, 4)), *chip = f.chip = add_row(&f, _("El sensor:"), gtk_hbox_new(FALSE, 4));
+    f_small(&f, shot, _("exposición (ms):"), "exposicion_ms", 0.001, 3600000, 8);
+    f_small(&f, shot, _("exposición (s):"), "exposicion_s", 0.00001, 86400, 8);
+    f_small(&f, shot, _("tomas:"), "tomas", 1, 10000000, 8);
+    f_small(&f, chip, _("ganancia:"), "ganancia", 0, 100000, 6);
+    f_small(&f, chip, "ISO:", "iso", 1, 10000000, 6);
+    g_signal_connect(f_small(&f, chip, "binning:", "binning", 1, 16, 3), "changed", G_CALLBACK(on_gear), &f);
+    f_small(&f, chip, _("temperatura (°C):"), "temp_sensor_c", -150, 80, 5);
+    f_folder(&f, _("Carpeta de las imágenes:"), "carpeta");
     f_one(&f, _("Cómo lo viste:"), "quality", obs_opts(OS_QUALITY));
     f_one(&f, _("Tiempo en el ocular:"), "minutes", obs_opts(OS_MINUTES));
     f_many(&f, _("Cómo la registraste:"), "with", obs_opts(OS_WITH));
     gtk_widget_set_tooltip_text(f_line(&f, _("Archivo de la captura:"), "capture"), _("Si sacaste fotos o video: cómo se llama el archivo"));
     f_notes(&f, _("Notas:"), 70);
     on_category(NULL, &f);
+    g_signal_connect(f.tech, "changed", G_CALLBACK(on_technique), &f);
     g_signal_connect(f.cat, "changed", G_CALLBACK(on_category), &f);
     g_signal_connect(f.obj, "changed", G_CALLBACK(on_object), &f);
     gtk_widget_grab_focus(f.obj);
@@ -581,14 +860,31 @@ void log_observation(App *a, const LogEntry *e)
     if (ok) {
         const char *cat = cat_code(&f);
         LogEntry *x = &f.e;
+        te = tech_code(&f);
+        int cam = strcmp(te, "visual") != 0;
         log_set(x, "category", cat);
-        if (!strcmp(cat, "meteor") || !strcmp(cat, "satellite")) {     /* no llevan instrumento */
+        log_set(x, "tecnica", te);
+        if (!cam && (!strcmp(cat, "meteor") || !strcmp(cat, "satellite"))) {     /* a ojo no llevan instrumento */
             static const char *const K[] = { "telescope", "eyepiece", "barlow", "filter", "instrument" };
             for (int i = 0; i < 5; i++) log_set(x, K[i], "");
             log_set(x, "minutes", "");
         }
         if (!strcmp(cat, "meteor")) { log_set(x, "object", ""); log_set(x, "quality", ""); }
+        if (cam) {
+            log_set(x, "minutes", "");
+            log_set(x, "quality", "");
+            log_set(x, "with", "photo");
+            log_set(x, !strcmp(te, "planetary") ? "exposicion_s" : "exposicion_ms", "");
+            if (!strcmp(te, "photo")) { log_set(x, "ganancia", ""); log_set(x, "binning", ""); }
+            else { log_set(x, "iso", ""); log_set(x, "eyepiece", ""); }
+            if (strcmp(te, "ccd")) log_set(x, "temp_sensor_c", "");
+            char **fl = g_strsplit(log_get(x, "filtros"), "\n", -1), *one = g_strjoinv(", ", fl);
+            log_set(x, "filter", one);          /* así lo lee Observing Log */
+            g_free(one);
+            g_strfreev(fl);
+        } else for (guint i = 0; i < G_N_ELEMENTS(OF_CAMERA); i++) log_set(x, OF_CAMERA[i], "");
         save_optics(a, x, 0);
+        if (cam) camera_text(a, x, te);
         log_set(x, "zhr", "");
         if (!strcmp(log_get(x, "mode"), "count") && *log_get(x, "teff") && *log_get(x, "lm")) {
             const char *n = *log_get(x, "from") ? log_get(x, "from") : log_get(x, "total");
@@ -598,6 +894,21 @@ void log_observation(App *a, const LogEntry *e)
         }
     }
     form_close(&f, ok);
+}
+
+void log_observation_with(App *a, const char *technique) { observation(a, NULL, technique); }
+
+/* Una nueva sigue como la última: si se estaba con la cámara, con la cámara. */
+void log_observation(App *a, const LogEntry *e)
+{
+    const LogSession *s = log_current(a);
+    char te[12] = "visual";
+    for (int i = s && !e ? s->ne - 1 : -1; i >= 0; i--)
+        if (!strcmp(s->e[i].type, "obs") && (!a->scope[0] || !strcmp(log_scope(&s->e[i]), a->scope))) {
+            if (*log_get(&s->e[i], "tecnica")) snprintf(te, sizeof te, "%s", log_get(&s->e[i], "tecnica"));
+            break;
+        }
+    observation(a, e, te);
 }
 
 /* ------------------------------------------------------------------ los estudios de Telescopium */
@@ -871,7 +1182,7 @@ void log_equipment(App *a, const LogEntry *e)
 void log_note(App *a, const LogEntry *e)
 {
     Form f;
-    if (!form_open(&f, a, e, "note", e ? _("Corregir la nota") : _("Una nota"))) return;
+    if (!form_open(&f, a, e, "note", e ? _("Corregir la nota") : _("Una nota o una descripción"))) return;
     f_whose(&f);
     f_notes(&f, _("Nota:"), 140);
     gtk_widget_grab_focus(f.f[f.nf - 1].w[0]);
@@ -967,6 +1278,19 @@ void log_photo(App *a) { add_files(a, 1); }
 void log_resource(App *a) { add_files(a, 0); }
 
 /* ------------------------------------------------------------------ la sesión */
+typedef struct { App *a; GtkWidget *d, *box, **ck; int *n; } ScopeList;
+
+static void on_new_scope(GtkWidget *w, ScopeList *l)
+{
+    char name[120];
+    if (*l->n >= 64 || !gear_new(l->a, l->d, "telescope", "", name, sizeof name) || !gear(l->a, "telescope", name)) return;
+    for (int i = 0; i < *l->n; i++) if (!strcmp(gtk_button_get_label(GTK_BUTTON(l->ck[i])), name)) return;
+    GtkWidget *c = l->ck[(*l->n)++] = gtk_check_button_new_with_label(name);
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(c), TRUE);
+    gtk_box_pack_start(GTK_BOX(l->box), c, FALSE, FALSE, 0);
+    gtk_widget_show(c);
+}
+
 int log_session_dialog(App *a, LogSession *s, int is_new)
 {
     const SasProfile *p = &a->st.profile;
@@ -991,16 +1315,23 @@ int log_session_dialog(App *a, LogSession *s, int is_new)
     sas_fmt_iso(jd + site_offset(&place, jd) / 24, t0, sizeof t0, ' ');
     gtk_entry_set_text(GTK_ENTRY(when), t0);
     gtk_widget_set_tooltip_text(when, _("AAAA-MM-DD HH:MM. Se puede pasar en limpio una noche anterior"));
+    const char *used[16];                       /* también los que aparecieron en alguna entrada */
+    int nused = log_scopes(s, used, 16);
     GtkWidget *tv = gtk_vbox_new(FALSE, 0), *ck[64];
     int nck = 0;
     for (int i = 0; i < p->ngear && nck < 64; i++) {
         if (strcmp(p->gear[i].kind, "telescope")) continue;
         ck[nck] = gtk_check_button_new_with_label(p->gear[i].name);
-        for (int k = 0; k < s->nscope; k++) if (!strcmp(s->scope[k], p->gear[i].name)) gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(ck[nck]), TRUE);
+        for (int k = 0; k < nused; k++) if (!strcmp(used[k], p->gear[i].name)) gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(ck[nck]), TRUE);
         gtk_box_pack_start(GTK_BOX(tv), ck[nck++], FALSE, FALSE, 0);
     }
-    if (nck) ob_row(t, 3, _("Telescopios:"), tv);
-    else { g_object_ref_sink(tv); g_object_unref(tv); }
+    ScopeList sl = { a, d, tv, ck, &nck };
+    GtkWidget *tb = gtk_vbox_new(FALSE, 0), *al = gtk_alignment_new(0, 0, 0, 0), *nb = gtk_button_new_with_label(_("Agregar otro a tu perfil…"));
+    g_signal_connect(nb, "clicked", G_CALLBACK(on_new_scope), &sl);
+    gtk_container_add(GTK_CONTAINER(al), nb);
+    gtk_box_pack_start(GTK_BOX(tb), tv, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(tb), al, FALSE, FALSE, 0);
+    ob_row(t, 3, _("Instrumentos:"), tb);
     GtkWidget *tags = ob_row(t, 4, _("Palabras clave:"), gtk_entry_new());
     GString *joined = g_string_new(NULL);
     for (int i = 0; i < s->ntag; i++) g_string_append_printf(joined, "%s%s", i ? ", " : "", s->tag[i]);
@@ -1056,4 +1387,72 @@ int log_session_dialog(App *a, LogSession *s, int is_new)
     }
     gtk_widget_destroy(d);
     return ok;
+}
+
+/* ------------------------------------------------------------------ agregar a la noche */
+/* La ventana del «+»: primero cómo se observó; abajo, lo demás. Lo que se elige abre su formulario en la bitácora de esta
+ * noche (si no hay, ofrece empezarla); los recordatorios y las tareas no la necesitan. */
+void log_add_ask(App *a)
+{
+    static const struct { const char *t, *tip; int row, col; } B[] = {
+        { N_("Visual"), N_("Por el ocular, con binoculares o a simple vista"), 1, 0 },
+        { N_("Cámara planetaria"), N_("Videos cortos para apilar: planetas, la Luna, el Sol"), 1, 1 },
+        { N_("Cámara CCD"), N_("Tomas largas con una cámara astronómica"), 2, 0 },
+        { N_("Fotográfica"), N_("Una réflex, una sin espejo o el celular"), 2, 1 },
+        { N_("Condiciones del cielo"), N_("Seeing, transparencia, magnitud límite, SQM…"), 4, 0 },
+        { N_("Nota o descripción general"), N_("Un texto libre: cómo va la noche"), 4, 1 },
+        { N_("Star test"), N_("Strehl y error del frente de onda"), 5, 0 },
+        { N_("Cambio de equipo"), N_("Otro ocular, otra Barlow, otro filtro"), 5, 1 },
+        { N_("Fotos o dibujos"), N_("Se copian a la bitácora"), 6, 0 },
+        { N_("Archivo o resultado"), N_("De otra app, o cualquier archivo"), 6, 1 },
+        { N_("Recordatorio"), N_("Algo que hay que hacer a una hora, con cuenta regresiva"), 8, 0 },
+        { N_("Tarea"), N_("Algo aparte de la observación: pedir pizza, recargar pilas"), 8, 1 } };
+    static const char *const T[] = { N_("Una observación"), N_("En la bitácora"), N_("Para más tarde") };
+    static const int AT[] = { 0, 3, 7 };
+    GtkWidget *d = gtk_dialog_new_with_buttons(_("Agregar a la noche"), GTK_WINDOW(a->win), GTK_DIALOG_MODAL, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, NULL);
+    GtkWidget *t = gtk_table_new(9, 2, TRUE);
+    gtk_table_set_homogeneous(GTK_TABLE(t), FALSE);
+    gtk_container_set_border_width(GTK_CONTAINER(t), 8);
+    for (int i = 0; i < 3; i++) {
+        GtkWidget *l = gtk_label_new(NULL);
+        char *m = g_markup_printf_escaped("<b>%s</b>", _(T[i]));
+        gtk_label_set_markup(GTK_LABEL(l), m);
+        g_free(m);
+        gtk_misc_set_alignment(GTK_MISC(l), 0, 1);
+        gtk_table_attach(GTK_TABLE(t), l, 0, 2, AT[i], AT[i] + 1, GTK_FILL, GTK_FILL, 4, 6);
+    }
+    for (guint i = 0; i < G_N_ELEMENTS(B); i++) {
+        GtkWidget *b = gtk_dialog_add_button(GTK_DIALOG(d), "x", (int)i + 1), *l = gtk_label_new(NULL);
+        /* el botón es del diálogo (así responde solo), pero va en la tabla */
+        g_object_ref(b);
+        gtk_container_remove(GTK_CONTAINER(gtk_widget_get_parent(b)), b);
+        gtk_container_remove(GTK_CONTAINER(b), gtk_bin_get_child(GTK_BIN(b)));
+        char *m = g_markup_printf_escaped("%s\n<small>%s</small>", _(B[i].t), _(B[i].tip));
+        gtk_label_set_markup(GTK_LABEL(l), m);
+        g_free(m);
+        gtk_misc_set_alignment(GTK_MISC(l), 0, 0.5);
+        gtk_container_add(GTK_CONTAINER(b), l);
+        gtk_table_attach(GTK_TABLE(t), b, (guint)B[i].col, (guint)B[i].col + 1, (guint)B[i].row, (guint)B[i].row + 1, GTK_EXPAND | GTK_FILL, GTK_FILL, 4, 2);
+        g_object_unref(b);
+    }
+    gtk_box_pack_start(GTK_BOX(GTK_DIALOG(d)->vbox), t, TRUE, TRUE, 0);
+    gtk_widget_show_all(d);
+    int r = gtk_dialog_run(GTK_DIALOG(d));
+    gtk_widget_destroy(d);
+    if (r < 1) return;
+    if (r >= 11) { task_new(a, r == 11); return; }
+    /* pasando en limpio otra noche, va a la que se está viendo; si no, a la de esta noche */
+    const LogSession *s = log_current(a);
+    if (!s || s->finished || gtk_notebook_get_current_page(GTK_NOTEBOOK(a->center)) != PAGE_LOG) {
+        log_tonight(a);
+        s = log_current(a);
+        if (!s || s->finished || log_open_now(a) < 0) return;
+    }
+    if (r <= 4) log_observation_with(a, obs_opts(OS_TECHNIQUE).o[r - 1].code);
+    else if (r == 5) log_conditions(a, NULL);
+    else if (r == 6) log_note(a, NULL);
+    else if (r == 7) log_startest(a, NULL);
+    else if (r == 8) log_equipment(a, NULL);
+    else if (r == 9) log_photo(a);
+    else log_resource(a);
 }

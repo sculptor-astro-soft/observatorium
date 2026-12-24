@@ -11,7 +11,7 @@ typedef struct { const char *code, *label; } ObsOpt;        /* label (N_) */
 typedef struct { const ObsOpt *o; int n; } ObsOpts;
 
 typedef enum { OS_CATEGORY, OS_INSTRUMENT, OS_QUALITY, OS_MINUTES, OS_WITH, OS_SPLIT, OS_YESNO, OS_COLORS, OS_METHOD, OS_BRIGHT, OS_SATBRIGHT,
-               OS_MODE, OS_SATELLITE, OS_ANTONIADI, OS_TRANSPARENCY, OS_PHOTO, OS_SOURCE, OS_SHOWER, OS_SUB, OS_TRAIN, OS_FLARE } ObsSet;
+               OS_MODE, OS_SATELLITE, OS_ANTONIADI, OS_TRANSPARENCY, OS_PHOTO, OS_SOURCE, OS_SHOWER, OS_SUB, OS_TRAIN, OS_FLARE, OS_TECHNIQUE } ObsSet;
 ObsOpts obs_opts(ObsSet s);
 /* El tipo de objeto («abierto», «globular»…) y lo que se puede ver, según la categoría y, en los planetas, cuál es. */
 ObsOpts obs_subs(const char *category);

@@ -430,15 +430,19 @@ static void test_tasks(const char *dir)
     tasks_load(&l, dir);
     ok("sin tareas", l.n == 0);
     char id[12];
-    snprintf(id, sizeof id, "%s", tasks_add(&l, "Tomar \"flats\"\\", "ETX-90", T + 5000)->id);
-    tasks_add(&l, "Enfocar", "", T + 1000);
-    tasks_add(&l, "Vieja", "", T - 61LL * 86400000);
-    ok("por la hora", l.n == 3 && !strcmp(l.t[1].text, "Enfocar") && !strcmp(l.t[2].id, id));
+    snprintf(id, sizeof id, "%s", tasks_add(&l, "Tomar \"flats\"\\", 1, T + 5000)->id);
+    snprintf(tasks_find(&l, id)->scopes, 400, "ETX-90\nR80");
+    tasks_add(&l, "Pedir pizza", 0, T + 1000);
+    tasks_add(&l, "Vieja", 0, T - 61LL * 86400000);
+    ok("por la hora", l.n == 3 && !strcmp(l.t[1].text, "Pedir pizza") && !strcmp(l.t[2].id, id));
     l.t[1].done = T;
     l.t[1].told = 1;
     ok("se guardan, sin las viejas", tasks_save(&l, dir));
     tasks_load(&r, dir);
-    ok("y se leen igual", r.n == 2 && r.t[0].done == T && r.t[0].told && !strcmp(r.t[1].text, "Tomar \"flats\"\\") && !strcmp(r.t[1].scope, "ETX-90") && r.t[1].time == T + 5000);
+    ok("y se leen igual", r.n == 2 && r.t[0].done == T && r.t[0].told && !strcmp(r.t[1].text, "Tomar \"flats\"\\") && !strcmp(r.t[1].scopes, "ETX-90\nR80") && r.t[1].time == T + 5000);
+    ok("un recordatorio va a la bitácora y una tarea no", r.t[1].timer && r.t[1].keep && !r.t[0].timer && !r.t[0].keep);
+    ok("de qué instrumentos", tasks_is_of(&r.t[1], "R80") && !tasks_is_of(&r.t[1], "R8") && tasks_is_of(&r.t[0], "R80") && tasks_is_of(&r.t[1], ""));
+    ok("el próximo es el que falta", tasks_next(&r, T) == &r.t[1] && !tasks_next(&r, T + 5000));
     tasks_move(&r, id, T);
     ok("se posponen", !strcmp(r.t[0].id, id) && !r.t[0].told);
     tasks_remove(&r, id);
@@ -466,8 +470,35 @@ static void test_scopes(void)
     for (int i = 0; i < 4; i++) log_add(&s, all[i]);
     ok("los instrumentos de la sesión", log_scopes(&s, sc, 8) == 3 && !strcmp(sc[0], "R80") && !strcmp(sc[1], "ETX") && !strcmp(sc[2], "@binocular"));
     ok("el equipo de cada uno", !strcmp(log_get(&s.e[log_last_setup(&s, "R80")], "eyepiece"), "10 mm") && log_last_setup(&s, NULL) == 2 && log_last_setup(&s, "otro") < 0);
+    ok("cada una en su pestaña", log_is_of(&a, "R80") && !log_is_of(&a, "ETX") && log_is_of(&a, "") && !log_is_of(&d, "ETX"));
+    log_set(&d, "tarea", "hecha");
+    ok("un evento sin instrumento es de todos", log_is_of(&d, "ETX") && log_is_of(&d, "R80"));
+    log_set(&d, "instrumentos", "R80\n@binocular");
+    ok("o de los que se eligieron", log_is_of(&d, "R80") && log_is_of(&d, "@binocular") && !log_is_of(&d, "ETX"));
     for (int i = 0; i < 4; i++) log_entry_free(all[i]);
     log_session_free(&s);
+}
+
+static void test_cameras(const char *dir)
+{
+    char p[600];
+    SasProfile a, b;
+    SasGear g;
+    snprintf(p, sizeof p, "%s/perfil.json", dir);
+    sas_profile_load(&a, "/no/existe");
+    memset(&g, 0, sizeof g);
+    g.aperture = g.focal = g.afov = g.factor = g.magnification = NAN;
+    g.pixel = 1.45;
+    strcpy(g.kind, "camera");
+    strcpy(g.name, "SV205");
+    strcpy(g.camera, "planetary");
+    sas_profile_set_gear(&a, &g);
+    ok("una cámara en el perfil", sas_profile_save(&a, p, "prueba") && sas_profile_load(&b, p) && b.ngear == 1 && b.gear[0].pixel == 1.45 &&
+       !strcmp(b.gear[0].camera, "planetary") && isnan(b.gear[0].focal));
+    sas_profile_free(&a);
+    ok("y otra vez, sin duplicar claves", sas_profile_save(&b, p, "prueba") && sas_profile_load(&a, p) && a.ngear == 1 && !strcmp(a.gear[0].camera, "planetary"));
+    sas_profile_free(&a);
+    sas_profile_free(&b);
 }
 
 static void test_curve(void)
@@ -519,6 +550,7 @@ int main(void)
     test_obs();
     test_tasks(dir);
     test_scopes();
+    test_cameras(dir);
     sas_rmtree(dir);
     printf("%d comprobaciones, %d fallas\n", n, bad);
     return bad != 0;

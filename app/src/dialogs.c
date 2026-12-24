@@ -3,6 +3,7 @@
 #include "app.h"
 #include "about.h"
 #include "i18n.h"
+#include "../core/obs.h"
 #include "version.h"
 #include "../core/sastime.h"
 
@@ -228,9 +229,9 @@ void place_dialog(App *a, int i, double lat, double lon)
 }
 
 /* ------------------------------------------------------------------ el equipo */
-static const struct { const char *key, *name; int f; } KIND[] = {   /* f: 1 abertura, 2 focal, 4 campo, 8 factor, 16 aumento */
+static const struct { const char *key, *name; int f; } KIND[] = {   /* f: 1 abertura, 2 focal, 4 campo, 8 factor, 16 aumento, 32 píxel (y qué cámara es) */
     { "telescope", N_("Telescopio"), 3 }, { "eyepiece", N_("Ocular"), 6 }, { "barlow", N_("Barlow o reductor"), 8 },
-    { "filter", N_("Filtro"), 0 }, { "camera", N_("Cámara"), 0 }, { "mount", N_("Montura"), 0 },
+    { "filter", N_("Filtro"), 0 }, { "camera", N_("Cámara"), 32 }, { "mount", N_("Montura"), 0 },
     { "binoculars", N_("Binoculares"), 21 }, { "other", N_("Otro"), 0 } };
 
 static int kind_index(const char *k)
@@ -240,7 +241,7 @@ static int kind_index(const char *k)
 }
 
 typedef struct { App *a; GtkListStore *m; GtkWidget *tv, *dlg; } GearDlg;
-typedef struct { GtkWidget *kind, *w[5], *l[5]; } GearForm;
+typedef struct { GtkWidget *kind, *camera, *w[6], *l[6]; } GearForm;
 
 static void gear_desc(const SasGear *g, char *o, size_t n)
 {
@@ -255,6 +256,8 @@ static void gear_desc(const SasGear *g, char *o, size_t n)
     if (f == 8 && !isnan(g->factor)) ADD("%g×", g->factor);
     if (f == 21 && !isnan(g->magnification)) ADD("%g×%g", g->magnification, g->aperture);
     if (f == 21 && !isnan(g->afov)) ADD(" · %g°", g->afov);
+    if (f == 32 && g->camera[0]) ADD("%s", obs_label(OS_TECHNIQUE, g->camera));
+    if (f == 32 && !isnan(g->pixel)) ADD("%s%g µm", k ? " · " : "", g->pixel);
 #undef ADD
 }
 
@@ -276,23 +279,29 @@ static void gear_fill(GearDlg *d)
 static void on_kind(GtkComboBox *c, GearForm *f)
 {
     int m = KIND[gtk_combo_box_get_active(c)].f;
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 6; i++) {
         gtk_widget_set_sensitive(f->w[i], m >> i & 1);
         gtk_widget_set_sensitive(f->l[i], m >> i & 1);
     }
+    gtk_widget_set_sensitive(f->camera, m == 32);
 }
 
-static void gear_edit(GearDlg *d, int i)
+/* i < 0: uno nuevo, de ese tipo (y, si es una cámara, de esa clase). 1 si se guardó: su nombre queda en out. */
+static int gear_one(App *a, GtkWidget *parent, int i, const char *kind, const char *camera, char *out, size_t n)
 {
-    App *a = d->a;
     SasGear g;
+    int done = 0;
     memset(&g, 0, sizeof g);
     if (i >= 0) g = a->st.profile.gear[i];
-    else { snprintf(g.kind, sizeof g.kind, "telescope"); g.aperture = g.focal = g.afov = g.factor = g.magnification = NAN; }
-    GtkWidget *dlg = gtk_dialog_new_with_buttons(i < 0 ? _("Agregar equipo") : _("Editar el equipo"), GTK_WINDOW(d->dlg), GTK_DIALOG_MODAL,
+    else {
+        snprintf(g.kind, sizeof g.kind, "%s", kind);
+        snprintf(g.camera, sizeof g.camera, "%s", camera);
+        g.aperture = g.focal = g.afov = g.factor = g.magnification = g.pixel = NAN;
+    }
+    GtkWidget *dlg = gtk_dialog_new_with_buttons(i < 0 ? _("Agregar equipo") : _("Editar el equipo"), GTK_WINDOW(parent), GTK_DIALOG_MODAL,
                                                  GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, GTK_STOCK_OK, GTK_RESPONSE_OK, NULL);
     gtk_dialog_set_default_response(GTK_DIALOG(dlg), GTK_RESPONSE_OK);
-    GtkWidget *t = gtk_table_new(7, 2, FALSE);
+    GtkWidget *t = gtk_table_new(9, 2, FALSE);
     gtk_container_set_border_width(GTK_CONTAINER(t), 8);
     gtk_box_pack_start(GTK_BOX(GTK_DIALOG(dlg)->vbox), t, TRUE, TRUE, 0);
     GearForm f;
@@ -300,9 +309,9 @@ static void gear_edit(GearDlg *d, int i)
     for (guint k = 0; k < G_N_ELEMENTS(KIND); k++) gtk_combo_box_append_text(GTK_COMBO_BOX(f.kind), _(KIND[k].name));
     GtkWidget *name = ob_row(t, 1, _("Nombre:"), gtk_entry_new());
     gtk_entry_set_text(GTK_ENTRY(name), g.name);
-    const char *lab[5] = { _("Abertura (mm):"), _("Distancia focal (mm):"), _("Campo (°):"), _("Factor (×):"), _("Aumento (×):") };
-    double *v[5] = { &g.aperture, &g.focal, &g.afov, &g.factor, &g.magnification };
-    for (int k = 0; k < 5; k++) {
+    const char *lab[6] = { _("Abertura (mm):"), _("Distancia focal (mm):"), _("Campo (°):"), _("Factor (×):"), _("Aumento (×):"), _("Píxel (µm):") };
+    double *v[6] = { &g.aperture, &g.focal, &g.afov, &g.factor, &g.magnification, &g.pixel };
+    for (int k = 0; k < 6; k++) {
         f.l[k] = gtk_label_new(lab[k]);
         f.w[k] = gtk_entry_new();
         gtk_entry_set_activates_default(GTK_ENTRY(f.w[k]), TRUE);
@@ -312,13 +321,20 @@ static void gear_edit(GearDlg *d, int i)
         set_num(f.w[k], "%g", *v[k]);
     }
     gtk_widget_set_tooltip_text(f.w[2], _("De un ocular, el campo aparente; de unos binoculares, el real"));
+    ObsOpts cams = obs_opts(OS_TECHNIQUE);          /* la primera es «Visual»: no es una cámara */
+    f.camera = ob_row(t, 8, _("Qué cámara es:"), gtk_combo_box_new_text());
+    gtk_combo_box_append_text(GTK_COMBO_BOX(f.camera), "—");
+    for (int k = 1; k < cams.n; k++) gtk_combo_box_append_text(GTK_COMBO_BOX(f.camera), _(cams.o[k].label));
+    gtk_combo_box_set_active(GTK_COMBO_BOX(f.camera), 0);
+    for (int k = 1; k < cams.n; k++) if (!strcmp(cams.o[k].code, g.camera)) gtk_combo_box_set_active(GTK_COMBO_BOX(f.camera), k);
     g_signal_connect(f.kind, "changed", G_CALLBACK(on_kind), &f);
     gtk_combo_box_set_active(GTK_COMBO_BOX(f.kind), kind_index(g.kind));
     gtk_widget_show_all(dlg);
+    gtk_widget_grab_focus(name);
     while (gtk_dialog_run(GTK_DIALOG(dlg)) == GTK_RESPONSE_OK) {
         int k = gtk_combo_box_get_active(GTK_COMBO_BOX(f.kind)), ok = 1;
-        static const double HI[5] = { 40000, 200000, 180, 20, 200 };
-        for (int j = 0; j < 5; j++) {
+        static const double HI[6] = { 40000, 200000, 180, 20, 200, 100 };
+        for (int j = 0; j < 6; j++) {
             if (KIND[k].f >> j & 1) ok &= ob_read_num(f.w[j], 0.01, HI[j], v[j]);
             else *v[j] = NAN;
         }
@@ -332,14 +348,20 @@ static void gear_edit(GearDlg *d, int i)
         g_free(nm);
         /* un tipo de otra app («other» acá) no se pisa si no se cambió */
         if (i < 0 || kind_index(g.kind) != k) snprintf(g.kind, sizeof g.kind, "%s", KIND[k].key);
+        int c = KIND[k].f == 32 ? gtk_combo_box_get_active(GTK_COMBO_BOX(f.camera)) : 0;
+        if (KIND[k].f != 32 || c > 0) snprintf(g.camera, sizeof g.camera, "%s", c > 0 ? cams.o[c].code : "");
         settings_profile_begin(&a->st);
         sas_profile_set_gear(&a->st.profile, &g);
-        saved(a, settings_profile_commit(&a->st));
+        done = saved(a, settings_profile_commit(&a->st));
+        if (out) snprintf(out, n, "%s", g.name);
         break;
     }
     gtk_widget_destroy(dlg);
-    gear_fill(d);
+    return done;
 }
+
+int gear_new(App *a, GtkWidget *parent, const char *kind, const char *camera, char *name, size_t n) { return gear_one(a, parent, -1, kind, camera, name, n); }
+static void gear_edit(GearDlg *d, int i) { gear_one(d->a, d->dlg, i, "telescope", "", NULL, 0); gear_fill(d); }
 
 static int gear_selected(GearDlg *d)
 {
@@ -529,7 +551,7 @@ void keys_dialog(App *a)
 {
     static const char *const K[][2] = {
         { "1  2  3  4", N_("Esta noche, pronóstico, mapa e historial") }, { "5  6", N_("Bitácora y listas") }, { "B", N_("Una bitácora nueva") },
-        { "O  C  T  A", N_("En la bitácora: observación, condiciones, star test, nota") }, { "R", N_("Pedir el pronóstico") }, { "N", N_("Un lugar nuevo") },
+        { "O  C  T  A", N_("En la bitácora: observación, condiciones, star test, nota") }, { "+", N_("Agregar a la noche: todas las opciones") }, { "R", N_("Pedir el pronóstico") }, { "N", N_("Un lugar nuevo") },
         { "E", N_("Editar el lugar") }, { "Q", N_("Observador y equipo") }, { "H", N_("Comprobar el reloj de la PC") }, { "V, F12", N_("Visión nocturna") },
         { "F11", N_("Pantalla completa") }, { "Ctrl+P", N_("Preferencias") }, { "Ctrl+Q", N_("Salir") }, { "F1", N_("Esta lista") } };
     GtkWidget *d = gtk_dialog_new_with_buttons(_("Teclas"), GTK_WINDOW(a->win), GTK_DIALOG_MODAL, GTK_STOCK_CLOSE, GTK_RESPONSE_CLOSE, NULL);

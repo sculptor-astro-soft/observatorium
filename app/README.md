@@ -19,7 +19,7 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
 
 ![Observatorium 0.2: la noche que viene en el lugar elegido (datos de prueba)](docs/captura.png)
 
-![La bitácora: una sesión sellada, con una pestaña por instrumento (datos de prueba)](docs/captura-bitacora.png)
+![La bitácora: una noche en curso, con una pestaña por instrumento y lo pendiente entre lo ya anotado (datos de prueba)](docs/captura-bitacora.png)
 
 ![El mapa de lugares con la capa del brillo de cielo (datos de prueba)](docs/captura-mapa.png)
 
@@ -30,8 +30,10 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
   nublado, cuánto cielo taparían las nubes, la transparencia y los avisos (atmósfera inestable, un solo modelo); el gráfico de la noche, de antes de la puesta a
   después de la salida del Sol: la curva del seeing sobre el color del cielo, la puesta, la salida y los tres crepúsculos
   con su hora, la altura de la Luna y las nubes capa por capa, de oscuro sin nubes a blanco todo tapado. El Sol y la Luna se calculan sin conexión.
-- **Tareas de la noche**: con el clic derecho en ese gráfico se agrega qué hacer a esa hora («Tomar flats»). Quedan en el
-  gráfico y en la columna izquierda con su cuenta regresiva, y a la hora la app avisa. [Más abajo](#las-tareas-y-el-cierre-de-la-noche).
+- **Recordatorios y tareas**: con el clic derecho en ese gráfico, a la hora elegida. Se ven en el gráfico y en **Progreso de
+  la noche**, a la izquierda, y sobre el gráfico se lee el próximo evento y cuánto falta. [Más abajo](#los-recordatorios-las-tareas-y-el-cierre-de-la-noche).
+- **Agregar a la noche** (el botón de la izquierda, o la tecla +): una observación visual, con cámara planetaria, con cámara
+  CCD o fotográfica; las condiciones, una nota, fotos, un recordatorio o una tarea.
 - **Pronóstico hora por hora**: todas las noches del pronóstico, con un resumen de cada una, el gráfico completo y la tabla: seeing, probabilidad
   de nublado, cielo cubierto (total y nubes bajas, medias y altas), transparencia, viento, jet stream, temperatura, humedad, separación con el punto de
   rocío y lluvia. La noche va de la puesta a la salida del Sol, y cada hora de crepúsculo dice cuál es; los promedios
@@ -67,9 +69,14 @@ guardados (0.3); los PDF (0.4).
 Cada sesión se guarda en el mismo formato que **Observing Log** de Android. El respaldo ZIP va y vuelve entre los dos
 (menú Bitácora → Exportar e Importar) y también sirve para pasar las sesiones a otra PC.
 
-- **Varios instrumentos en la misma noche**: con dos o más hay una pestaña para cada uno, con lo suyo y las condiciones del
-  cielo, y otra con toda la noche. Lo que se agrega en la pestaña de un instrumento queda a su nombre, con el último equipo
-  que usó. Es una sola sesión: en Observing Log se ve como siempre.
+- **Una pestaña por instrumento**, con lo suyo y las condiciones del cielo, y otra con toda la noche; «+» suma otro
+  instrumento. Lo que se agrega en la pestaña de uno queda a su nombre, con el último equipo que usó. Es una sola sesión:
+  en Observing Log se ve como siempre.
+- **Observaciones con cámara**: cámara, Barlow, filtros, exposición, tomas, ganancia o ISO, binning y temperatura, según sea
+  planetaria, CCD o de fotos. Con el píxel de la cámara en el perfil, calcula la relación focal y la escala en ″ por píxel.
+- **La carpeta de las imágenes**: se busca y queda anotada, con un botón para abrirla. La app no toma imágenes, ni las copia
+  ni las toca. La ruta viaja en el respaldo ZIP.
+- **El equipo sale del perfil**: lo que falte se agrega con el «+» al lado de cada lista, sin salir del formulario.
 - **Se anota durante la noche o después.** Cada entrada lleva su hora, que se puede corregir mientras la sesión está
   abierta; se puede empezar una sesión con fecha de una noche anterior.
 - **El objeto se reconoce por su nombre**: al escribir «M 42», «Alfa Centauri» o «Copérnico» la app propone qué es, toma
@@ -86,14 +93,19 @@ Cada sesión se guarda en el mismo formato que **Observing Log** de Android. El 
 - Las notas de voz de Android se escuchan con el reproductor del sistema; la PC no las graba. Tampoco pide el tiempo a
   Open-Meteo ni tiene la medida de magnitud límite por conteo de estrellas, que son de Android; si una sesión los trae, se ven.
 
-### Las tareas y el cierre de la noche
+### Los recordatorios, las tareas y el cierre de la noche
 
-- **Al marcar una tarea como hecha** queda en la bitácora abierta de esa noche, como una nota con la hora en que se hizo.
-  Las que se hacen antes de empezar la bitácora, como los flats del atardecer, entran al crearla.
-- A la hora de cada tarea sale un aviso para marcarla o posponerla diez minutos. La app tiene que estar abierta: no hay
-  ninguna alarma en segundo plano. La hora es la de la PC.
-- **Cerrar la noche** muestra lo que se hizo con cada instrumento, pregunta por cada tarea pendiente (se hizo, no se hizo,
-  pasarla a la próxima noche o quitarla), deja escribir una nota final y sella la bitácora. Lo que no se hizo queda anotado.
+- **Un recordatorio** es algo de la observación que hay que hacer a una hora, como los flats: lleva cuenta regresiva y a la
+  hora sale un aviso para marcarlo o posponerlo diez minutos. **Una tarea** es lo demás, como pedir pizza: tiene su hora,
+  sin cronómetro, y no interrumpe.
+- **Se guardan en la bitácora solo si lo pedís**, con un casillero al agregarlos: viene marcado en los recordatorios y sin
+  marcar en las tareas. Al hacerlos entran como una nota con la hora en que se hicieron.
+- **Pueden ser de todos los instrumentos o de algunos**, y se ven en las pestañas que correspondan.
+- **Hasta que se hacen**, se ven en la bitácora en curso entre lo ya anotado, por orden de hora y con otro aspecto. Los
+  que se hacen antes de empezarla, como los flats del atardecer, entran al crearla.
+- La app tiene que estar abierta: no hay ninguna alarma en segundo plano. La hora es la de la PC.
+- **Cerrar la noche** muestra lo que se hizo con cada instrumento, pregunta por cada pendiente (se hizo, no se hizo, pasarlo a la
+  próxima noche o quitarlo), deja escribir una nota final y sella la bitácora. Lo que no se hizo queda anotado, salvo lo que no iba a la bitácora.
 - Cuando sale el Sol y la bitácora sigue abierta, la app ofrece cerrarla. Si estaba cerrada a esa hora, lo ofrece la
   próxima vez que se abre. Nunca la sella sola.
 
@@ -294,7 +306,7 @@ observatorium --clock              # la hora y el desvío del reloj; termina en 
 ~/.local/share/observatorium/pronosticos/    los pronósticos: <lugar>/<AAAAMM>/<fecha y hora>.json
 ~/.local/share/observatorium/sessions/       la bitácora: una carpeta por sesión, con session.json y sus archivos
 ~/.local/share/observatorium/lists_manual.json   lo marcado a mano en las listas
-~/.local/share/observatorium/tareas.json     las tareas de la noche (se olvidan a los 60 días)
+~/.local/share/observatorium/tareas.json     los recordatorios y las tareas (se olvidan a los 60 días)
 ~/.local/share/observatorium/reloj.csv       las comprobaciones del reloj: hora_utc, desvio_s, error_s, servidor
 ~/.cache/observatorium/                      los mosaicos del último pronóstico
 ```

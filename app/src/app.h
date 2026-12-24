@@ -24,7 +24,7 @@ typedef struct {
     GtkWidget *tonight, *tonight_label, *places_view, *apps_box;
     GtkListStore *places;
 
-    GtkWidget *home_title, *home_text, *home_graph, *home_close, *home_foot, *home_empty, *home_full;
+    GtkWidget *home_title, *home_text, *home_graph, *home_close, *home_event, *home_foot, *home_empty, *home_full;
     GtkWidget *fc_title, *fc_next, *fc_graph, *fc_view, *fc_notes;
     GtkTreeStore *fc_rows;
     MapView *map;
@@ -116,17 +116,24 @@ void log_import_ask(App *a);
 void log_tonight(App *a);                       /* la de esta noche: la abierta, o una nueva */
 void log_place(const App *a, const LogSession *s, SasSite *out);   /* el lugar de una sesión, para sus horas locales */
 
+void log_refresh(App *a);                      /* vuelve a mostrar la elegida, con los eventos de la noche */
+void log_events_tick(App *a);                  /* la cuenta regresiva de los que se ven ahí */
+void log_add_ask(App *a);                      /* la ventana «Agregar a la noche» */
 void log_show(App *a, const char *id);          /* elige una sesión y va a su página */
 char *log_summary(App *a, const LogSession *s); /* la noche en unas líneas, con marcas; liberar con g_free */
 char *scope_label(const char *scope);           /* el nombre de un instrumento; liberar con g_free */
 
-/* tasks.c: las tareas de la noche y su cierre */
+/* tasks.c: los eventos de la noche (recordatorios y tareas) y su cierre */
 GtkWidget *tasks_build(App *a);
 void tasks_start(App *a);                       /* las lee y arranca la cuenta regresiva */
 void tasks_fill(App *a);
 int  task_shown(const Task *t);
 void tasks_menu(App *a, const char *id, long long time, GdkEventButton *e);
-void task_dialog(App *a, const char *id, long long time);
+void task_dialog(App *a, const char *id, long long time, int timer);
+void task_new(App *a, int timer);              /* desde un botón: a la hora que viene */
+void task_done(App *a, const char *id, int done);
+void task_drop(App *a, const char *id);
+char *task_when(App *a, const Task *t);        /* la hora, la cuenta regresiva y de qué instrumentos es; liberar con g_free */
 int  tasks_into_log(App *a, LogSession *s);
 int  log_open_now(const App *a);                /* la bitácora abierta de esta noche; −1 si no hay */
 void night_close(App *a, const char *id);       /* NULL: la abierta */
@@ -135,6 +142,7 @@ void night_dont_ask(const char *id);
 /* logdlg.c: lo que se agrega a una bitácora. e NULL: una entrada nueva; si no, se corrige esa. */
 int  log_session_dialog(App *a, LogSession *s, int is_new);
 void log_observation(App *a, const LogEntry *e);
+void log_observation_with(App *a, const char *technique);       /* una nueva: "visual", "planetary", "ccd" o "photo" */
 void log_conditions(App *a, const LogEntry *e);
 void log_startest(App *a, const LogEntry *e);
 void log_equipment(App *a, const LogEntry *e);
@@ -151,6 +159,8 @@ char *ob_choose_file(App *a, const char *title, int save, const char *name);
 void ob_message(App *a, GtkMessageType t, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
 int  ob_confirm(App *a, const char *ok, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
 void place_dialog(App *a, int i, double lat, double lon);   /* i < 0: uno nuevo, en lat/lon si no son NAN */
+/* Un equipo nuevo para el perfil. camera: "", "planetary", "ccd" o "photo". 1 si se guardó, con su nombre en name. */
+int  gear_new(App *a, GtkWidget *parent, const char *kind, const char *camera, char *name, size_t n);
 void gear_dialog(App *a);
 void prefs_dialog(App *a);
 void keys_dialog(App *a);

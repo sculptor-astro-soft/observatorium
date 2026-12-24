@@ -40,7 +40,15 @@ void tasks_load(TaskList *l, const char *dir)
         Task *t = push(l);
         snprintf(t->id, sizeof t->id, "%s", id);
         snprintf(t->text, sizeof t->text, "%s", text);
-        snprintf(t->scope, sizeof t->scope, "%s", json_str(json_get(o, "instrument"), ""));
+        const JVal *in = json_get(o, "instruments");
+        snprintf(t->scopes, sizeof t->scopes, "%s", json_str(json_get(o, "instrument"), ""));       /* como se guardaba al principio */
+        for (int k = 0; json_is(in, J_ARR) && k < in->n; k++) {
+            size_t z = strlen(t->scopes);
+            const char *s = json_str(json_at(in, k), "");
+            if (*s && z + strlen(s) + 2 < sizeof t->scopes) snprintf(t->scopes + z, sizeof t->scopes - z, "%s%s", z ? "\n" : "", s);
+        }
+        t->timer = strcmp(json_str(json_get(o, "kind"), "reminder"), "task") != 0;
+        t->keep = json_bool(json_get(o, "log"), 1);
         snprintf(t->session, sizeof t->session, "%s", json_str(json_get(o, "session"), ""));
         snprintf(t->entry, sizeof t->entry, "%s", json_str(json_get(o, "entry"), ""));
         t->time = (long long)json_num(json_get(o, "time"), 0);
@@ -51,15 +59,21 @@ void tasks_load(TaskList *l, const char *dir)
     sort(l);
 }
 
-static void put(FILE *f, const char *key, const char *s)
+static void put_str(FILE *f, const char *s, size_t n)
 {
-    if (!*s) return;
-    fprintf(f, ", \"%s\": \"", key);
-    for (; *s; s++) {
+    fputc('"', f);
+    for (; n && *s; s++, n--) {
         if (*s == '"' || *s == '\\') fputc('\\', f);
         fputc((unsigned char)*s < 0x20 ? ' ' : *s, f);
     }
     fputc('"', f);
+}
+
+static void put(FILE *f, const char *key, const char *s)
+{
+    if (!*s) return;
+    fprintf(f, ", \"%s\": ", key);
+    put_str(f, s, strlen(s));
 }
 
 int tasks_save(const TaskList *l, const char *dir)
@@ -79,7 +93,18 @@ int tasks_save(const TaskList *l, const char *dir)
         fprintf(f, "%s\n {\"time\": %lld", k++ ? "," : "", q->time);
         put(f, "id", q->id);
         put(f, "text", q->text);
-        put(f, "instrument", q->scope);
+        put(f, "kind", q->timer ? "reminder" : "task");
+        fprintf(f, ", \"log\": %s", q->keep ? "true" : "false");
+        if (q->scopes[0]) {
+            fputs(", \"instruments\": [", f);
+            for (const char *s = q->scopes; *s;) {
+                size_t z = strcspn(s, "\n");
+                put_str(f, s, z);
+                s += z + (s[z] == '\n');
+                if (*s) fputs(", ", f);
+            }
+            fputs("]", f);
+        }
         put(f, "session", q->session);
         put(f, "entry", q->entry);
         if (q->done) fprintf(f, ", \"done\": %lld", q->done);
@@ -102,7 +127,7 @@ Task *tasks_find(TaskList *l, const char *id)
     return NULL;
 }
 
-Task *tasks_add(TaskList *l, const char *text, const char *scope, long long time)
+Task *tasks_add(TaskList *l, const char *text, int timer, long long time)
 {
     char id[12];
     LogEntry e;                                 /* el mismo tipo de id que las entradas */
@@ -112,7 +137,7 @@ Task *tasks_add(TaskList *l, const char *text, const char *scope, long long time
     Task *t = push(l);
     memcpy(t->id, id, sizeof id);
     snprintf(t->text, sizeof t->text, "%s", text);
-    snprintf(t->scope, sizeof t->scope, "%s", scope);
+    t->timer = t->keep = timer;
     t->time = time;
     sort(l);
     return tasks_find(l, id);
@@ -133,6 +158,34 @@ void tasks_move(TaskList *l, const char *id, long long time)
     t->time = time;
     t->told = 0;
     sort(l);
+}
+
+int tasks_is_of(const Task *t, const char *scope)
+{
+    size_t n = strlen(scope);
+    if (!t->scopes[0] || !n) return 1;
+    for (const char *s = t->scopes; *s;) {
+        size_t z = strcspn(s, "\n");
+        if (z == n && !strncmp(s, scope, n)) return 1;
+        s += z + (s[z] == '\n');
+    }
+    return 0;
+}
+
+const Task *tasks_next(const TaskList *l, long long now)
+{
+    for (int i = 0; i < l->n; i++) if (!l->t[i].done && l->t[i].time > now) return &l->t[i];
+    return NULL;
+}
+
+char *tasks_in(long long left, char *out, int n)
+{
+    long long m = (left + 59999) / 60000;
+    size_t z = (size_t)n;
+    if (left < 60000) snprintf(out, z, "%s", _("en menos de un minuto"));
+    else if (m < 60) snprintf(out, z, _("en %lld min"), m);
+    else snprintf(out, z, _("en %lld h %02lld min"), m / 60, m % 60);
+    return out;
 }
 
 char *tasks_countdown(long long left, char *out, int n)

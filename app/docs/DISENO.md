@@ -37,8 +37,18 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
 - **Una sesión, varios instrumentos** (24-dic-2026): no hay una bitácora por telescopio. Cada entrada lleva el suyo en `telescope` o
   `instrument` (las claves de Observing Log; en fotos y notas Android las conserva) y las pestañas filtran. Las condiciones y el
   tiempo son de todos.
-- **Las tareas son de la PC** (`tareas.json`), no de la bitácora, que registra lo que pasó y no lo planeado: entran al hacerse, como
-  nota con `tarea` = `hecha` y `tarea_prevista`. Lo que no se hizo entra al cerrar la noche, en una sola nota (`tarea` = `pendiente`).
+- **Las pestañas están siempre**, aun con un solo instrumento, y «+» suma otro (pedido del usuario, 24-dic-2026).
+- **Dos clases de eventos** (24-dic-2026): *recordatorio*, de la observación, con cuenta regresiva y aviso; *tarea*, aparte de ella
+  (pedir pizza), sin cronómetro. El clic derecho no trae opciones armadas: el usuario escribe la suya.
+- **Son de la PC** (`tareas.json`: `kind`, `log`, `instruments`), no de la bitácora, que registra lo que pasó y no lo planeado. Al hacerse,
+  los que tienen `log` entran como nota con `tarea` = `hecha`, `tarea_tipo`, `tarea_prevista` y su instrumento, `instrumentos` (varios) o
+  ninguno (transversal). Los pendientes se muestran intercalados, sin ser entradas. Lo que no se hizo entra al cerrar la noche, en
+  una sola nota (`tarea` = `pendiente`).
+- **Cómo se observó** va en `tecnica` (`visual`, `planetary`, `ccd`, `photo`). Los datos de la toma (`camera`, `filtros`, `exposicion_ms` o
+  `exposicion_s`, `tomas`, `ganancia`, `iso`, `binning`, `temp_sensor_c`, `carpeta`, `escala_arcsec_px`) no los conoce Observing Log: van además escritos en
+  `text_auto`, y `with` = `photo` y `filter` quedan en sus claves.
+- **La cámara del perfil** suma `camera_type` (los mismos códigos) y `pixel_um`. Android y las otras apps de escritorio las conservan.
+- **La app no toma imágenes**: de los datos solo anota la carpeta.
 - **Cerrar la noche es sellar**, con un repaso antes. La app lo ofrece a la salida del Sol; nunca sella sola.
 - **«Esta noche» muestra una sola noche**; las demás, en Pronóstico.
 - **No se dice «corrida»**: es la jerga de los modelos. Se dice «pronóstico», con su fecha y hora.
@@ -68,7 +78,7 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
 | `core/logbook`, `core/zip` | las sesiones, el sellado y el respaldo ZIP |
 | `core/lists`, `core/obs` | las listas y el reconocimiento (Lists.kt); los datos de cada tipo de objeto y la THZ (ObsDetails.kt) |
 | `src/logpage`, `src/logdlg` | la página de la bitácora y las listas; los diálogos de lo que se agrega |
-| `core/tasks`, `src/tasks` | las tareas de la noche, sus avisos y el cierre |
+| `core/tasks`, `src/tasks` | los recordatorios y las tareas, sus avisos y el cierre |
 | `core/curve` | la curva suave de los gráficos |
 | `src/net` | curl o wget, de a uno; el pedido del pronóstico |
 | `src/{app,views,skymap,launcher,dialogs}` | la ventana, las páginas, el mapa, las apps y los diálogos |

@@ -17,6 +17,7 @@
  *                 "aperture": 80, "focal": 1200 },                      mm
  *               { "id": "…", "kind": "eyepiece", "name": "12.5 mm", "focal": 12.5, "afov": 52 },
  *               { "id": "…", "kind": "barlow", "name": "Barlow 2×", "factor": 2 },
+ *               { "id": "…", "kind": "camera", "name": "SV205", "camera_type": "planetary", "pixel_um": 1.45 },
  *               { "id": "…", "kind": "binocular", "name": "10×50", "aperture": 50, "magnification": 10,
  *                 "tfov": 6.5 } ],                                       tfov: el campo real (°)
  *               kind: telescope, binocular, eyepiece, barlow, filter, camera, mount, other
@@ -47,6 +48,8 @@ typedef struct {
     double afov;              /* campo aparente de un ocular, o real de unos binoculares (tfov en el archivo) (°); NAN si no */
     double factor;            /* de una Barlow o un reductor; NAN si no */
     double magnification;     /* aumento de unos binoculares ; NAN si no */
+    double pixel;             /* el píxel de una cámara (µm, pixel_um en el archivo); NAN si no */
+    char   camera[12];        /* qué cámara es: "planetary", "ccd", "photo" (camera_type en el archivo); "" si no se dijo */
 } SasGear;
 
 typedef struct {

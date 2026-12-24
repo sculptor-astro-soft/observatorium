@@ -209,6 +209,8 @@ static void act_log_one(GtkAction *x, App *a) { log_export_ask(a, 0); }
 static void act_log_all(GtkAction *x, App *a) { log_export_ask(a, 1); }
 static void act_log_import(GtkAction *x, App *a) { log_import_ask(a); }
 
+static void act_add_any(GtkAction *x, App *a) { log_add_ask(a); }
+
 /* Lo que se agrega a la bitácora elegida; sin ninguna, se ofrece la de esta noche. */
 static void act_add(GtkAction *x, App *a)
 {
@@ -305,7 +307,7 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, App *a)
 {
     if (e->state & (GDK_CONTROL_MASK | GDK_MOD1_MASK) || GTK_IS_ENTRY(gtk_window_get_focus(GTK_WINDOW(w)))) return FALSE;
     static const struct { guint k; const char *act; } K[] = { { '1', "Home" }, { '2', "Forecast" }, { '3', "Map" }, { '4', "Archive" },
-        { '5', "Log" }, { '6', "Lists" }, { 'b', "NewLog" }, { 'o', "AddObs" }, { 'c', "AddCond" }, { 't', "AddStar" }, { 'a', "AddNote" },
+        { '5', "Log" }, { '6', "Lists" }, { 'b', "NewLog" }, { '+', "AddAny" }, { GDK_KP_Add, "AddAny" }, { 'o', "AddObs" }, { 'c', "AddCond" }, { 't', "AddStar" }, { 'a', "AddNote" },
         { 'r', "Update" }, { 'n', "NewPlace" }, { 'e', "EditPlace" }, { 'q', "Gear" }, { 'h', "Clock" }, { 'v', "Night" }, { GDK_F12, "Night" } };
     guint k = gdk_keyval_to_lower(e->keyval);
     for (guint i = 0; i < G_N_ELEMENTS(K); i++)
@@ -318,7 +320,7 @@ static const char UI[] =
     "<ui><menubar name='M'>"
     "<menu action='FileMenu'><menuitem action='Import'/><menuitem action='Export'/><separator/><menuitem action='Clock'/><separator/><menuitem action='Quit'/></menu>"
     "<menu action='PlaceMenu'><menuitem action='NewPlace'/><menuitem action='EditPlace'/><separator/><menuitem action='Update'/></menu>"
-    "<menu action='LogMenu'><menuitem action='NewLog'/><menuitem action='EditLog'/><separator/><menuitem action='AddObs'/><menuitem action='AddCond'/>"
+    "<menu action='LogMenu'><menuitem action='NewLog'/><menuitem action='EditLog'/><separator/><menuitem action='AddAny'/><menuitem action='AddObs'/><menuitem action='AddCond'/>"
     "<menuitem action='AddStar'/><menuitem action='AddEquip'/><menuitem action='AddNote'/><menuitem action='AddPhoto'/><menuitem action='AddFile'/><separator/>"
     "<menuitem action='SealLog'/><menuitem action='DeleteLog'/><separator/><menuitem action='ExportLog'/><menuitem action='ExportLogs'/><menuitem action='ImportLogs'/></menu>"
     "<menu action='ViewMenu'><menuitem action='Home'/><menuitem action='Forecast'/><menuitem action='Map'/><menuitem action='Archive'/>"
@@ -423,6 +425,7 @@ static void build(App *a)
         { "Lists", GTK_STOCK_INDEX, N_("_Listas de objetos"), NULL, N_("Messier, Caldwell, Lunar 100 y dobles: lo que ya viste (6)"), G_CALLBACK(act_lists) },
         { "NewLog", "ob-log-new", N_("Una bitácora _nueva…"), NULL, N_("Empezar una bitácora (B)"), G_CALLBACK(act_log_new) },
         { "EditLog", NULL, N_("Los _datos de la bitácora…"), NULL, NULL, G_CALLBACK(act_log_edit) },
+        { "AddAny", GTK_STOCK_ADD, N_("Agre_gar a la noche…"), NULL, N_("Una observación, las condiciones, una nota, un recordatorio… (+)"), G_CALLBACK(act_add_any) },
         { "AddObs", NULL, N_("Agregar una _observación…"), NULL, NULL, G_CALLBACK(act_add) },
         { "AddCond", NULL, N_("Agregar las _condiciones…"), NULL, NULL, G_CALLBACK(act_add) },
         { "AddStar", NULL, N_("Agregar un star _test…"), NULL, NULL, G_CALLBACK(act_add) },

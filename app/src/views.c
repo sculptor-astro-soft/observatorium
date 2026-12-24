@@ -715,6 +715,7 @@ GtkWidget *home_build(App *a)
     g_signal_connect(a->home_close, "clicked", G_CALLBACK(on_close), a);
     gtk_box_pack_start(GTK_BOX(lh), a->home_close, FALSE, FALSE, 6);
     gtk_box_pack_start(GTK_BOX(a->home_full), lh, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(a->home_full), a->home_event = label_new(1), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(a->home_full), a->home_graph = graph_new(a, 0, 310), TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(a->home_full), a->home_foot = label_new(1), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(v), a->home_full, TRUE, TRUE, 0);

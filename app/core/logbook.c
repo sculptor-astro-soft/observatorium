@@ -431,6 +431,19 @@ void log_scope_set(LogEntry *e, const char *scope)
     log_set(e, "telescope", at ? "" : scope);
 }
 
+int log_is_of(const LogEntry *e, const char *scope)
+{
+    const char *l = log_get(e, "instrumentos"), *own = log_scope(e);
+    size_t n = strlen(scope);
+    if (!n || !strcmp(own, scope) || !strcmp(e->type, "cond") || !strcmp(e->type, "weather")) return 1;
+    while (*l) {
+        size_t z = strcspn(l, "\n");
+        if (z == n && !strncmp(l, scope, n)) return 1;
+        l += z + (l[z] == '\n');
+    }
+    return *log_get(e, "tarea") && !*own && !*log_get(e, "instrumentos");
+}
+
 static int add_scope(const char **out, int n, int max, const char *s)
 {
     for (int i = 0; i < n; i++) if (!strcmp(out[i], s)) return n;

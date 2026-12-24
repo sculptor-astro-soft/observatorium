@@ -73,6 +73,9 @@ int  log_last_setup(const LogSession *s, const char *scope);
  * las notas también pueden llevarlo (Android conserva la clave). */
 const char *log_scope(const LogEntry *e);
 void log_scope_set(LogEntry *e, const char *scope);
+/* 1 si se ve en la pestaña de ese instrumento: es suya, o es de todos (las condiciones, el tiempo y los eventos
+ * transversales) o de varios ("instrumentos", separados por \n) y él es uno. */
+int log_is_of(const LogEntry *e, const char *scope);
 /* Los instrumentos de una sesión: los de sus datos y los que aparecen en las entradas. Devuelve cuántos. */
 int  log_scopes(const LogSession *s, const char **out, int max);
 const char *log_cover(const LogSession *s);                                    /* la foto de la ficha, o NULL */
