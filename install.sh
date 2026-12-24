@@ -254,7 +254,8 @@ fetch_app() {
             if ! git -C "$d" diff --quiet HEAD 2>/dev/null; then
                 die "$a: $d tiene cambios sin guardar; guardalos o borrá la carpeta"
             fi
-            git -C "$d" cat-file -e "$ref^{commit}" 2>/dev/null || git -C "$d" fetch -q --tags origin \
+            # --force: la etiqueta «windows» se mueve con cada publicación, y sin eso git se niega a actualizarla
+            git -C "$d" cat-file -e "$ref^{commit}" 2>/dev/null || git -C "$d" fetch -q --tags --force origin \
                 || die "$a: no pude actualizar $d"
             git -C "$d" checkout -q "$ref" || die "$a: no encuentro $ref en $d"
             return 0 ;;
