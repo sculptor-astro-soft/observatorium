@@ -16,7 +16,7 @@
 
 /* ---------- los datos, compartidos por todos los mapas ---------- */
 typedef struct {
-    char kind;                 /* L tierra, B frontera (mundo); C costa, A límite, B frontera, K lago (detalle) */
+    char kind;                 /* L tierra, B frontera (mundo); C costa, en polígonos cerrados (tools/land_rings.py), A límite, B frontera, K lago (detalle) */
     int n;
     float *xy;                 /* lon, lat */
     float lo0, lo1, la0, la1;  /* la caja */
@@ -212,30 +212,100 @@ static void clamp(MapView *m)
     m->lon0 = remainder(m->lon0, 360.0);
 }
 
-/* Una polilínea, cortada donde salta de un lado al otro del mapa (cerca del antimeridiano visible). */
-static void path_line(cairo_t *cr, const MapView *m, const Line *l, int close)
+/* Los datos van de −180° a 180°; el mapa puede estar centrado en cualquier lado. Una figura se dibuja entera, corrida
+ * 360° las veces que haga falta, y nunca punto por punto: así no se parte al cruzar el borde del mapa. */
+static double shift_x(const MapView *m, double lon) { return m->area->allocation.width / 2.0 + (lon - m->lon0) * kx(m); }
+
+/* ¿Se ve la figura corrida turn × 360°? Nunca a más de 180° del centro, para que el mundo no se repita. */
+static int seen(const MapView *m, const Line *l, int turn)
 {
-    double px = 0;
-    for (int i = 0; i < l->n; i++) {
-        double x, y;
-        mapview_xy(m, l->xy[2 * i + 1], l->xy[2 * i], &x, &y);
-        if (i == 0 || fabs(x - px) > m->area->allocation.width / 2.0) cairo_move_to(cr, x, y);
-        else cairo_line_to(cr, x, y);
-        px = x;
-    }
-    if (close) cairo_close_path(cr);
+    double hw = fmin(m->area->allocation.width / 2.0 / kx(m), 180), hh = m->area->allocation.height / 2.0 / m->scale;
+    return l->la1 >= m->lat0 - hh && l->la0 <= m->lat0 + hh && l->lo1 + 360 * turn >= m->lon0 - hw && l->lo0 + 360 * turn <= m->lon0 + hw;
 }
 
-static int visible(const MapView *m, const Line *l)
+/* El borde de 180° y el del Polo Sur cierran los polígonos, pero no son costa. */
+static int seam(const float *a, const float *b)
 {
-    double la0, la1, lo0, lo1;
-    mapview_bounds(m, &la0, &la1, &lo0, &lo1);
-    if (l->la1 < la0 || l->la0 > la1) return 0;
-    if (lo1 - lo0 >= 360) return 1;
-    /* la longitud, contra el centro: la caja de la línea, llevada cerca del centro */
-    double c = remainder((l->lo0 + l->lo1) / 2 - m->lon0, 360.0), half = (l->lo1 - l->lo0) / 2;
-    if (half > 90) return 1;
-    return c + half >= lo0 - m->lon0 && c - half <= lo1 - m->lon0;
+    return (fabsf(a[0]) > 179.999f && fabsf(b[0]) > 179.999f) || a[1] < -89.99f || b[1] < -89.99f;
+}
+
+static void path_line(cairo_t *cr, const MapView *m, const Line *l)
+{
+    double h2 = m->area->allocation.height / 2.0, k = kx(m);
+    int W = m->area->allocation.width, H = m->area->allocation.height;
+    for (int t = -1; t <= 1; t++) {
+        if (!seen(m, l, t)) continue;
+        double x0 = shift_x(m, 360.0 * t), px = 0, py = 0;
+        const float *last = l->xy;
+        int pen = 0;                                /* solo los tramos cerca de la ventana */
+        for (int i = 0; i < l->n; i++) {
+            const float *q = l->xy + 2 * i;
+            double x = x0 + q[0] * k, y = h2 - (q[1] - m->lat0) * m->scale;
+            if (i && i + 1 < l->n && fabs(x - px) + fabs(y - py) < 0.7 && fabsf(q[0]) < 179.999f) continue;   /* menos de un píxel */
+            if (i) {
+                int out = (x < -20 && px < -20) || (x > W + 20 && px > W + 20) || (y < -20 && py < -20) || (y > H + 20 && py > H + 20);
+                if (out || seam(last, q)) pen = 0;
+                else {
+                    if (!pen) cairo_move_to(cr, px, py);
+                    cairo_line_to(cr, x, y);
+                    pen = 1;
+                }
+            }
+            px = x;
+            py = y;
+            last = q;
+        }
+    }
+}
+
+/* Corta un polígono con un lado de la ventana (Sutherland y Hodgman). axis: 0 x, 1 y; keep: 1 lo mayor, -1 lo menor. */
+static int cut(const double *in, int n, double *out, int axis, double at, int keep)
+{
+    int k = 0;
+    for (int i = 0; i < n; i++) {
+        const double *a = in + 2 * ((i + n - 1) % n), *b = in + 2 * i;
+        double da = (a[axis] - at) * keep, db = (b[axis] - at) * keep;
+        if ((da >= 0) != (db >= 0)) {
+            double f = da / (da - db);
+            out[2 * k] = a[0] + f * (b[0] - a[0]);
+            out[2 * k + 1] = a[1] + f * (b[1] - a[1]);
+            k++;
+        }
+        if (db >= 0) { out[2 * k] = b[0]; out[2 * k + 1] = b[1]; k++; }
+    }
+    return k;
+}
+
+/* Un polígono para rellenar, recortado a la ventana: de cerca, un continente tiene miles de puntos y lados larguísimos. */
+static void path_area(cairo_t *cr, const MapView *m, const Line *l)
+{
+    static double *a, *b;
+    static int cap;
+    if (2 * l->n + 32 > cap) {
+        cap = 2 * l->n + 32;
+        a = g_renew(double, a, 4 * (size_t)cap);
+        b = g_renew(double, b, 4 * (size_t)cap);
+    }
+    double h2 = m->area->allocation.height / 2.0, k = kx(m), W = m->area->allocation.width, H = m->area->allocation.height;
+    double left = fmax(-5, W / 2 - 180 * k), right = fmin(W + 5, W / 2 + 180 * k);
+    for (int t = -1; t <= 1; t++) {
+        if (!seen(m, l, t)) continue;
+        double x0 = shift_x(m, 360.0 * t);
+        int n = 0;
+        for (int i = 0; i < l->n; i++) {
+            double x = x0 + l->xy[2 * i] * k, y = h2 - (l->xy[2 * i + 1] - m->lat0) * m->scale;
+            if (n && i + 1 < l->n && fabs(x - a[2 * n - 2]) + fabs(y - a[2 * n - 1]) < 0.7 && fabsf(l->xy[2 * i]) < 179.999f) continue;
+            a[2 * n] = x;
+            a[2 * n++ + 1] = y;
+        }
+        n = cut(a, n, b, 0, left, 1);
+        n = cut(b, n, a, 0, right, -1);
+        n = cut(a, n, b, 1, -5, 1);
+        n = cut(b, n, a, 1, H + 5, -1);
+        for (int i = 0; i < n; i++)
+            if (i) cairo_line_to(cr, a[2 * i], a[2 * i + 1]); else cairo_move_to(cr, a[0], a[1]);
+        if (n) cairo_close_path(cr);
+    }
 }
 
 static void draw_button(cairo_t *cr, double x, double y, int plus)
@@ -308,23 +378,25 @@ static gboolean on_expose(GtkWidget *w, GdkEventExpose *e, MapView *m)
     clamp(m);
     cairo_t *cr = gdk_cairo_create(w->window);
     int det = m->scale >= DETAIL_FROM;
-    /* el mar y la tierra (la tierra de 1:110m; de cerca, apenas un fondo, y manda la costa de 1:10m) */
+    /* el mar y la tierra. De cerca, la tierra se rellena con la misma costa de 1:10m que se dibuja */
     cairo_set_source_rgb(cr, 0.80, 0.87, 0.94);
     cairo_paint(cr);
     load_world();
+    if (det) load_detail();
+    int fine = det && ndetail;
+    const Line *land = fine ? detail : world;
+    int nland = fine ? ndetail : nworld;
     cairo_set_fill_rule(cr, CAIRO_FILL_RULE_EVEN_ODD);
-    for (int k = 0; k < nworld; k++) {
-        if (world[k].kind != 'L' || !visible(m, &world[k])) continue;
-        path_line(cr, m, &world[k], 1);
-    }
+    for (int k = 0; k < nland; k++)
+        if (land[k].kind == (fine ? 'C' : 'L')) path_area(cr, m, &land[k]);
     cairo_set_source_rgb(cr, 0.96, 0.95, 0.91);
-    cairo_fill_preserve(cr);
-    if (!det) {
+    cairo_fill(cr);
+    if (!fine) {
+        for (int k = 0; k < nworld; k++) if (world[k].kind == 'L') path_line(cr, m, &world[k]);
         cairo_set_source_rgb(cr, 0.45, 0.55, 0.68);
         cairo_set_line_width(cr, 0.8);
         cairo_stroke(cr);
-    } else cairo_new_path(cr);
-    cairo_set_fill_rule(cr, CAIRO_FILL_RULE_WINDING);
+    }
     /* la grilla: cada 30°, 10°, 5°, 1° según el zoom */
     double step = m->scale < 2 ? 30 : m->scale < 8 ? 10 : m->scale < 30 ? 5 : m->scale < 120 ? 1 : 0.5;
     double la0, la1, lo0, lo1;
@@ -344,27 +416,25 @@ static gboolean on_expose(GtkWidget *w, GdkEventExpose *e, MapView *m)
         cairo_line_to(cr, floor(x) + 0.5, H);
     }
     cairo_stroke(cr);
-    if (!det) {
+    if (!fine) {
         for (int k = 0; k < nworld; k++) {
-            if (world[k].kind != 'B' || !visible(m, &world[k])) continue;
-            path_line(cr, m, &world[k], 0);
+            if (world[k].kind == 'B') path_line(cr, m, &world[k]);
         }
         cairo_set_source_rgba(cr, 0.45, 0.45, 0.50, 0.55);
         cairo_set_line_width(cr, 0.7);
         cairo_stroke(cr);
     } else {
-        load_detail();
         static const struct { char k; double r, g, b, a, lw; } STY[] = {
             { 'A', 0.55, 0.55, 0.60, 0.55, 0.6 }, { 'B', 0.40, 0.40, 0.45, 0.85, 1.1 },
             { 'K', 0.35, 0.55, 0.80, 0.90, 0.9 }, { 'C', 0.30, 0.45, 0.65, 1.00, 1.1 },
         };
         for (size_t s = 0; s < G_N_ELEMENTS(STY); s++) {
-            for (int k = 0; k < ndetail; k++)
-                if (detail[k].kind == STY[s].k && visible(m, &detail[k])) path_line(cr, m, &detail[k], 0);
             if (STY[s].k == 'K') {   /* los lagos, rellenos */
+                for (int k = 0; k < ndetail; k++) if (detail[k].kind == 'K') path_area(cr, m, &detail[k]);
                 cairo_set_source_rgb(cr, 0.80, 0.87, 0.94);
-                cairo_fill_preserve(cr);
+                cairo_fill(cr);
             }
+            for (int k = 0; k < ndetail; k++) if (detail[k].kind == STY[s].k) path_line(cr, m, &detail[k]);
             cairo_set_source_rgba(cr, STY[s].r, STY[s].g, STY[s].b, STY[s].a);
             cairo_set_line_width(cr, STY[s].lw);
             cairo_stroke(cr);

@@ -381,10 +381,10 @@ static void build(App *a)
         { "Import", GTK_STOCK_OPEN, N_("_Importar un perfil…"), "", N_("El perfil de las apps Android"), G_CALLBACK(act_import) },
         { "Export", GTK_STOCK_SAVE_AS, N_("_Exportar el perfil…"), "", N_("En el formato de las apps Android"), G_CALLBACK(act_export) },
         { "Quit", GTK_STOCK_QUIT, N_("_Salir"), "<control>Q", NULL, G_CALLBACK(act_quit) },
-        { "Home", GTK_STOCK_HOME, N_("_Portada"), NULL, N_("La portada: la noche de tu lugar (1)"), G_CALLBACK(act_home) },
+        { "Home", GTK_STOCK_HOME, N_("Esta _noche"), NULL, N_("La noche que viene en tu lugar (1)"), G_CALLBACK(act_home) },
         { "Forecast", "ob-forecast", N_("P_ronóstico hora por hora"), NULL, N_("El pronóstico hora por hora (2)"), G_CALLBACK(act_forecast) },
         { "Map", "ob-map", N_("_Mapa"), NULL, N_("El mapa de lugares y el brillo de cielo (3)"), G_CALLBACK(act_map) },
-        { "Archive", GTK_STOCK_FILE, N_("_Archivo de pronósticos"), NULL, N_("Los pronósticos guardados (4)"), G_CALLBACK(act_archive) },
+        { "Archive", GTK_STOCK_FILE, N_("_Historial de pronósticos"), NULL, N_("Los pronósticos guardados (4)"), G_CALLBACK(act_archive) },
         { "NewPlace", GTK_STOCK_ADD, N_("Un lugar _nuevo…"), NULL, N_("Agregar un lugar (N)"), G_CALLBACK(act_new) },
         { "EditPlace", "ob-place", N_("_Editar el lugar…"), NULL, N_("Editar el lugar elegido (E)"), G_CALLBACK(act_edit) },
         { "Update", "ob-forecast", N_("_Pedir el pronóstico"), NULL, N_("Pedir el pronóstico de todos los lugares (R)"), G_CALLBACK(act_update) },
@@ -422,10 +422,10 @@ static void build(App *a)
     gtk_paned_pack1(GTK_PANED(hp), build_left(a), FALSE, FALSE);
     gtk_paned_pack2(GTK_PANED(hp), h2, TRUE, FALSE);
     a->center = gtk_notebook_new();
-    gtk_notebook_append_page(GTK_NOTEBOOK(a->center), home_build(a), gtk_label_new(_("Portada")));
+    gtk_notebook_append_page(GTK_NOTEBOOK(a->center), home_build(a), gtk_label_new(_("Esta noche")));
     gtk_notebook_append_page(GTK_NOTEBOOK(a->center), forecast_build(a), gtk_label_new(_("Pronóstico")));
     gtk_notebook_append_page(GTK_NOTEBOOK(a->center), skymap_build(a), gtk_label_new(_("Mapa")));
-    gtk_notebook_append_page(GTK_NOTEBOOK(a->center), archive_build(a), gtk_label_new(_("Archivo")));
+    gtk_notebook_append_page(GTK_NOTEBOOK(a->center), archive_build(a), gtk_label_new(_("Historial")));
     gtk_box_pack_start(GTK_BOX(h2), a->center, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(h2), build_right(a), FALSE, FALSE, 0);
     GtkWidget *fr = gtk_frame_new(NULL);

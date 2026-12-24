@@ -103,6 +103,11 @@ static double crossing(AltFn f, double a, double b, double lat, double lon, doub
     return NAN;
 }
 
+SnLight sn_light(double h)
+{
+    return h >= -0.833 ? SN_DAY : h >= -6 ? SN_CIVIL : h >= -12 ? SN_NAUTICAL : h >= -18 ? SN_ASTRO : SN_NIGHT;
+}
+
 void sn_night(double jd, double lat, double lon, SkyNight *n)
 {
     /* el mediodía solar medio anterior a jd; si el Sol ya salió hace rato, la noche que viene es la de este mediodía */
@@ -116,6 +121,10 @@ void sn_night(double jd, double lat, double lon, SkyNight *n)
     n->sunset = crossing(sn_sun_alt, noon, mid, lat, lon, -0.833, -1);
     n->dusk = crossing(sn_sun_alt, noon, mid, lat, lon, -18, -1);
     n->dawn = crossing(sn_sun_alt, mid, end, lat, lon, -18, 1);
+    for (int k = 0; k < 2; k++) {
+        n->civil[k] = crossing(sn_sun_alt, k ? mid : noon, k ? end : mid, lat, lon, -6, k ? 1 : -1);
+        n->nautical[k] = crossing(sn_sun_alt, k ? mid : noon, k ? end : mid, lat, lon, -12, k ? 1 : -1);
+    }
     n->sunrise = crossing(sn_sun_alt, mid, end, lat, lon, -0.833, 1);
     /* el limbo superior con la refracción: 34′ + 15.5′ (la paralaje ya está en la altura) */
     n->moonrise = crossing(sn_moon_alt, noon, end, lat, lon, -0.825, 1);

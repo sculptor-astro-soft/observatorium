@@ -35,7 +35,7 @@ comunes y los paquetes.
 | [Mechanica](https://github.com/sculptor-astro-soft/mechanica) | integración numérica de 2, 3 y N cuerpos | `nbody-android` |
 | [Ephemerides](https://github.com/sculptor-astro-soft/ephemerides) | efemérides, eclipses, ocultaciones y planificación de la noche | `ephemcalc-android`, `starplanner-android` |
 
-<img src="app/docs/captura.png" alt="Observatorium: la portada, con la noche del lugar por defecto (datos de prueba)" width="700">
+<img src="app/docs/captura.png" alt="Observatorium: la noche que viene en el lugar elegido (datos de prueba)" width="700">
 
 *Observatorium, la app: la noche del lugar elegido (datos de prueba).*
 

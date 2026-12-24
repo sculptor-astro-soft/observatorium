@@ -16,23 +16,25 @@ facultad. Está escrita en C con GTK2 y Cairo, sin otras dependencias.
 
 **Página oficial:** [sculptor-astro.net/escritorio/observatorium.html](https://sculptor-astro.net/escritorio/observatorium.html)
 
-![Observatorium 0.1: la portada, con la noche del lugar por defecto (datos de prueba)](docs/captura.png)
+![Observatorium 0.1: la noche que viene en el lugar elegido (datos de prueba)](docs/captura.png)
 
 ![El mapa de lugares con la capa del brillo de cielo (datos de prueba)](docs/captura-mapa.png)
 
 ## Qué hace (versión 0.1, en desarrollo)
 
-- **Portada**: la noche del lugar elegido. Las horas del Sol, la noche cerrada (el Sol a −18°) y la Luna; la mediana
-  del seeing con su barra, las nubes, la probabilidad de cielo despejado, la transparencia y los avisos (atmósfera
-  inestable, un solo modelo); el gráfico de las próximas 48 horas y el resumen de las dos noches siguientes. El Sol y
-  la Luna se calculan sin conexión.
-- **Pronóstico hora por hora**: todas las noches de la corrida, con el gráfico completo y la tabla: seeing, despejado,
+- **Esta noche**: la noche que viene en el lugar elegido. La puesta y la salida del Sol, los crepúsculos civil y náutico
+  (para los flats), la noche cerrada (el Sol a −18°) y la Luna; la mediana del seeing con su barra, las nubes, la
+  probabilidad de cielo despejado, la transparencia y los avisos (atmósfera inestable, un solo modelo); el gráfico de las
+  próximas 48 horas, con el fondo del color del cielo (día, crepúsculos y noche), y el resumen de las dos noches
+  siguientes. El Sol y la Luna se calculan sin conexión.
+- **Pronóstico hora por hora**: todas las noches del pronóstico, con el gráfico completo y la tabla: seeing, despejado,
   nubes bajas, medias y altas, transparencia, viento, jet stream, temperatura, humedad, separación con el punto de
-  rocío y lluvia.
+  rocío y lluvia. La noche va de la puesta a la salida del Sol, y cada hora de crepúsculo dice cuál es; los promedios
+  de la noche son con el Sol a menos de −12°.
 - **Mapa** de tus lugares, sin conexión (Natural Earth), con zoom. Un clic en un punto lo marca y **Agregar acá** lo
   suma a tus lugares. La capa **Brillo de cielo** se prende aparte y muestra el brillo del cenit en mag/arcsec² y la
   clase de Bortle de cualquier punto.
-- **Archivo**: los pronósticos guardados de cada lugar, uno por corrida, con lo que decía de la primera noche.
+- **Historial**: los pronósticos guardados de cada lugar, con su fecha y hora y lo que decían de la primera noche.
 - **Lugares** a la izquierda, con una miniatura que toma el color del cielo de cada uno, y arriba la ficha **Esta
   noche**. De cada lugar se guardan las coordenadas, la altura, el huso horario y, si querés, tu propio Bortle, SQM y
   magnitud límite a ojo.
@@ -70,7 +72,7 @@ la capa de brillo pide solo mientras está prendida. Lo que se manda es el nombr
 está cada lugar: no van las coordenadas exactas ni ningún identificador. Todo lo demás anda sin conexión, con lo último
 que se guardó.
 
-- Cada vez que se pide se guarda la última corrida de cada lugar y se completan las de la última semana que falten,
+- Cada vez que se pide se guarda el último pronóstico de cada lugar y se completan los de la última semana que falten,
   mientras el servidor las tenga. No hay ninguna tarea en segundo plano.
 - El valor de un lugar es el del punto de la grilla (0,25°) que mejor lo representa: el más cercano, contando también
   la diferencia de altura (10 m de desnivel pesan como 1 km) y sin tomar los de mar si hay uno de tierra.
@@ -233,9 +235,9 @@ observatorium --clock              # la hora y el desvío del reloj; termina en 
 ```
 ~/.config/sculptor-astro-soft/profile.json   el perfil compartido por la familia: observador, equipo y lugares
 ~/.config/observatorium/desktop.ini          preferencias de esta app
-~/.local/share/observatorium/pronosticos/    los pronósticos: <lugar>/<AAAAMM>/<corrida>.json
+~/.local/share/observatorium/pronosticos/    los pronósticos: <lugar>/<AAAAMM>/<fecha y hora>.json
 ~/.local/share/observatorium/reloj.csv       las comprobaciones del reloj: hora_utc, desvio_s, error_s, servidor
-~/.cache/observatorium/                      los mosaicos de la última corrida
+~/.cache/observatorium/                      los mosaicos del último pronóstico
 ```
 
 Cada pronóstico guardado es un JSON con el punto de la grilla que se usó y todas sus horas, tal como lo publicó el

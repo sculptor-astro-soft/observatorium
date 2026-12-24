@@ -75,7 +75,7 @@ static int forecast(const SasProfile *p, const char *name)
     }
     int nn = fc_nights(f, n, MAX_NIGHTS), i = fc_tonight(f, n, nn, sas_jd_now());
     char *sk = sky_text(&f->sky);
-    printf(_("%s · corrida %s UTC\n%s\n"), s->name, f->cycle, sk);
+    printf(_("%s · pronóstico con los datos de las %s UTC\n%s\n"), s->name, f->cycle, sk);
     g_free(sk);
     for (; i >= 0 && i < nn; i++) {
         char d[32], *t = night_text(f, &n[i], s, 0);
