@@ -28,8 +28,8 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
 - **Esta noche**: la noche que viene en el lugar elegido. La puesta y la salida del Sol, los crepúsculos civil y náutico
   (para los flats), la noche cerrada (el Sol a −18°) y la Luna; la mediana del seeing con su barra, la probabilidad de
   nublado, cuánto cielo taparían las nubes, la transparencia y los avisos (atmósfera inestable, un solo modelo); el gráfico de las próximas 48 horas
-  (la curva del seeing sobre el color del cielo, las verticales de los crepúsculos con su hora, la altura de la Luna y las
-  nubes capa por capa, de oscuro sin nubes a blanco todo tapado), y el resumen de las dos noches
+  (la curva del seeing sobre el color del cielo, la puesta y la salida del Sol y los tres crepúsculos con su hora, la altura
+  de la Luna y las nubes capa por capa, de oscuro sin nubes a blanco todo tapado), y el resumen de las dos noches
   siguientes. El Sol y la Luna se calculan sin conexión.
 - **Pronóstico hora por hora**: todas las noches del pronóstico, con el gráfico completo y la tabla: seeing, probabilidad
   de nublado, cielo cubierto (total y nubes bajas, medias y altas), transparencia, viento, jet stream, temperatura, humedad, separación con el punto de

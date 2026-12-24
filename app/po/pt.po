@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Observatorium\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/observatorium/"
 "issues\n"
-"POT-Creation-Date: 2026-12-24 17:03-0300\n"
+"POT-Creation-Date: 2026-12-24 17:18-0300\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: Portuguese\n"
@@ -749,7 +749,7 @@ msgstr "Diários"
 msgid "Las apps de la suite"
 msgstr "Os aplicativos da suíte"
 
-#: src/app.c:395 src/app.c:438 src/views.c:604
+#: src/app.c:395 src/app.c:438 src/views.c:628
 msgid "_Pedir el pronóstico"
 msgstr "_Pedir a previsão"
 
@@ -1005,7 +1005,7 @@ msgstr "Visão noturna (V)"
 msgid "Pantalla _completa"
 msgstr "_Tela cheia"
 
-#: src/app.c:473 src/views.c:833 src/views.c:886
+#: src/app.c:473 src/views.c:857 src/views.c:910
 msgid "Esta noche"
 msgstr "Esta noite"
 
@@ -2342,11 +2342,11 @@ msgstr ""
 "\n"
 "Noite fechada das %s às %s · Lua %s, %.0f %% iluminada"
 
-#: src/logpage.c:397 src/views.c:802
+#: src/logpage.c:397 src/views.c:826
 msgid "creciente"
 msgstr "crescente"
 
-#: src/logpage.c:397 src/views.c:802
+#: src/logpage.c:397 src/views.c:826
 msgid "menguante"
 msgstr "minguante"
 
@@ -2814,192 +2814,188 @@ msgstr "Previsão calculada com os dados das %s UTC, há %.0f h"
 msgid "Pronóstico calculado con los datos de las %s UTC, de hace %.0f días"
 msgstr "Previsão calculada com os dados das %s UTC, há %.0f dias"
 
-#: src/views.c:309 src/views.c:488
+#: src/views.c:258 src/views.c:440
+msgid "puesta"
+msgstr "pôr do sol"
+
+#: src/views.c:258 src/views.c:441
+msgid "salida"
+msgstr "nascer"
+
+#: src/views.c:346 src/views.c:512
 msgid "día"
 msgstr "dia"
 
-#: src/views.c:309
+#: src/views.c:346
 msgid "noche"
 msgstr "noite"
 
-#: src/views.c:456
+#: src/views.c:440 src/views.c:441 src/views.c:697
+msgid "civil"
+msgstr "civil"
+
+#: src/views.c:440 src/views.c:441 src/views.c:697
+msgid "náutico"
+msgstr "náutico"
+
+#: src/views.c:440 src/views.c:441 src/views.c:697
+msgid "astronómico"
+msgstr "astronômico"
+
+#: src/views.c:480
 msgid "altas"
 msgstr "altas"
 
-#: src/views.c:456
+#: src/views.c:480
 msgid "medias"
 msgstr "médias"
 
-#: src/views.c:456
+#: src/views.c:480
 msgid "bajas"
 msgstr "baixas"
 
-#: src/views.c:465
+#: src/views.c:489
 msgid "seeing y su barra ±1σ"
 msgstr "seeing e sua barra ±1σ"
 
-#: src/views.c:466
+#: src/views.c:490
 msgid "altura de la Luna (derecha)"
 msgstr "altura da Lua (à direita)"
 
-#: src/views.c:467
-msgid "crepúsculos"
-msgstr "crepúsculos"
+#: src/views.c:491
+msgid "el Sol y los crepúsculos"
+msgstr "o Sol e os crepúsculos"
 
-#: src/views.c:467
-msgid "crepúsculos, con su hora"
-msgstr "crepúsculos, com a hora"
-
-#: src/views.c:470 src/views.c:471
+#: src/views.c:494 src/views.c:495
 msgid "Nubes por capa:"
 msgstr "Nuvens por camada:"
 
-#: src/views.c:472 src/views.c:473
-msgid "0 % (sin nubes)"
-msgstr "0 % (sem nuvens)"
-
-#: src/views.c:478
-msgid "100 % (todo tapado)"
-msgstr "100 % (tudo coberto)"
-
-#: src/views.c:488
+#: src/views.c:512
 msgid "crepúsculo civil"
 msgstr "crepúsculo civil"
 
-#: src/views.c:488
+#: src/views.c:512
 msgid "crepúsculo náutico"
 msgstr "crepúsculo náutico"
 
-#: src/views.c:488
+#: src/views.c:512
 msgid "crepúsculo astronómico"
 msgstr "crepúsculo astronômico"
 
-#: src/views.c:488
+#: src/views.c:512
 msgid "noche cerrada"
 msgstr "noite fechada"
 
-#: src/views.c:501
+#: src/views.c:525
 #, c-format
 msgid " · seeing %.1f″"
 msgstr " · seeing %.1f″"
 
-#: src/views.c:502 src/views.c:851
+#: src/views.c:526 src/views.c:875
 #, c-format
 msgid " · prob. de nublado %.0f %%"
 msgstr " · prob. de nublado %.0f %%"
 
-#: src/views.c:503
+#: src/views.c:527
 #, c-format
 msgid " · cubierto %d %% (bajas %d, medias %d, altas %d)"
 msgstr " · coberto %d %% (baixas %d, médias %d, altas %d)"
 
-#: src/views.c:505
+#: src/views.c:529
 #, c-format
 msgid " · Luna a %.0f°"
 msgstr " · Lua a %.0f°"
 
-#: src/views.c:506
+#: src/views.c:530
 #, c-format
 msgid " · viento %.0f km/h"
 msgstr " · vento %.0f km/h"
 
-#: src/views.c:508
+#: src/views.c:532
 msgid " · riesgo de rocío"
 msgstr " · risco de orvalho"
 
-#: src/views.c:604
+#: src/views.c:628
 msgid "Agregar un _lugar…"
 msgstr "Adicionar um _local…"
 
-#: src/views.c:614
+#: src/views.c:638
 msgid "La _bitácora de esta noche"
 msgstr "O _diário desta noite"
 
-#: src/views.c:615
+#: src/views.c:639
 msgid "Abre la que está en curso o empieza una nueva"
 msgstr "Abre o que está em curso ou começa um novo"
 
-#: src/views.c:632
+#: src/views.c:656
 msgid "Hora"
 msgstr "Hora"
 
-#: src/views.c:632 src/views.c:740
+#: src/views.c:656 src/views.c:764
 msgid "Seeing"
 msgstr "Seeing"
 
-#: src/views.c:632 src/views.c:740
+#: src/views.c:656 src/views.c:764
 msgid "Prob. nublado"
 msgstr "Prob. nublado"
 
-#: src/views.c:632 src/views.c:740
+#: src/views.c:656 src/views.c:764
 msgid "Cielo cubierto"
 msgstr "Céu coberto"
 
-#: src/views.c:632
+#: src/views.c:656
 msgid "Transp."
 msgstr "Transp."
 
-#: src/views.c:632
+#: src/views.c:656
 msgid "Viento"
 msgstr "Vento"
 
-#: src/views.c:633
+#: src/views.c:657
 msgid "Jet"
 msgstr "Jet"
 
-#: src/views.c:633
+#: src/views.c:657
 msgid "Temp."
 msgstr "Temp."
 
-#: src/views.c:633
+#: src/views.c:657
 msgid "Humedad"
 msgstr "Umidade"
 
-#: src/views.c:633
+#: src/views.c:657
 msgid "T − rocío"
 msgstr "T − orvalho"
 
-#: src/views.c:633
+#: src/views.c:657
 msgid "Lluvia"
 msgstr "Chuva"
 
-#: src/views.c:673
-msgid "civil"
-msgstr "civil"
-
-#: src/views.c:673
-msgid "náutico"
-msgstr "náutico"
-
-#: src/views.c:673
-msgid "astronómico"
-msgstr "astronômico"
-
 #. TRANSLATORS: nubes bajas, medias y altas
-#: src/views.c:687
+#: src/views.c:711
 #, c-format
 msgid " <small>B %d M %d A %d</small>"
 msgstr " <small>B %d M %d A %d</small>"
 
-#: src/views.c:721
+#: src/views.c:745
 #, c-format
 msgid "<b>Noche del %s</b>"
 msgstr "<b>Noite de %s</b>"
 
-#: src/views.c:721
+#: src/views.c:745
 #, c-format
 msgid "<i>Día, %s</i>"
 msgstr "<i>Dia, %s</i>"
 
-#: src/views.c:740
+#: src/views.c:764
 msgid "Fecha y hora (UTC)"
 msgstr "Data e hora (UTC)"
 
-#: src/views.c:740
+#: src/views.c:764
 msgid "Noche"
 msgstr "Noite"
 
-#: src/views.c:785
+#: src/views.c:809
 #, c-format
 msgid ""
 "%s: %d pronósticos guardados (se ven los últimos %d). Cada fila, la primera "
@@ -3008,7 +3004,7 @@ msgstr ""
 "%s: %d previsões salvas (mostram-se as últimas %d). Cada linha, a primeira "
 "noite dessa previsão."
 
-#: src/views.c:786
+#: src/views.c:810
 #, c-format
 msgid ""
 "%s: %d pronóstico guardado. Cada fila, la primera noche de ese pronóstico."
@@ -3018,7 +3014,7 @@ msgstr[0] "%s: %d previsão salva. Cada linha, a primeira noite dessa previsão.
 msgstr[1] ""
 "%s: %d previsões salvas. Cada linha, a primeira noite dessa previsão."
 
-#: src/views.c:800
+#: src/views.c:824
 #, c-format
 msgid ""
 "El Sol se pone %s · fin del crepúsculo civil %s, náutico %s · noche cerrada "
@@ -3031,11 +3027,11 @@ msgstr ""
 "Começa o crepúsculo náutico %s, civil %s · o Sol nasce às %s\n"
 "A Lua %s, %.0f %% iluminada: nasce às %s, se põe às %s"
 
-#: src/views.c:823
+#: src/views.c:847
 msgid "Tu observatorio"
 msgstr "O seu observatório"
 
-#: src/views.c:824
+#: src/views.c:848
 msgid ""
 "Agregá un lugar de observación para ver la noche: el Sol, la Luna, el seeing "
 "y las nubes."
@@ -3043,15 +3039,15 @@ msgstr ""
 "Adicione um local de observação para ver a noite: o Sol, a Lua, o seeing e "
 "as nuvens."
 
-#: src/views.c:825
+#: src/views.c:849
 msgid "Agregá un lugar para ver su pronóstico."
 msgstr "Adicione um local para ver a sua previsão."
 
-#: src/views.c:826
+#: src/views.c:850
 msgid "Agregá un lugar para empezar a guardar sus pronósticos."
 msgstr "Adicione um local para começar a guardar as suas previsões."
 
-#: src/views.c:828
+#: src/views.c:852
 msgid ""
 "<b>Esta noche</b>\n"
 "<small>Sin lugares todavía</small>"
@@ -3059,25 +3055,25 @@ msgstr ""
 "<b>Esta noite</b>\n"
 "<small>Ainda sem locais</small>"
 
-#: src/views.c:836
+#: src/views.c:860
 msgid "Todavía no hay ningún pronóstico guardado de este lugar."
 msgstr "Ainda não há nenhuma previsão salva deste local."
 
-#: src/views.c:840
+#: src/views.c:864
 msgid "El pronóstico guardado ya terminó: pedí uno nuevo."
 msgstr "A previsão salva já terminou: peça uma nova."
 
-#: src/views.c:850
+#: src/views.c:874
 #, c-format
 msgid " seeing %.1f″"
 msgstr " seeing %.1f″"
 
-#: src/views.c:852
+#: src/views.c:876
 #, c-format
 msgid " · cubierto %.0f %%"
 msgstr " · coberto %.0f %%"
 
-#: src/views.c:858
+#: src/views.c:882
 msgid ""
 "Datos: NOAA GFS, ECMWF, DWD ICON (modificados) y NASA VIIRS · seeing-model, "
 "Sculptor Astro Soft"
@@ -3085,7 +3081,7 @@ msgstr ""
 "Dados: NOAA GFS, ECMWF, DWD ICON (modificados) e NASA VIIRS · seeing-model, "
 "Sculptor Astro Soft"
 
-#: src/views.c:864
+#: src/views.c:888
 #, c-format
 msgid ""
 "Punto de grilla a %.0f km%s. Seeing en el cenit a 500 nm con su barra ±1σ. "
@@ -3107,20 +3103,20 @@ msgstr ""
 "“Civil”, “náutico” e “astronômico” são os crepúsculos. As médias da noite "
 "são com o Sol abaixo de −12°.%s"
 
-#: src/views.c:868
+#: src/views.c:892
 msgid ", en el mar: el seeing del suelo no representa este lugar"
 msgstr ", no mar: o seeing do solo não representa este local"
 
-#: src/views.c:869
+#: src/views.c:893
 msgid " * Probabilidad sin calibrar."
 msgstr " * Probabilidade sem calibração."
 
-#: src/views.c:884
+#: src/views.c:908
 #, c-format
 msgid "%.1f″ · prob. nublado %.0f %% · Luna %.0f %%"
 msgstr "%.1f″ · prob. nublado %.0f %% · Lua %.0f %%"
 
-#: src/views.c:885
+#: src/views.c:909
 #, c-format
 msgid "sin pronóstico · Luna %.0f %%"
 msgstr "sem previsão · Lua %.0f %%"
