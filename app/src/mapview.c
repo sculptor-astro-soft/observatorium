@@ -28,7 +28,7 @@ static int night_mode;
 void mapview_set_night(int on) { night_mode = on; }
 
 static Line *world, *detail;
-static int nworld, ndetail, detail_tried;
+static int nworld, ndetail, detail_tried, open_coast;      /* open_coast: un archivo viejo, con costas sin cerrar */
 static Town *towns;
 static int ntowns;
 
@@ -129,6 +129,7 @@ static void load_detail(void)
             l.n++;
         }
         if (l.n < 2) { free(l.xy); continue; }
+        if (l.kind == 'C' && (l.xy[0] != l.xy[2 * l.n - 2] || l.xy[1] != l.xy[2 * l.n - 1])) open_coast = 1;
         bbox(&l);
         push(&detail, &ndetail, &cap, l);
     }
@@ -383,7 +384,7 @@ static gboolean on_expose(GtkWidget *w, GdkEventExpose *e, MapView *m)
     cairo_paint(cr);
     load_world();
     if (det) load_detail();
-    int fine = det && ndetail;
+    int near = det && ndetail, fine = near && !open_coast;
     const Line *land = fine ? detail : world;
     int nland = fine ? ndetail : nworld;
     cairo_set_fill_rule(cr, CAIRO_FILL_RULE_EVEN_ODD);
@@ -391,7 +392,7 @@ static gboolean on_expose(GtkWidget *w, GdkEventExpose *e, MapView *m)
         if (land[k].kind == (fine ? 'C' : 'L')) path_area(cr, m, &land[k]);
     cairo_set_source_rgb(cr, 0.96, 0.95, 0.91);
     cairo_fill(cr);
-    if (!fine) {
+    if (!near) {
         for (int k = 0; k < nworld; k++) if (world[k].kind == 'L') path_line(cr, m, &world[k]);
         cairo_set_source_rgb(cr, 0.45, 0.55, 0.68);
         cairo_set_line_width(cr, 0.8);
@@ -416,7 +417,7 @@ static gboolean on_expose(GtkWidget *w, GdkEventExpose *e, MapView *m)
         cairo_line_to(cr, floor(x) + 0.5, H);
     }
     cairo_stroke(cr);
-    if (!fine) {
+    if (!near) {
         for (int k = 0; k < nworld; k++) {
             if (world[k].kind == 'B') path_line(cr, m, &world[k]);
         }
