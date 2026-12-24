@@ -246,49 +246,93 @@ static int put_note(cairo_t *cr, GtkWidget *w, double x, double y, const char *s
     return tw;
 }
 
-/* Las cuatro verticales de un atardecer (o de un amanecer) y, si hay lugar a su derecha, su nombre y su hora, uno por
- * renglón y unidos con su raya; si no, a la izquierda, sobre la noche. room: hasta dónde se puede escribir a la derecha; back:
- * hasta dónde a la izquierda. */
-static void draw_twilight(cairo_t *cr, GtkWidget *w, const SasSite *s, const double at[4], const double x[4], const char *const name[4],
-                          double L, double R, double T, double B, double room, double back, int labels, int nv, Rgb ink, Rgb halo)
+/* Los rótulos verticales, cada uno en su propia raya: se leen de abajo hacia arriba, con la hora primero. */
+typedef struct { double x, top; } VNote;
+typedef struct { VNote v[24]; int n; } VNotes;
+
+/* Escribe s a lo largo de la vertical de x, desde el pie; la raya (si line) se corta donde está el texto. Si otro rótulo está
+ * muy cerca, uno que no tiene raya se corre al costado; si no, va arriba del otro. */
+static void put_vertical(cairo_t *cr, GtkWidget *w, VNotes *q, double x, const char *s, int line, double alpha, double L, double R, double T, double B, Rgb ink, Rgb halo)
 {
-    double end = -1, start = R;
-    int wide = 0, left = 0;
-    char hm[4][16], t[4][48];
-    for (int i = 0; i < 4; i++) {
-        int sun = !strcmp(name[i], N_("puesta")) || !strcmp(name[i], N_("salida"));
-        if (isnan(at[i]) || x[i] < L || x[i] > R) continue;
-        end = fmax(end, x[i]);
-        start = fmin(start, x[i]);
-        if (nv) cairo_set_source_rgba(cr, 0.95, 0, 0, sun ? 0.9 : 0.55);
-        else cairo_set_source_rgba(cr, 1, 1, 1, sun ? 0.95 : 0.55);
-        cairo_set_line_width(cr, 1);
-        cairo_move_to(cr, floor(x[i]) + 0.5, T);
-        cairo_line_to(cr, floor(x[i]) + 0.5, B);
-        cairo_stroke(cr);
-        fmt_local(s, at[i], "hm", hm[i], sizeof hm[i]);
-        snprintf(t[i], sizeof t[i], "%s %s", hm[i], _(name[i]));
-        wide = MAX(wide, put_note(NULL, w, 0, 0, t[i], ink, halo));
+    PangoLayout *l = gtk_widget_create_pango_layout(w, NULL);
+    char *m = g_markup_printf_escaped("<span size=\"x-small\">%s</span>", s ? s : "");
+    int tw, th;
+    pango_layout_set_markup(l, m, -1);
+    g_free(m);
+    pango_layout_get_pixel_size(l, &tw, &th);
+    x = floor(x) + 0.5;
+    double at = x, y = B - 5;
+    static const double TRY[5] = { 0, -13, 13, -20, 20 };
+    int k = 0, hit = 1;
+    for (; k < (line ? 1 : 5) && hit; k++) {
+        hit = x + TRY[k] < L + 6 || x + TRY[k] > R - 6;
+        for (int i = 0; i < q->n; i++) hit |= fabs(q->v[i].x - x - TRY[k]) < 12;
+        if (!hit) at = x + TRY[k];
     }
-    if (end < 0 || !labels) return;
-    int full = end + 9 + wide < room;
-    if (!full && start - 9 - wide > back) { full = left = 1; ink = nv ? ink : (Rgb){ 1, 1, 1 }; halo = nv ? halo : (Rgb){ 0.05, 0.07, 0.15 }; }
-    if (!full && end + 9 + put_note(NULL, w, 0, 0, "00:00", ink, halo) > room) return;
-    for (int i = 0; i < 4; i++) {
-        double y = floor(B - 48 + 13 * i) + 0.5;
-        if (isnan(at[i]) || x[i] < L || x[i] > R) continue;
-        cairo_move_to(cr, floor(x[i]) + 0.5, y);
-        cairo_line_to(cr, left ? start - 6 : end + 6, y);
-        cairo_set_source_rgba(cr, halo.r, halo.g, halo.b, 0.75);
+    if (hit) for (int i = 0; i < q->n; i++) if (fabs(q->v[i].x - at) < 12) y = fmin(y, q->v[i].top - 8);
+    int fits = s && y - tw > T + 18 && at > L + 5 && at < R - 5;
+    if (line) {
+        cairo_set_source_rgba(cr, ink.r, ink.g, ink.b, alpha);
+        cairo_set_line_width(cr, 1);
+        cairo_move_to(cr, x, T);
+        cairo_line_to(cr, x, fits ? y - tw - 3 : B);
+        if (fits) { cairo_move_to(cr, x, y + 2); cairo_line_to(cr, x, B); }
+        cairo_stroke(cr);
+    }
+    if (fits) {
+        cairo_save(cr);
+        cairo_translate(cr, floor(at - th / 2.0), y);
+        cairo_rotate(cr, -M_PI / 2);
+        cairo_move_to(cr, 0, 0);
+        pango_cairo_layout_path(cr, l);
+        cairo_set_source_rgba(cr, halo.r, halo.g, halo.b, 0.7);
         cairo_set_line_width(cr, 3);
-        cairo_stroke_preserve(cr);
-        cairo_set_source_rgb(cr, ink.r, ink.g, ink.b);
-        cairo_set_line_width(cr, 1);
         cairo_stroke(cr);
-        cairo_arc(cr, floor(x[i]) + 0.5, y, 2, 0, 2 * M_PI);
-        cairo_fill(cr);
-        put_note(cr, w, left ? start - 9 - put_note(NULL, w, 0, 0, t[i], ink, halo) : end + 9, y, full ? t[i] : hm[i], ink, halo);
+        cairo_set_source_rgb(cr, ink.r, ink.g, ink.b);
+        cairo_move_to(cr, 0, 0);
+        pango_cairo_show_layout(cr, l);
+        cairo_restore(cr);
+        cairo_new_path(cr);
+        if (q->n < 24) q->v[q->n++] = (VNote){ at, y - tw };
     }
+    g_object_unref(l);
+}
+
+/* El Sol en el horizonte y los tres crepúsculos de cada noche, y las salidas y puestas de la Luna, cada uno con su hora. */
+static void draw_verticals(cairo_t *cr, GtkWidget *w, const SasSite *s, double t0, double t1, double L, double R, double T, double B, int labels, int nv, Rgb moon, Rgb dark)
+{
+    static const char *const NAME[8] = { N_("puesta"), N_("civil"), N_("náutico"), N_("astronómico"), N_("astronómico"), N_("náutico"), N_("civil"), N_("salida") };
+    VNotes q = { { { 0, 0 } }, 0 };
+    char h[16], t[64];
+    for (int pass = 0; pass < 2; pass++)            /* la Luna después: se acomoda entre las rayas */
+        for (double d = floor(t0) - 1; d <= t1 + 1; d++) {
+            SkyNight k;
+            sn_night(d + 0.5 - s->lon / 360, s->lat, s->lon, &k);
+            const double sun[8] = { k.sunset, k.civil[0], k.nautical[0], k.dusk, k.dawn, k.nautical[1], k.civil[1], k.sunrise }, mo[2] = { k.moonrise, k.moonset };
+            for (int i = 0; i < (pass ? 2 : 8); i++) {
+                double at = pass ? mo[i] : sun[i];
+                if (isnan(at) || at < t0 || at > t1) continue;
+                double x = L + (R - L) * (at - t0) / (t1 - t0);
+                fmt_local(s, at, "hm", h, sizeof h);
+                snprintf(t, sizeof t, "%s %s", h, pass ? (i ? _("se pone la Luna") : _("sale la Luna")) : _(NAME[i]));
+                if (pass) { if (labels) put_vertical(cr, w, &q, x, t, 0, 0, L, R, T, B, moon, dark); }
+                else put_vertical(cr, w, &q, x, labels ? t : NULL, 1, i == 0 || i == 7 ? 0.95 : 0.55, L, R, T, B, nv ? moon : (Rgb){ 1, 1, 1 }, dark);
+            }
+        }
+}
+
+/* Una nube, de unos 16 × 13 píxeles por s; la misma de Ephemerides. */
+static void cloud_shape(cairo_t *cr, double x, double y, double s)
+{
+    cairo_new_path(cr);
+    cairo_arc(cr, x + 5 * s, y + 9 * s, 3.2 * s, 0, 2 * M_PI);
+    cairo_new_sub_path(cr);
+    cairo_arc(cr, x + 9 * s, y + 7 * s, 4.2 * s, 0, 2 * M_PI);
+    cairo_new_sub_path(cr);
+    cairo_arc(cr, x + 13 * s, y + 9.5 * s, 3 * s, 0, 2 * M_PI);
+    cairo_new_sub_path(cr);
+    cairo_rectangle(cr, x + 5 * s, y + 9 * s, 8 * s, 3.5 * s);
+    cairo_fill(cr);
 }
 
 /* Las tareas: una raya dorada a su hora, con el nombre en una banderita; las hechas, apagadas. */
@@ -327,11 +371,11 @@ static void draw_tasks(cairo_t *cr, GtkWidget *w, App *a, const SasSite *s, doub
     }
 }
 
-#define G_LEFT 58
+#define G_LEFT 72
 #define G_RIGHT 38
 #define G_TOP 26
-#define G_BELOW 84          /* las capas de nubes, las horas y la referencia */
-#define G_ROW 11
+#define G_ROW (all ? 15 : 21)                   /* el alto de cada capa de nubes */
+#define G_BELOW (3 * (G_ROW + 1) + 48)          /* las capas, las horas y la referencia */
 
 /* Esta noche en el gráfico: desde dos horas y media antes de la puesta hasta dos después de la salida del Sol. */
 static void night_span(const SasSite *s, double now, double *t0, double *t1)
@@ -457,8 +501,8 @@ static gboolean draw_graph(GtkWidget *w, GdkEventExpose *ev, App *a)
             if (pen) cairo_line_to(cr, x, YA(alt)); else cairo_move_to(cr, x, YA(alt));
             pen = 1;
         }
-        if (pass) SET(moon); else cairo_set_source_rgba(cr, dark.r, dark.g, dark.b, 0.45);
-        cairo_set_line_width(cr, pass ? 1.4 : 3);
+        if (pass) cairo_set_source_rgba(cr, moon.r, moon.g, moon.b, 0.75); else cairo_set_source_rgba(cr, dark.r, dark.g, dark.b, 0.25);
+        cairo_set_line_width(cr, pass ? 1.1 : 2.4);
         cairo_set_dash(cr, DASH, 2, 0);
         cairo_stroke(cr);
         cairo_set_dash(cr, NULL, 0, 0);
@@ -483,22 +527,7 @@ static gboolean draw_graph(GtkWidget *w, GdkEventExpose *ev, App *a)
         cairo_fill(cr);
     }
     g_free(jd);
-    /* el Sol en el horizonte y los tres crepúsculos: los de la tarde se rotulan sobre la noche y los de la mañana, sobre
-     * el día */
-    for (double d = floor(t0) - 1; d <= t1 + 1; d++) {
-        static const char *const EVE[4] = { N_("puesta"), N_("civil"), N_("náutico"), N_("astronómico") },
-                          *const MOR[4] = { N_("astronómico"), N_("náutico"), N_("civil"), N_("salida") };
-        const Rgb day = { 0.04, 0.10, 0.22 }, light = { 0.80, 0.90, 0.98 }, white = { 1, 1, 1 };
-        SkyNight k;
-        sn_night(d + 0.5 - s->lon / 360, s->lat, s->lon, &k);
-        const double e[4] = { k.sunset, k.civil[0], k.nautical[0], k.dusk }, o[4] = { k.dawn, k.nautical[1], k.civil[1], k.sunrise };
-        double xe[4], xo[4], first = R;
-        for (int i = 0; i < 4; i++) { xe[i] = X(e[i]); xo[i] = X(o[i]); }
-        for (int i = 3; i >= 0; i--) if (!isnan(o[i])) first = fmin(first, xo[i]);
-        int labels = (R - L) / (t1 - t0) / 24 >= 9;
-        draw_twilight(cr, w, s, e, xe, EVE, L, R, T, B, first, R, labels, nv, nv ? moon : white, dark);
-        draw_twilight(cr, w, s, o, xo, MOR, L, R, T, B, R, fmax(L, xe[3] + 9 + 100), labels, nv, nv ? moon : day, nv ? dark : light);
-    }
+    draw_verticals(cr, w, s, t0, t1, L, R, T, B, (R - L) / (t1 - t0) / 24 >= 22, nv, moon, dark);
     /* las nubes, capa por capa: altas arriba, bajas abajo */
     for (int k = 0; k < 3; k++) {
         double y = B + 6 + k * (G_ROW + 1);
@@ -530,7 +559,15 @@ static gboolean draw_graph(GtkWidget *w, GdkEventExpose *ev, App *a)
     cairo_restore(cr);
     static const char *const LAYER[3] = { N_("altas"), N_("medias"), N_("bajas") };
     SET(ink);
-    for (int k = 0; k < 3; k++) put_text(cr, w, L - 5, B + 6 + k * (G_ROW + 1) + G_ROW / 2.0, 1, _(LAYER[k]), 1);
+    for (int k = 0; k < 3; k++) {
+        double y = B + 6 + k * (G_ROW + 1) + G_ROW / 2.0;
+        SET(ink);
+        put_text(cr, w, L - 5, y, 1, _(LAYER[k]), 1);
+        if (nv) cairo_set_source_rgb(cr, 0.6, 0, 0);
+        else cairo_set_source_rgb(cr, 0.55, 0.60, 0.68);
+        cloud_shape(cr, 3, y - 7, 0.95);
+    }
+    SET(ink);
     cairo_rectangle(cr, L + 0.5, T + 0.5, R - L, B - T);
     cairo_stroke(cr);
     cairo_rectangle(cr, L + 0.5, B + 5.5, R - L, 3 * (G_ROW + 1));
@@ -584,6 +621,20 @@ static char *hour_line(const SasSite *s, const FcHour *h)
     return g_string_free(g, FALSE);
 }
 
+/* La hora bajo el puntero, en los gráficos y en el recuadro de la derecha a la vez, y sus datos abajo. */
+static void hover_show(App *a, double jd)
+{
+    if (jd == a->hover || (isnan(jd) && isnan(a->hover))) return;
+    a->hover = jd;
+    char *s = NULL;
+    for (int i = 0; !isnan(jd) && a->cur >= 0 && i < a->fc.nhours; i++) if (a->fc.h[i].jd == jd) s = hour_line(&a->st.profile.sites[a->cur], &a->fc.h[i]);
+    gtk_label_set_text(GTK_LABEL(a->info), s ? s : "");
+    g_free(s);
+    gtk_widget_queue_draw(a->home_graph);
+    gtk_widget_queue_draw(a->fc_graph);
+    gtk_widget_queue_draw(a->fc_side);
+}
+
 static gboolean on_graph_move(GtkWidget *w, GdkEventMotion *e, App *a)
 {
     const double *r = g_object_get_data(G_OBJECT(w), "range");
@@ -591,14 +642,7 @@ static gboolean on_graph_move(GtkWidget *w, GdkEventMotion *e, App *a)
     double t = r[0] + (r[1] - r[0]) * (e->x - r[2]) / (r[3] - r[2]);
     int k = 0;
     for (int i = 1; i < a->fc.nhours; i++) if (fabs(a->fc.h[i].jd - t) < fabs(a->fc.h[k].jd - t)) k = i;
-    if (e->x < r[2] || e->x > r[3]) { a->hover = NAN; gtk_label_set_text(GTK_LABEL(a->info), ""); }
-    else {
-        a->hover = a->fc.h[k].jd;
-        char *s = hour_line(&a->st.profile.sites[a->cur], &a->fc.h[k]);
-        gtk_label_set_text(GTK_LABEL(a->info), s);
-        g_free(s);
-    }
-    gtk_widget_queue_draw(w);
+    hover_show(a, e->x < r[2] || e->x > r[3] ? NAN : a->fc.h[k].jd);
     return FALSE;
 }
 
@@ -619,9 +663,7 @@ static gboolean on_graph_press(GtkWidget *w, GdkEventButton *e, App *a)
 
 static gboolean on_graph_leave(GtkWidget *w, GdkEventCrossing *e, App *a)
 {
-    a->hover = NAN;
-    gtk_label_set_text(GTK_LABEL(a->info), "");
-    gtk_widget_queue_draw(w);
+    hover_show(a, NAN);
     return FALSE;
 }
 
@@ -684,6 +726,184 @@ GtkWidget *page_new(GtkWidget *page)
     return sw;
 }
 
+/* ------------------------------------------------------------------ el recuadro de la derecha */
+/* El pronóstico de esta noche en una tabla, como en Ephemerides, pero del servicio propio: un renglón por dato. */
+#define S_ROW 21
+#define S_HEAD 17
+
+static int side_rows(const App *a, const FcHour **rows, int max)
+{
+    double t0, t1;
+    int n = 0;
+    if (!a->has_fc || a->cur < 0) return 0;
+    night_span(&a->st.profile.sites[a->cur], sas_jd_now(), &t0, &t1);
+    for (int i = 0; i < a->fc.nhours && n < max; i++) if (a->fc.h[i].jd >= t0 && a->fc.h[i].jd <= t1) rows[n++] = &a->fc.h[i];
+    return n;
+}
+
+/* Qué se ve arriba: el Sol, la Luna o las estrellas, tapados según lo cubierto que esté. */
+static void sky_icon(cairo_t *cr, double x, double y, int cloud, double sun, double moon, int nv)
+{
+#define INK(r, g, b, n) do { if (nv) cairo_set_source_rgb(cr, n, 0, 0); else cairo_set_source_rgb(cr, r, g, b); } while (0)
+    cairo_new_path(cr);
+    if (cloud < 85) {
+        if (sun > -0.8) { INK(0.96, 0.72, 0.20, 0.9); cairo_arc(cr, x + 7, y + 6, 4, 0, 2 * M_PI); cairo_fill(cr); }
+        else if (moon > 0) {
+            INK(0.88, 0.74, 0.30, 0.8);
+            cairo_set_fill_rule(cr, CAIRO_FILL_RULE_EVEN_ODD);
+            cairo_arc(cr, x + 7, y + 6, 4.5, 0, 2 * M_PI);
+            cairo_new_sub_path(cr);
+            cairo_arc(cr, x + 9.3, y + 4.6, 3.8, 0, 2 * M_PI);
+            cairo_fill(cr);
+            cairo_set_fill_rule(cr, CAIRO_FILL_RULE_WINDING);
+        } else {
+            static const double P[3][2] = { { 3, 3 }, { 9, 5 }, { 5, 9 } };
+            INK(0.40, 0.48, 0.78, 0.7);
+            for (int k = 0; k < 3; k++) { cairo_arc(cr, x + P[k][0], y + P[k][1], 1.2, 0, 2 * M_PI); cairo_fill(cr); }
+        }
+    }
+    if (cloud >= 20) {
+        double s = cloud >= 85 ? 1.05 : cloud >= 55 ? 0.9 : 0.7, g = cloud >= 85 ? 0.50 : 0.64;
+        INK(g, g + 0.02, g + 0.06, cloud >= 85 ? 0.62 : 0.45);
+        cloud_shape(cr, x + (cloud >= 85 ? 0 : 3), y + (cloud >= 85 ? 0 : 3), s);
+    }
+#undef INK
+}
+
+/* De verde (bueno) a rojo (malo), v de 0 a 1; en la visión nocturna, de oscuro a claro. */
+static void quality(cairo_t *cr, double v, int nv)
+{
+    v = fmin(1, fmax(0, v));
+    if (nv) cairo_set_source_rgb(cr, 0.18 + 0.55 * v, 0, 0);
+    else cairo_set_source_rgb(cr, v < 0.5 ? 0.45 + v : 0.95, v < 0.5 ? 0.78 : 0.78 - (v - 0.5) * 1.1, 0.35);
+}
+
+static gboolean draw_side(GtkWidget *w, GdkEventExpose *e, App *a)
+{
+    const FcHour *h[FC_MAX_HOURS];
+    int n = side_rows(a, h, FC_MAX_HOURS), nv = a->st.night, W = w->allocation.width;
+    if (!n) return TRUE;
+    cairo_t *cr = gdk_cairo_create(w->window);
+    const SasSite *s = &a->st.profile.sites[a->cur];
+    const Rgb ink = nv ? (Rgb){ 0.85, 0, 0 } : (Rgb){ 0.08, 0.08, 0.1 }, soft = nv ? (Rgb){ 0.5, 0, 0 } : (Rgb){ 0.4, 0.4, 0.42 }, cell = nv ? (Rgb){ 1, 0.55, 0.5 } : (Rgb){ 0.1, 0.1, 0.1 };
+    const double XH = 34, XI = 38, XC = 58, XL = 91, XT = 132, XW = 162, XS = 167, XR = 199, XD = 212;
+    double now = sas_jd_now();
+    int cur = 0;
+    for (int i = 1; i < n; i++) if (fabs(h[i]->jd - now) < fabs(h[cur]->jd - now)) cur = i;
+    SET(soft);
+    put_text(cr, w, XC + 14, S_HEAD / 2.0, 0.5, _("cub. %"), 1);
+    put_text(cr, w, XL + 8, S_HEAD / 2.0, 0.5, _("b m a"), 1);
+    put_text(cr, w, XT, S_HEAD / 2.0, 1, "°C", 1);
+    put_text(cr, w, XW + 2, S_HEAD / 2.0, 1, "km/h", 1);
+    put_text(cr, w, XS + 14, S_HEAD / 2.0, 0.5, "″", 1);
+    put_text(cr, w, XR + 4, S_HEAD / 2.0, 0.5, "T", 1);
+    for (int i = 0; i < n; i++) {
+        double y = S_HEAD + i * S_ROW, m = y + S_ROW / 2.0;
+        char b[24];
+        if (h[i]->jd == a->hover || i % 2) {
+            if (nv) cairo_set_source_rgb(cr, h[i]->jd == a->hover ? 0.28 : 0.11, 0, 0);
+            else if (h[i]->jd == a->hover) cairo_set_source_rgb(cr, 0.70, 0.80, 0.93);
+            else cairo_set_source_rgba(cr, 0, 0, 0, 0.07);
+            cairo_rectangle(cr, 0, y, W, S_ROW);
+            cairo_fill(cr);
+        }
+        if (i == cur && fabs(h[i]->jd - now) < 0.0626) {        /* la de ahora, con la raya roja del gráfico */
+            cairo_set_source_rgb(cr, nv ? 1 : 0.9, 0.1, 0.1);
+            cairo_rectangle(cr, 0, y + 1, 2.5, S_ROW - 2);
+            cairo_fill(cr);
+        }
+        fmt_local(s, h[i]->jd, "hm", b, sizeof b);
+        SET(ink);
+        put_text(cr, w, XH, m, 1, b, 1);
+        sky_icon(cr, XI, y + 4, MAX(0, h[i]->total), sn_sun_alt(h[i]->jd, s->lat, s->lon), sn_moon_alt(h[i]->jd, s->lat, s->lon), nv);
+        if (h[i]->total >= 0) {
+            quality(cr, h[i]->total / 100.0, nv);
+            cairo_rectangle(cr, XC, y + 3, 28, S_ROW - 6);
+            cairo_fill(cr);
+            snprintf(b, sizeof b, "%d", h[i]->total);
+            SET(cell);
+            put_text(cr, w, XC + 25, m, 1, b, 1);
+        }
+        const int ly[3] = { h[i]->low, h[i]->mid, h[i]->high };
+        for (int k = 0; k < 3; k++) {
+            if (ly[k] < 0) continue;
+            double bh = (S_ROW - 7) * ly[k] / 100.0;
+            SET(soft);
+            cairo_rectangle(cr, XL + k * 6, y + S_ROW - 3.5 - bh, 4, bh);
+            cairo_fill(cr);
+            cairo_rectangle(cr, XL + k * 6 + 0.5, y + 3.5, 3, S_ROW - 7);
+            cairo_set_line_width(cr, 0.5);
+            cairo_stroke(cr);
+        }
+        SET(ink);
+        if (!isnan(h[i]->temp)) { snprintf(b, sizeof b, "%.0f", h[i]->temp); put_text(cr, w, XT, m, 1, b, 1); }
+        if (!isnan(h[i]->wind)) {
+            double v = 3.6 * h[i]->wind;
+            snprintf(b, sizeof b, "%.0f", v);
+            if (v > 25 && !nv) cairo_set_source_rgb(cr, 0.78, 0.18, 0.14);
+            put_text(cr, w, XW - 2, m, 1, b, 1);
+        }
+        if (!isnan(h[i]->seeing)) {
+            quality(cr, (h[i]->seeing - 0.6) / 2, nv);
+            cairo_rectangle(cr, XS, y + 3, 28, S_ROW - 6);
+            cairo_fill(cr);
+            snprintf(b, sizeof b, "%.1f", h[i]->seeing);
+            SET(cell);
+            put_text(cr, w, XS + 25, m, 1, b, 1);
+        }
+        if (h[i]->transp_cat > 0) {
+            quality(cr, (h[i]->transp_cat - 1) / 6.0, nv);
+            cairo_rectangle(cr, XR, y + 5, 8, S_ROW - 10);
+            cairo_fill(cr);
+        }
+        if (!isnan(h[i]->dew_gap) && h[i]->dew_gap < 2) {       /* una gota: se puede empañar la óptica */
+            double x = XD;
+            if (nv) cairo_set_source_rgb(cr, 0.8, 0, 0);
+            else cairo_set_source_rgb(cr, 0.20, 0.52, 0.86);
+            cairo_move_to(cr, x + 3, y + 4);
+            cairo_curve_to(cr, x + 7, y + 10, x + 6.5, y + 15, x + 3, y + 15);
+            cairo_curve_to(cr, x - 0.5, y + 15, x - 1, y + 10, x + 3, y + 4);
+            cairo_fill(cr);
+        }
+    }
+    cairo_destroy(cr);
+    return TRUE;
+}
+
+static gboolean on_side_move(GtkWidget *w, GdkEventMotion *e, App *a)
+{
+    const FcHour *h[FC_MAX_HOURS];
+    int n = side_rows(a, h, FC_MAX_HOURS), i = (int)floor((e->y - S_HEAD) / S_ROW);
+    hover_show(a, i >= 0 && i < n ? h[i]->jd : NAN);
+    return FALSE;
+}
+
+GtkWidget *forecast_side(App *a)
+{
+    GtkWidget *w = a->fc_side = gtk_drawing_area_new();
+    gtk_widget_set_no_show_all(w, TRUE);
+    gtk_widget_add_events(w, GDK_POINTER_MOTION_MASK | GDK_LEAVE_NOTIFY_MASK);
+    gtk_widget_set_tooltip_text(w, _("Esta noche, un renglón por cada dato del pronóstico: el cielo; cuánto estaría cubierto (%); las nubes bajas, medias y altas; la temperatura; el "
+                                     "viento; el seeing (″) y la transparencia (T), de verde, bueno, a rojo, malo; y una gota si puede haber rocío."));
+    g_signal_connect(w, "expose-event", G_CALLBACK(draw_side), a);
+    g_signal_connect(w, "motion-notify-event", G_CALLBACK(on_side_move), a);
+    g_signal_connect(w, "leave-notify-event", G_CALLBACK(on_graph_leave), a);
+    return w;
+}
+
+/* El alto según los renglones, y la nota de arriba. */
+void forecast_side_fill(App *a)
+{
+    const FcHour *h[FC_MAX_HOURS];
+    int n = side_rows(a, h, FC_MAX_HOURS);
+    gtk_widget_set_size_request(a->fc_side, 220, S_HEAD + n * S_ROW + 1);
+    gtk_widget_set_visible(a->fc_side, n > 0);
+    gtk_widget_set_visible(a->fc_side_note, !n);
+    gtk_label_set_text(GTK_LABEL(a->fc_side_note), a->cur < 0 ? _("Agregá un lugar para ver su pronóstico.") : !a->has_fc ? _("Todavía no hay ninguno guardado de este lugar.") :
+                       _("El último guardado no llega a esta noche: pedí uno nuevo."));
+    gtk_widget_queue_draw(a->fc_side);
+}
+
 /* ------------------------------------------------------------------ esta noche */
 static void on_first_place(GtkButton *b, App *a) { place_dialog(a, -1, NAN, NAN); }
 static void on_request(GtkButton *b, App *a) { app_update(a, 1); }
@@ -716,7 +936,7 @@ GtkWidget *home_build(App *a)
     gtk_box_pack_start(GTK_BOX(lh), a->home_close, FALSE, FALSE, 6);
     gtk_box_pack_start(GTK_BOX(a->home_full), lh, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(a->home_full), a->home_event = label_new(1), FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(a->home_full), a->home_graph = graph_new(a, 0, 310), TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(a->home_full), a->home_graph = graph_new(a, 0, 340), TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(a->home_full), a->home_foot = label_new(1), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(v), a->home_full, TRUE, TRUE, 0);
     gtk_widget_set_no_show_all(a->home_empty, TRUE);
@@ -734,7 +954,7 @@ GtkWidget *forecast_build(App *a)
     gtk_container_set_border_width(GTK_CONTAINER(v), 10);
     gtk_box_pack_start(GTK_BOX(v), a->fc_title = label_new(1), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(v), a->fc_next = label_new(1), FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(v), a->fc_graph = graph_new(a, 1, 270), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(v), a->fc_graph = graph_new(a, 1, 285), FALSE, FALSE, 0);
     GType t[C_N];
     for (int i = 0; i < C_N; i++) t[i] = G_TYPE_STRING;
     a->fc_rows = gtk_tree_store_newv(C_N, t);
@@ -907,6 +1127,7 @@ static void set_markup(GtkWidget *l, char *m) { gtk_label_set_markup(GTK_LABEL(l
 
 void views_fill(App *a)
 {
+    forecast_side_fill(a);
     const SasProfile *p = &a->st.profile;
     const SasSite *s = a->cur >= 0 ? &p->sites[a->cur] : NULL;
     GtkWidget *bp = g_object_get_data(G_OBJECT(a->home_empty), "place"), *br = g_object_get_data(G_OBJECT(a->home_empty), "request");

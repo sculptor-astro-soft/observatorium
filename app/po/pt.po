@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Observatorium\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/observatorium/"
 "issues\n"
-"POT-Creation-Date: 2026-12-24 19:24-0300\n"
+"POT-Creation-Date: 2026-12-24 20:45-0300\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: Portuguese\n"
@@ -799,7 +799,7 @@ msgstr "Diários"
 msgid "Las apps de la suite"
 msgstr "Os aplicativos da suíte"
 
-#: src/app.c:401 src/app.c:447 src/views.c:699
+#: src/app.c:401 src/app.c:450 src/views.c:919
 msgid "_Pedir el pronóstico"
 msgstr "_Pedir a previsão"
 
@@ -819,312 +819,316 @@ msgstr "_Remover…"
 msgid "El lugar"
 msgstr "O local"
 
-#: src/app.c:408
+#: src/app.c:410
+msgid "El pronóstico de esta noche"
+msgstr "A previsão desta noite"
+
+#: src/app.c:411
 msgid "El cielo"
 msgstr "O céu"
 
-#: src/app.c:409
+#: src/app.c:412
 msgid "El observador"
 msgstr "O observador"
 
-#: src/app.c:409
+#: src/app.c:412
 msgid "E_quipo…"
 msgstr "E_quipamento…"
 
-#: src/app.c:416
+#: src/app.c:419
 msgid "_Archivo"
 msgstr "_Arquivo"
 
-#: src/app.c:416
+#: src/app.c:419
 msgid "_Lugar"
 msgstr "_Local"
 
-#: src/app.c:417
+#: src/app.c:420
 msgid "_Ver"
 msgstr "_Ver"
 
-#: src/app.c:417
+#: src/app.c:420
 msgid "_Preferencias"
 msgstr "_Preferências"
 
-#: src/app.c:418
+#: src/app.c:421
 msgid "_Bitácora"
 msgstr "_Diário"
 
-#: src/app.c:418
+#: src/app.c:421
 msgid "A_yuda"
 msgstr "A_juda"
 
-#: src/app.c:419
+#: src/app.c:422
 msgid "_Importar un perfil…"
 msgstr "_Importar um perfil…"
 
-#: src/app.c:419
+#: src/app.c:422
 msgid "El perfil de las apps Android"
 msgstr "O perfil dos aplicativos Android"
 
-#: src/app.c:420
+#: src/app.c:423
 msgid "_Exportar el perfil…"
 msgstr "_Exportar o perfil…"
 
-#: src/app.c:420
+#: src/app.c:423
 msgid "En el formato de las apps Android"
 msgstr "No formato dos aplicativos Android"
 
-#: src/app.c:421
+#: src/app.c:424
 msgid "_Salir"
 msgstr "_Sair"
 
-#: src/app.c:422
+#: src/app.c:425
 msgid "Esta _noche"
 msgstr "Esta _noite"
 
-#: src/app.c:422
+#: src/app.c:425
 msgid "La noche que viene en tu lugar (1)"
 msgstr "A noite que vem no seu local (1)"
 
-#: src/app.c:423
+#: src/app.c:426
 msgid "El _plan de esta noche"
 msgstr "O _plano desta noite"
 
-#: src/app.c:423
+#: src/app.c:426
 msgid "Lo que Ephemerides calculó para esta noche (P)"
 msgstr "O que o Ephemerides calculou para esta noite (P)"
 
-#: src/app.c:424
+#: src/app.c:427
 msgid "Importar p_lanes de Ephemerides…"
 msgstr "Importar p_lanos do Ephemerides…"
 
-#: src/app.c:424
+#: src/app.c:427
 msgid "Uno o varios, de esta noche"
 msgstr "Um ou vários, desta noite"
 
-#: src/app.c:425
+#: src/app.c:428
 msgid "P_ronóstico hora por hora"
 msgstr "P_revisão hora a hora"
 
-#: src/app.c:425
+#: src/app.c:428
 msgid "El pronóstico hora por hora (2)"
 msgstr "A previsão hora a hora (2)"
 
-#: src/app.c:426
+#: src/app.c:429
 msgid "_Mapa"
 msgstr "_Mapa"
 
-#: src/app.c:426
+#: src/app.c:429
 msgid "El mapa de lugares y el brillo de cielo (3)"
 msgstr "O mapa de locais e o brilho do céu (3)"
 
-#: src/app.c:427
+#: src/app.c:430
 msgid "_Historial de pronósticos"
 msgstr "_Histórico de previsões"
 
-#: src/app.c:427
+#: src/app.c:430
 msgid "Los pronósticos guardados (4)"
 msgstr "As previsões salvas (4)"
 
-#: src/app.c:428
+#: src/app.c:431
 msgid "_Bitácora de observación"
 msgstr "_Diário de observação"
 
-#: src/app.c:428
+#: src/app.c:431
 msgid "Tus sesiones de observación (5)"
 msgstr "Suas sessões de observação (5)"
 
-#: src/app.c:429
+#: src/app.c:432
 msgid "_Listas de objetos"
 msgstr "_Listas de objetos"
 
-#: src/app.c:429
+#: src/app.c:432
 msgid "Messier, Caldwell, Lunar 100 y dobles: lo que ya viste (6)"
 msgstr "Messier, Caldwell, Lunar 100 e duplas: o que você já viu (6)"
 
-#: src/app.c:430
+#: src/app.c:433
 msgid "Una bitácora _nueva…"
 msgstr "_Novo diário…"
 
-#: src/app.c:430
+#: src/app.c:433
 msgid "Empezar una bitácora (B)"
 msgstr "Começar um diário (B)"
 
-#: src/app.c:431
+#: src/app.c:434
 msgid "Los _datos de la bitácora…"
 msgstr "_Dados do diário…"
 
-#: src/app.c:432
+#: src/app.c:435
 msgid "Agre_gar a la noche…"
 msgstr "Acrescentar à _noite…"
 
-#: src/app.c:432 src/tasks.c:516
+#: src/app.c:435 src/tasks.c:524
 msgid "Una observación, las condiciones, una nota, un recordatorio… (+)"
 msgstr "Uma observação, as condições, uma nota, um lembrete… (+)"
 
-#: src/app.c:433
+#: src/app.c:436
 msgid "Agregar una _observación…"
 msgstr "Adicionar uma _observação…"
 
-#: src/app.c:434
+#: src/app.c:437
 msgid "Agregar las _condiciones…"
 msgstr "Adicionar as _condições…"
 
-#: src/app.c:435
+#: src/app.c:438
 msgid "Agregar un star _test…"
 msgstr "Adicionar um star _test…"
 
-#: src/app.c:436
+#: src/app.c:439
 msgid "Agregar un cambio de _equipo…"
 msgstr "Adicionar uma troca de _equipamento…"
 
-#: src/app.c:437
+#: src/app.c:440
 msgid "Agregar una no_ta…"
 msgstr "Adicionar uma no_ta…"
 
-#: src/app.c:438
+#: src/app.c:441
 msgid "Agregar _fotos…"
 msgstr "Adicionar _fotos…"
 
-#: src/app.c:439
+#: src/app.c:442
 msgid "Agregar un a_rchivo o resultado…"
 msgstr "Adicionar um a_rquivo ou resultado…"
 
-#: src/app.c:440
+#: src/app.c:443
 msgid "_Cerrar la noche y sellar…"
 msgstr "_Encerrar a noite e selar…"
 
-#: src/app.c:441
+#: src/app.c:444
 msgid "_Borrar la bitácora…"
 msgstr "_Excluir o diário…"
 
-#: src/app.c:442
+#: src/app.c:445
 msgid "E_xportar esta bitácora…"
 msgstr "E_xportar este diário…"
 
-#: src/app.c:443
+#: src/app.c:446
 msgid "Exportar to_das…"
 msgstr "Exportar to_dos…"
 
-#: src/app.c:443
+#: src/app.c:446
 msgid "Un respaldo ZIP, el mismo de Observing Log para Android"
 msgstr "Um backup ZIP, o mesmo do Observing Log para Android"
 
-#: src/app.c:444 src/logpage.c:1060
+#: src/app.c:447 src/logpage.c:1060
 msgid "_Importar un respaldo…"
 msgstr "_Importar um backup…"
 
-#: src/app.c:444
+#: src/app.c:447
 msgid "De Observing Log para Android o de otra PC"
 msgstr "Do Observing Log para Android ou de outro computador"
 
-#: src/app.c:445
+#: src/app.c:448
 msgid "Un lugar _nuevo…"
 msgstr "_Novo local…"
 
-#: src/app.c:445
+#: src/app.c:448
 msgid "Agregar un lugar (N)"
 msgstr "Adicionar um local (N)"
 
-#: src/app.c:446
+#: src/app.c:449
 msgid "_Editar el lugar…"
 msgstr "_Editar o local…"
 
-#: src/app.c:446
+#: src/app.c:449
 msgid "Editar el lugar elegido (E)"
 msgstr "Editar o local escolhido (E)"
 
-#: src/app.c:447
+#: src/app.c:450
 msgid "Pedir el pronóstico de todos los lugares (R)"
 msgstr "Pedir a previsão de todos os locais (R)"
 
-#: src/app.c:448
+#: src/app.c:451
 msgid "Observador y _equipo…"
 msgstr "Observador e _equipamento…"
 
-#: src/app.c:448
+#: src/app.c:451
 msgid "El observador y su equipo (Q)"
 msgstr "O observador e seu equipamento (Q)"
 
-#: src/app.c:449
+#: src/app.c:452
 msgid "_Preferencias…"
 msgstr "_Preferências…"
 
-#: src/app.c:450
+#: src/app.c:453
 msgid "Comprobar el _reloj de la PC"
 msgstr "Verificar o _relógio do PC"
 
-#: src/app.c:450
+#: src/app.c:453
 msgid "El reloj de la PC contra UTC, por NTP (H)"
 msgstr "O relógio do PC contra o UTC, por NTP (H)"
 
-#: src/app.c:451
+#: src/app.c:454
 msgid "Poner en _hora la PC…"
 msgstr "_Acertar o relógio do PC…"
 
-#: src/app.c:452
+#: src/app.c:455
 msgid "_Teclas"
 msgstr "_Teclas"
 
-#: src/app.c:453
+#: src/app.c:456
 msgid "_Acerca de Observatorium"
 msgstr "_Sobre o Observatorium"
 
-#: src/app.c:455
+#: src/app.c:458
 msgid "Visión _nocturna"
 msgstr "Visão _noturna"
 
-#: src/app.c:455
+#: src/app.c:458
 msgid "Visión nocturna (V)"
 msgstr "Visão noturna (V)"
 
-#: src/app.c:456
+#: src/app.c:459
 msgid "Pantalla _completa"
 msgstr "_Tela cheia"
 
-#: src/app.c:482 src/views.c:934 src/views.c:987
+#: src/app.c:485 src/views.c:1155 src/views.c:1208
 msgid "Esta noche"
 msgstr "Esta noite"
 
-#: src/app.c:483
+#: src/app.c:486
 msgid "Plan"
 msgstr "Plano"
 
-#: src/app.c:484
+#: src/app.c:487
 msgid "Pronóstico"
 msgstr "Previsão"
 
-#: src/app.c:485
+#: src/app.c:488
 msgid "Mapa"
 msgstr "Mapa"
 
-#: src/app.c:486
+#: src/app.c:489
 msgid "Historial"
 msgstr "Histórico"
 
-#: src/app.c:487 src/logpage.c:773
+#: src/app.c:490 src/logpage.c:773
 msgid "Bitácora"
 msgstr "Diário"
 
-#: src/app.c:488
+#: src/app.c:491
 msgid "Listas"
 msgstr "Listas"
 
-#: src/app.c:514
+#: src/app.c:517
 msgid ""
 "No hay pantalla para abrir la ventana. Sin ventana: observatorium --help"
 msgstr "Não há tela para abrir a janela. Sem janela: observatorium --help"
 
-#: src/app.c:532
+#: src/app.c:535
 msgid "Armando la ventana…"
 msgstr "Montando a janela…"
 
-#: src/app.c:535
+#: src/app.c:538
 msgid "Leyendo tus lugares…"
 msgstr "Lendo os seus locais…"
 
-#: src/app.c:538
+#: src/app.c:541
 msgid "Leyendo la bitácora…"
 msgstr "Lendo o diário…"
 
-#: src/app.c:543
+#: src/app.c:546
 #, c-format
 msgid "Observatorium %s — F1 muestra las teclas"
 msgstr "Observatorium %s — F1 mostra as teclas"
@@ -2633,7 +2637,7 @@ msgstr "Tarefa feita"
 msgid "Recordatorio cumplido"
 msgstr "Lembrete cumprido"
 
-#: src/logpage.c:353 src/tasks.c:690
+#: src/logpage.c:353 src/tasks.c:699
 msgid "Quedó pendiente"
 msgstr "Ficou pendente"
 
@@ -2692,7 +2696,7 @@ msgstr "Remover"
 msgid "Desmarcar"
 msgstr "Desmarcar"
 
-#: src/logpage.c:542 src/tasks.c:298 src/tasks.c:619
+#: src/logpage.c:542 src/tasks.c:298 src/tasks.c:627
 msgid "Hecho"
 msgstr "Feito"
 
@@ -2713,11 +2717,11 @@ msgstr ""
 "\n"
 "Noite fechada das %s às %s · Lua %s, %.0f %% iluminada"
 
-#: src/logpage.c:599 src/views.c:903
+#: src/logpage.c:599 src/views.c:1123
 msgid "creciente"
 msgstr "crescente"
 
-#: src/logpage.c:599 src/views.c:903
+#: src/logpage.c:599 src/views.c:1123
 msgid "menguante"
 msgstr "minguante"
 
@@ -2932,7 +2936,7 @@ msgstr "A_rquivo…"
 msgid "El resultado de otra app o cualquier archivo"
 msgstr "O resultado de outro app ou qualquer arquivo"
 
-#: src/logpage.c:1072 src/tasks.c:577
+#: src/logpage.c:1072 src/tasks.c:585
 msgid "Cerrar la noche…"
 msgstr "Encerrar a noite…"
 
@@ -2973,14 +2977,18 @@ msgstr "Fenômenos"
 msgid ""
 "Clic derecho en un objeto: enviarlo a la bitácora, ponerle un recordatorio o "
 "marcarlo como hecho."
-msgstr "Clique direito num objeto: enviá-lo ao diário, pôr um lembrete ou marcá-lo como feito."
+msgstr ""
+"Clique direito num objeto: enviá-lo ao diário, pôr um lembrete ou marcá-lo "
+"como feito."
 
 #: src/planpage.c:138
 #, c-format
 msgid ""
 "\n"
 "Se ve con: %s"
-msgstr "\nVisível com: %s"
+msgstr ""
+"\n"
+"Visível com: %s"
 
 #: src/planpage.c:144
 #, c-format
@@ -2992,7 +3000,9 @@ msgstr " · melhor hora: %s"
 msgid ""
 "\n"
 "<i>En la bitácora, a las %s</i>"
-msgstr "\n<i>No diário, às %s</i>"
+msgstr ""
+"\n"
+"<i>No diário, às %s</i>"
 
 #: src/planpage.c:147
 msgid "Marcado como hecho, sin anotar"
@@ -3003,14 +3013,19 @@ msgid ""
 "Los planes se arman en Ephemerides, que calcula qué se ve, a qué hora y con "
 "qué instrumento. Acá se importan uno o varios, siempre que sean para esta "
 "noche, y desde ellos se va llenando la bitácora. No se editan acá."
-msgstr "Os planos são feitos no Ephemerides, que calcula o que se vê, a que hora e com qual instrumento. Aqui se importam um ou vários, desde que sejam para esta noite, e a partir deles se preenche o diário. Não se editam aqui."
+msgstr ""
+"Os planos são feitos no Ephemerides, que calcula o que se vê, a que hora e "
+"com qual instrumento. Aqui se importam um ou vários, desde que sejam para "
+"esta noite, e a partir deles se preenche o diário. Não se editam aqui."
 
 #: src/planpage.c:179
 #, c-format
 msgid ""
 "«%s» está calculado para un lugar a %.0f km de %s: sus horas pueden cambiar "
 "algo."
-msgstr "«%s» está calculado para um lugar a %.0f km de %s: as horas podem mudar um pouco."
+msgstr ""
+"«%s» está calculado para um lugar a %.0f km de %s: as horas podem mudar um "
+"pouco."
 
 #: src/planpage.c:189
 #, c-format
@@ -3071,7 +3086,8 @@ msgstr "O Ephemerides está calculando «%s»…"
 msgid ""
 "%s: tu Ephemerides es anterior a esta función. Actualizala y probá de "
 "nuevo.\n"
-msgstr "%s: o seu Ephemerides é anterior a esta função. Atualize-o e tente de novo.\n"
+msgstr ""
+"%s: o seu Ephemerides é anterior a esta função. Atualize-o e tente de novo.\n"
 
 #: src/planpage.c:613
 #, c-format
@@ -3099,7 +3115,10 @@ msgid ""
 "No se pudo importar un plan:\n"
 "\n"
 "%s"
-msgstr "Não foi possível importar um plano:\n\n%s"
+msgstr ""
+"Não foi possível importar um plano:\n"
+"\n"
+"%s"
 
 #: src/planpage.c:650
 #, c-format
@@ -3107,7 +3126,10 @@ msgid ""
 "No se pudieron importar estos planes:\n"
 "\n"
 "%s"
-msgstr "Não foi possível importar estes planos:\n\n%s"
+msgstr ""
+"Não foi possível importar estes planos:\n"
+"\n"
+"%s"
 
 #: src/planpage.c:659
 msgid "Importar planes de Ephemerides"
@@ -3134,7 +3156,9 @@ msgstr "_Importar"
 msgid ""
 "Los planes guardados en Ephemerides. Se pueden importar varios, siempre que "
 "sean para esta noche, la del %s."
-msgstr "Os planos guardados no Ephemerides. Podem ser importados vários, desde que sejam para esta noite, a de %s."
+msgstr ""
+"Os planos guardados no Ephemerides. Podem ser importados vários, desde que "
+"sejam para esta noite, a de %s."
 
 #: src/planpage.c:742
 #, c-format
@@ -3149,7 +3173,9 @@ msgstr "Não há nenhum guardado neste PC."
 msgid ""
 "Ninguno es para esta noche. Armá uno en Ephemerides con esa fecha, o importá "
 "un archivo."
-msgstr "Nenhum é para esta noite. Faça um no Ephemerides com essa data, ou importe um arquivo."
+msgstr ""
+"Nenhum é para esta noite. Faça um no Ephemerides com essa data, ou importe "
+"um arquivo."
 
 #: src/planpage.c:795
 #, c-format
@@ -3157,7 +3183,10 @@ msgid ""
 "¿Quitar de acá?%s\n"
 "\n"
 "En Ephemerides siguen guardados, y lo que ya enviaste a la bitácora queda."
-msgstr "Retirar daqui?%s\n\nContinuam guardados no Ephemerides, e o que já enviou ao diário fica."
+msgstr ""
+"Retirar daqui?%s\n"
+"\n"
+"Continuam guardados no Ephemerides, e o que já enviou ao diário fica."
 
 #: src/planpage.c:812
 msgid "_Importar planes…"
@@ -3261,7 +3290,7 @@ msgstr "Guardar também no diário ao fazer"
 msgid "Escribí qué hay que hacer y la hora, por ejemplo 20:35."
 msgstr "Escreva o que fazer e a hora, por exemplo 20:35."
 
-#: src/tasks.c:300 src/tasks.c:619
+#: src/tasks.c:300 src/tasks.c:627
 msgid "Posponer 10 minutos"
 msgstr "Adiar 10 minutos"
 
@@ -3374,70 +3403,70 @@ msgstr ""
 "Lembretes e tarefas: com o botão abaixo, ou clique direito no gráfico desta "
 "noite."
 
-#: src/tasks.c:511
+#: src/tasks.c:519
 msgid "Progreso de la noche"
 msgstr "Andamento da noite"
 
-#: src/tasks.c:512
+#: src/tasks.c:520
 msgid "Agregar a la noche…"
 msgstr "Acrescentar à noite…"
 
-#: src/tasks.c:574
+#: src/tasks.c:582
 #, c-format
 msgid "«%s» sigue abierta. ¿La cerramos? Se repasa lo pendiente y se sella."
 msgstr ""
 "«%s» continua aberto. Vamos fechá-lo? Revê-se o que ficou pendente e sela-se."
 
-#: src/tasks.c:575
+#: src/tasks.c:583
 msgid "Salió el Sol"
 msgstr "O Sol nasceu"
 
-#: src/tasks.c:577
+#: src/tasks.c:585
 msgid "Más tarde"
 msgstr "Mais tarde"
 
-#: src/tasks.c:615
+#: src/tasks.c:623
 #, c-format
 msgid "Es la hora: %s"
 msgstr "É a hora: %s"
 
-#: src/tasks.c:619
+#: src/tasks.c:627
 msgid "Cerrar el aviso"
 msgstr "Fechar o aviso"
 
-#: src/tasks.c:659
+#: src/tasks.c:668
 msgid "Cerrar la noche"
 msgstr "Encerrar a noite"
 
-#: src/tasks.c:660
+#: src/tasks.c:669
 msgid "Dejarla abierta"
 msgstr "Deixar aberto"
 
-#: src/tasks.c:660
+#: src/tasks.c:669
 msgid "Cerrar y sellar"
 msgstr "Encerrar e selar"
 
-#: src/tasks.c:681
+#: src/tasks.c:690
 msgid "No se hizo"
 msgstr "Não foi feita"
 
-#: src/tasks.c:682
+#: src/tasks.c:691
 msgid "Se hizo"
 msgstr "Foi feita"
 
-#: src/tasks.c:683
+#: src/tasks.c:692
 msgid "Pasarlo a la próxima noche, a la misma hora"
 msgstr "Passar para a próxima noite, à mesma hora"
 
-#: src/tasks.c:684
+#: src/tasks.c:693
 msgid "Quitarlo sin anotar nada"
 msgstr "Retirar sem anotar nada"
 
-#: src/tasks.c:694
+#: src/tasks.c:703
 msgid "Para terminar, si querés, cómo estuvo la noche:"
 msgstr "Para terminar, se quiser, como foi a noite:"
 
-#: src/tasks.c:704
+#: src/tasks.c:713
 msgid ""
 "Al sellarla, lo escrito ya no cambia. Después solo se le suman adendas, cada "
 "una con su fecha. No se puede deshacer."
@@ -3445,12 +3474,12 @@ msgstr ""
 "Depois de selado, o que está escrito não muda mais. Depois ele só recebe "
 "adendos, cada um com sua data. Não dá para desfazer."
 
-#: src/tasks.c:731
+#: src/tasks.c:740
 #, c-format
 msgid "Quedó sin hacer: %s."
 msgstr "Ficou sem fazer: %s."
 
-#: src/tasks.c:753
+#: src/tasks.c:762
 msgid "Noche cerrada: la bitácora quedó sellada."
 msgstr "Noite encerrada: o diário ficou selado."
 
@@ -3611,196 +3640,232 @@ msgstr "Previsão calculada com os dados das %s UTC, há %.0f h"
 msgid "Pronóstico calculado con los datos de las %s UTC, de hace %.0f días"
 msgstr "Previsão calculada com os dados das %s UTC, há %.0f dias"
 
-#: src/views.c:259 src/views.c:489
+#: src/views.c:304
 msgid "puesta"
 msgstr "pôr do sol"
 
-#: src/views.c:259 src/views.c:490
-msgid "salida"
-msgstr "nascer"
-
-#: src/views.c:395 src/views.c:563
-msgid "día"
-msgstr "dia"
-
-#: src/views.c:395
-msgid "noche"
-msgstr "noite"
-
-#: src/views.c:489 src/views.c:490 src/views.c:774
+#: src/views.c:304 src/views.c:994
 msgid "civil"
 msgstr "civil"
 
-#: src/views.c:489 src/views.c:490 src/views.c:774
+#: src/views.c:304 src/views.c:994
 msgid "náutico"
 msgstr "náutico"
 
-#: src/views.c:489 src/views.c:490 src/views.c:774
+#: src/views.c:304 src/views.c:994
 msgid "astronómico"
 msgstr "astronômico"
 
-#: src/views.c:515
+#: src/views.c:304
+msgid "salida"
+msgstr "nascer"
+
+#: src/views.c:317
+msgid "se pone la Luna"
+msgstr "põe-se a Lua"
+
+#: src/views.c:317
+msgid "sale la Luna"
+msgstr "nasce a Lua"
+
+#: src/views.c:439 src/views.c:600
+msgid "día"
+msgstr "dia"
+
+#: src/views.c:439
+msgid "noche"
+msgstr "noite"
+
+#: src/views.c:544
 msgid "sin pronóstico guardado"
 msgstr "sem previsão guardada"
 
-#: src/views.c:531
+#: src/views.c:560
 msgid "altas"
 msgstr "altas"
 
-#: src/views.c:531
+#: src/views.c:560
 msgid "medias"
 msgstr "médias"
 
-#: src/views.c:531
+#: src/views.c:560
 msgid "bajas"
 msgstr "baixas"
 
-#: src/views.c:540
+#: src/views.c:577
 msgid "seeing y su barra ±1σ"
 msgstr "seeing e sua barra ±1σ"
 
-#: src/views.c:541
+#: src/views.c:578
 msgid "altura de la Luna (derecha)"
 msgstr "altura da Lua (à direita)"
 
-#: src/views.c:542
+#: src/views.c:579
 msgid "el Sol y los crepúsculos"
 msgstr "o Sol e os crepúsculos"
 
-#: src/views.c:545 src/views.c:546
+#: src/views.c:582 src/views.c:583
 msgid "Nubes por capa:"
 msgstr "Nuvens por camada:"
 
-#: src/views.c:563
+#: src/views.c:600
 msgid "crepúsculo civil"
 msgstr "crepúsculo civil"
 
-#: src/views.c:563
+#: src/views.c:600
 msgid "crepúsculo náutico"
 msgstr "crepúsculo náutico"
 
-#: src/views.c:563
+#: src/views.c:600
 msgid "crepúsculo astronómico"
 msgstr "crepúsculo astronômico"
 
-#: src/views.c:563
+#: src/views.c:600
 msgid "noche cerrada"
 msgstr "noite fechada"
 
-#: src/views.c:576
+#: src/views.c:613
 #, c-format
 msgid " · seeing %.1f″"
 msgstr " · seeing %.1f″"
 
-#: src/views.c:577 src/views.c:952
+#: src/views.c:614 src/views.c:1173
 #, c-format
 msgid " · prob. de nublado %.0f %%"
 msgstr " · prob. de nublado %.0f %%"
 
-#: src/views.c:578
+#: src/views.c:615
 #, c-format
 msgid " · cubierto %d %% (bajas %d, medias %d, altas %d)"
 msgstr " · coberto %d %% (baixas %d, médias %d, altas %d)"
 
-#: src/views.c:580
+#: src/views.c:617
 #, c-format
 msgid " · Luna a %.0f°"
 msgstr " · Lua a %.0f°"
 
-#: src/views.c:581
+#: src/views.c:618
 #, c-format
 msgid " · viento %.0f km/h"
 msgstr " · vento %.0f km/h"
 
-#: src/views.c:583
+#: src/views.c:620
 msgid " · riesgo de rocío"
 msgstr " · risco de orvalho"
 
-#: src/views.c:699
+#: src/views.c:794
+msgid "cub. %"
+msgstr "cob. %"
+
+#: src/views.c:795
+msgid "b m a"
+msgstr "b m a"
+
+#: src/views.c:886
+msgid ""
+"Esta noche, un renglón por cada dato del pronóstico: el cielo; cuánto "
+"estaría cubierto (%); las nubes bajas, medias y altas; la temperatura; el "
+"viento; el seeing (″) y la transparencia (T), de verde, bueno, a rojo, malo; "
+"y una gota si puede haber rocío."
+msgstr "Esta noite, uma linha por dado da previsão: o céu; quanto estaria coberto (%); as nuvens baixas, médias e altas; a temperatura; o vento; o seeing (″) e a transparência (T), do verde, bom, ao vermelho, ruim; e uma gota se puder haver orvalho."
+
+#: src/views.c:902 src/views.c:1147
+msgid "Agregá un lugar para ver su pronóstico."
+msgstr "Adicione um local para ver a sua previsão."
+
+#: src/views.c:902
+msgid "Todavía no hay ninguno guardado de este lugar."
+msgstr "Ainda não há nenhum guardado deste lugar."
+
+#: src/views.c:903
+msgid "El último guardado no llega a esta noche: pedí uno nuevo."
+msgstr "A última guardada não chega a esta noite: peça uma nova."
+
+#: src/views.c:919
 msgid "Agregar un _lugar…"
 msgstr "Adicionar um _local…"
 
-#: src/views.c:709
+#: src/views.c:929
 msgid "La _bitácora de esta noche"
 msgstr "O _diário desta noite"
 
-#: src/views.c:710
+#: src/views.c:930
 msgid "Abre la que está en curso o empieza una nueva"
 msgstr "Abre o que está em curso ou começa um novo"
 
-#: src/views.c:713
+#: src/views.c:933
 msgid "_Cerrar la noche…"
 msgstr "_Encerrar a noite…"
 
-#: src/views.c:731
+#: src/views.c:951
 msgid "Hora"
 msgstr "Hora"
 
-#: src/views.c:731 src/views.c:841
+#: src/views.c:951 src/views.c:1061
 msgid "Seeing"
 msgstr "Seeing"
 
-#: src/views.c:731 src/views.c:841
+#: src/views.c:951 src/views.c:1061
 msgid "Prob. nublado"
 msgstr "Prob. nublado"
 
-#: src/views.c:731 src/views.c:841
+#: src/views.c:951 src/views.c:1061
 msgid "Cielo cubierto"
 msgstr "Céu coberto"
 
-#: src/views.c:731
+#: src/views.c:951
 msgid "Transp."
 msgstr "Transp."
 
-#: src/views.c:731
+#: src/views.c:951
 msgid "Viento"
 msgstr "Vento"
 
-#: src/views.c:732
+#: src/views.c:952
 msgid "Jet"
 msgstr "Jet"
 
-#: src/views.c:732
+#: src/views.c:952
 msgid "Temp."
 msgstr "Temp."
 
-#: src/views.c:732
+#: src/views.c:952
 msgid "Humedad"
 msgstr "Umidade"
 
-#: src/views.c:732
+#: src/views.c:952
 msgid "T − rocío"
 msgstr "T − orvalho"
 
-#: src/views.c:732
+#: src/views.c:952
 msgid "Lluvia"
 msgstr "Chuva"
 
 #. TRANSLATORS: nubes bajas, medias y altas
-#: src/views.c:788
+#: src/views.c:1008
 #, c-format
 msgid " <small>B %d M %d A %d</small>"
 msgstr " <small>B %d M %d A %d</small>"
 
-#: src/views.c:822
+#: src/views.c:1042
 #, c-format
 msgid "<b>Noche del %s</b>"
 msgstr "<b>Noite de %s</b>"
 
-#: src/views.c:822
+#: src/views.c:1042
 #, c-format
 msgid "<i>Día, %s</i>"
 msgstr "<i>Dia, %s</i>"
 
-#: src/views.c:841
+#: src/views.c:1061
 msgid "Fecha y hora (UTC)"
 msgstr "Data e hora (UTC)"
 
-#: src/views.c:841
+#: src/views.c:1061
 msgid "Noche"
 msgstr "Noite"
 
-#: src/views.c:886
+#: src/views.c:1106
 #, c-format
 msgid ""
 "%s: %d pronósticos guardados (se ven los últimos %d). Cada fila, la primera "
@@ -3809,7 +3874,7 @@ msgstr ""
 "%s: %d previsões salvas (mostram-se as últimas %d). Cada linha, a primeira "
 "noite dessa previsão."
 
-#: src/views.c:887
+#: src/views.c:1107
 #, c-format
 msgid ""
 "%s: %d pronóstico guardado. Cada fila, la primera noche de ese pronóstico."
@@ -3819,7 +3884,7 @@ msgstr[0] "%s: %d previsão salva. Cada linha, a primeira noite dessa previsão.
 msgstr[1] ""
 "%s: %d previsões salvas. Cada linha, a primeira noite dessa previsão."
 
-#: src/views.c:901
+#: src/views.c:1121
 #, c-format
 msgid ""
 "El Sol se pone %s · fin del crepúsculo civil %s, náutico %s · noche cerrada "
@@ -3832,11 +3897,11 @@ msgstr ""
 "Começa o crepúsculo náutico %s, civil %s · o Sol nasce às %s\n"
 "A Lua %s, %.0f %% iluminada: nasce às %s, se põe às %s"
 
-#: src/views.c:924
+#: src/views.c:1145
 msgid "Tu observatorio"
 msgstr "O seu observatório"
 
-#: src/views.c:925
+#: src/views.c:1146
 msgid ""
 "Agregá un lugar de observación para ver la noche: el Sol, la Luna, el seeing "
 "y las nubes."
@@ -3844,15 +3909,11 @@ msgstr ""
 "Adicione um local de observação para ver a noite: o Sol, a Lua, o seeing e "
 "as nuvens."
 
-#: src/views.c:926
-msgid "Agregá un lugar para ver su pronóstico."
-msgstr "Adicione um local para ver a sua previsão."
-
-#: src/views.c:927
+#: src/views.c:1148
 msgid "Agregá un lugar para empezar a guardar sus pronósticos."
 msgstr "Adicione um local para começar a guardar as suas previsões."
 
-#: src/views.c:929
+#: src/views.c:1150
 msgid ""
 "<b>Esta noche</b>\n"
 "<small>Sin lugares todavía</small>"
@@ -3860,25 +3921,25 @@ msgstr ""
 "<b>Esta noite</b>\n"
 "<small>Ainda sem locais</small>"
 
-#: src/views.c:937
+#: src/views.c:1158
 msgid "Todavía no hay ningún pronóstico guardado de este lugar."
 msgstr "Ainda não há nenhuma previsão salva deste local."
 
-#: src/views.c:941
+#: src/views.c:1162
 msgid "El pronóstico guardado ya terminó: pedí uno nuevo."
 msgstr "A previsão salva já terminou: peça uma nova."
 
-#: src/views.c:951
+#: src/views.c:1172
 #, c-format
 msgid " seeing %.1f″"
 msgstr " seeing %.1f″"
 
-#: src/views.c:953
+#: src/views.c:1174
 #, c-format
 msgid " · cubierto %.0f %%"
 msgstr " · coberto %.0f %%"
 
-#: src/views.c:959
+#: src/views.c:1180
 msgid ""
 "Datos: NOAA GFS, ECMWF, DWD ICON (modificados) y NASA VIIRS · seeing-model, "
 "Sculptor Astro Soft"
@@ -3886,7 +3947,7 @@ msgstr ""
 "Dados: NOAA GFS, ECMWF, DWD ICON (modificados) e NASA VIIRS · seeing-model, "
 "Sculptor Astro Soft"
 
-#: src/views.c:965
+#: src/views.c:1186
 #, c-format
 msgid ""
 "Punto de grilla a %.0f km%s. Seeing en el cenit a 500 nm con su barra ±1σ. "
@@ -3908,20 +3969,20 @@ msgstr ""
 "“Civil”, “náutico” e “astronômico” são os crepúsculos. As médias da noite "
 "são com o Sol abaixo de −12°.%s"
 
-#: src/views.c:969
+#: src/views.c:1190
 msgid ", en el mar: el seeing del suelo no representa este lugar"
 msgstr ", no mar: o seeing do solo não representa este local"
 
-#: src/views.c:970
+#: src/views.c:1191
 msgid " * Probabilidad sin calibrar."
 msgstr " * Probabilidade sem calibração."
 
-#: src/views.c:985
+#: src/views.c:1206
 #, c-format
 msgid "%.1f″ · prob. nublado %.0f %% · Luna %.0f %%"
 msgstr "%.1f″ · prob. nublado %.0f %% · Lua %.0f %%"
 
-#: src/views.c:986
+#: src/views.c:1207
 #, c-format
 msgid "sin pronóstico · Luna %.0f %%"
 msgstr "sem previsão · Lua %.0f %%"

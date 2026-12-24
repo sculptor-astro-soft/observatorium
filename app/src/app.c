@@ -404,7 +404,10 @@ static GtkWidget *build_right(App *a)
     a->btn_remove = button(a, _("_Quitar…"), G_CALLBACK(on_remove));
     gtk_box_pack_start(GTK_BOX(h), a->btn_edit, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(h), a->btn_remove, TRUE, TRUE, 0);
-    frame(v, _("El lugar"), (GtkWidget *[]){ a->place_label, a->btn_update, a->btn_default, h }, 4);
+    frame(v, _("El lugar"), (GtkWidget *[]){ a->place_label, a->btn_default, h }, 3);
+    a->fc_side_note = wrapped(216);
+    gtk_widget_set_no_show_all(a->fc_side_note, TRUE);
+    frame(v, _("El pronóstico de esta noche"), (GtkWidget *[]){ forecast_side(a), a->fc_side_note, a->btn_update }, 3);
     frame(v, _("El cielo"), &a->sky_label, 1);
     frame(v, _("El observador"), (GtkWidget *[]){ a->profile_label, button(a, _("E_quipo…"), G_CALLBACK(on_gear)) }, 2);
     return v;

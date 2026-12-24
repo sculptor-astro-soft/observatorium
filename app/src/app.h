@@ -25,7 +25,7 @@ typedef struct {
     GtkWidget *tonight, *tonight_label, *places_view, *apps_box;
     GtkListStore *places;
 
-    GtkWidget *home_title, *home_text, *home_graph, *home_close, *home_event, *home_foot, *home_empty, *home_full;
+    GtkWidget *home_title, *home_text, *home_graph, *home_close, *home_event, *fc_side, *fc_side_note, *home_foot, *home_empty, *home_full;
     GtkWidget *fc_title, *fc_next, *fc_graph, *fc_view, *fc_notes;
     GtkTreeStore *fc_rows;
     MapView *map;
@@ -75,6 +75,8 @@ GtkWidget *home_build(App *a);
 GtkWidget *forecast_build(App *a);
 GtkWidget *archive_build(App *a);
 void views_fill(App *a);
+GtkWidget *forecast_side(App *a);               /* el pronóstico de esta noche, para la derecha */
+void forecast_side_fill(App *a);
 GdkPixbuf *place_thumb(const SasSite *s, const Forecast *f, int night);   /* f NULL: sin pronóstico; night: en rojo */
 /* Los textos de una noche, sin marcas: los usa también la línea de comandos. Liberar con g_free. */
 char *night_text(const Forecast *f, const FcNight *n, const SasSite *s, int markup);

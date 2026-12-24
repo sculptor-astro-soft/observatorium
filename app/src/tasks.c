@@ -499,12 +499,20 @@ static gboolean fill_now(gpointer d)
     gtk_widget_show_all(a->tasks_box);
     GtkRequisition r;
     gtk_widget_size_request(a->tasks_box, &r);
-    gtk_widget_set_size_request(a->tasks_sw, -1, MIN(r.height + 2, MAX(136, a->win->allocation.height / 4)));     /* un cuarto de la ventana; después, con barra */
+    gtk_widget_set_size_request(a->tasks_sw, -1, MIN(r.height + 2, a->win->allocation.height < 840 ? 136 : 190));     /* después, con barra; en una pantalla baja, menos */
     return FALSE;
 }
 
 /* En un rato libre: la llaman también los propios renglones, que se rehacen. */
 void tasks_fill(App *a) { if (!pending) pending = g_idle_add(fill_now, a); }
+
+/* La ventana cambió de alto: si cruza el límite, la lista se acomoda. */
+static gboolean on_height(GtkWidget *w, GdkEventConfigure *e, App *a)
+{
+    static int tall = -1;
+    if ((e->height >= 840) != tall) { tall = e->height >= 840; tasks_fill(a); }
+    return FALSE;
+}
 
 GtkWidget *tasks_build(App *a)
 {
@@ -606,7 +614,7 @@ static gboolean tick(gpointer d)
     /* con un diálogo abierto los avisos esperan */
     if (gtk_grab_get_current()) return TRUE;
     static long long shown = -1;
-    if (now / 60000 != shown) { shown = now / 60000; plan_refresh(a); }
+    if (now / 60000 != shown) { shown = now / 60000; plan_refresh(a); forecast_side_fill(a); }
     for (int i = 0; i < a->tasks.n && !fired; i++) {
         Task *t = &a->tasks.t[i];
         if (t->told || t->done || t->time > now) continue;
@@ -639,6 +647,7 @@ void tasks_start(App *a)
 {
     tasks_load(&a->tasks, app_user_dir());
     tasks_fill(a);
+    g_signal_connect(a->win, "configure-event", G_CALLBACK(on_height), a);
     log_refresh(a);                             /* la bitácora se leyó antes: le faltan los pendientes */
     g_timeout_add(1000, tick, a);
 }

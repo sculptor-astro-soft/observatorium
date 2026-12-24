@@ -31,7 +31,10 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
   (para los flats), la noche cerrada (el Sol a −18°) y la Luna; la mediana del seeing con su barra, la probabilidad de
   nublado, cuánto cielo taparían las nubes, la transparencia y los avisos (atmósfera inestable, un solo modelo); el gráfico de la noche, de antes de la puesta a
   después de la salida del Sol: la curva del seeing sobre el color del cielo, la puesta, la salida y los tres crepúsculos
-  con su hora, la altura de la Luna y las nubes capa por capa, de oscuro sin nubes a blanco todo tapado. El Sol y la Luna se calculan sin conexión.
+  con su hora escrita en la propia raya, la altura de la Luna con su salida y su puesta, y las nubes capa por capa, de oscuro sin nubes a blanco todo tapado. El Sol y la Luna se calculan sin conexión.
+- **El pronóstico de esta noche**, a la derecha en todas las páginas, en una tabla como la de Ephemerides: el cielo, cuánto
+  estaría cubierto y por qué capas, temperatura, viento, seeing, transparencia y riesgo de rocío. Un renglón por dato, uno
+  cada tres horas. Al pasar el puntero por el gráfico se marca su renglón, y al revés.
 - **Recordatorios y tareas**: con el clic derecho en ese gráfico, a la hora elegida. Se ven en el gráfico y en **Progreso de
   la noche**, a la izquierda, y sobre el gráfico se lee el próximo evento y cuánto falta. [Más abajo](#los-recordatorios-las-tareas-y-el-cierre-de-la-noche).
 - **Agregar a la noche** (el botón de la izquierda, o la tecla +): una observación visual, con cámara planetaria, con cámara
