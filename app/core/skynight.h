@@ -11,7 +11,12 @@ double sn_moon_alt(double jd_utc, double lat, double lon);
 /* Fracción iluminada (0–1) y si crece (1) o mengua (0). */
 double sn_moon_phase(double jd_utc, int *waxing);
 
+/* Cuánta luz queda según la altura del Sol: los crepúsculos terminan a −6°, −12° y −18°. */
+typedef enum { SN_DAY, SN_CIVIL, SN_NAUTICAL, SN_ASTRO, SN_NIGHT } SnLight;
+SnLight sn_light(double sun_alt);
+
 typedef struct {
+    double civil[2], nautical[2];         /* el fin del crepúsculo de la tarde y el comienzo del de la mañana */
     double sunset, dusk, dawn, sunrise;   /* JD UTC; dusk y dawn: el Sol a −18°. NAN si no pasa esa noche */
     double moonrise, moonset;             /* entre un mediodía y el siguiente; NAN si no */
     double illum;                         /* a la medianoche solar */

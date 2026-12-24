@@ -180,12 +180,14 @@ static void overlay(MapView *m, cairo_t *cr, gpointer d)
         cairo_set_source_rgb(cr, 0.1, 0.1, 0.15);
         cairo_stroke(cr);
         PangoLayout *l = gtk_widget_create_pango_layout(mapview_widget(m), p->sites[i].name);
-        cairo_move_to(cr, x + 10, y - 9);
+        int tw, th;                 /* arriba del punto: al costado va el nombre de la ciudad */
+        pango_layout_get_pixel_size(l, &tw, &th);
+        cairo_move_to(cr, x - tw / 2.0, y - 12 - th);
         cairo_set_source_rgba(cr, 1, 1, 1, 0.85);
         pango_cairo_layout_path(cr, l);
         cairo_set_line_width(cr, 3);
         cairo_stroke(cr);
-        cairo_move_to(cr, x + 10, y - 9);
+        cairo_move_to(cr, x - tw / 2.0, y - 12 - th);
         cairo_set_source_rgb(cr, 0.1, 0.1, 0.15);
         pango_cairo_show_layout(cr, l);
         g_object_unref(l);

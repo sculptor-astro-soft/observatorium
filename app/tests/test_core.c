@@ -147,7 +147,13 @@ static void test_night(void)
     sn_night(sas_jd(2026, 12, 24, 2, 0, 0), lat, lon, &k);
     near("el Sol en el horizonte al ponerse", sn_sun_alt(k.sunset, lat, lon), -0.833, 1e-3);
     near("a −18° al cerrar la noche", sn_sun_alt(k.dusk, lat, lon), -18, 1e-3);
-    ok("en orden", k.sunset < k.dusk && k.dusk < k.dawn && k.dawn < k.sunrise);
+    ok("en orden", k.sunset < k.civil[0] && k.civil[0] < k.nautical[0] && k.nautical[0] < k.dusk && k.dusk < k.dawn &&
+       k.dawn < k.nautical[1] && k.nautical[1] < k.civil[1] && k.civil[1] < k.sunrise);
+    near("el crepúsculo náutico", sn_sun_alt(k.nautical[1], lat, lon), -12, 1e-3);
+    ok("la luz", sn_light(1) == SN_DAY && sn_light(-0.5) == SN_DAY && sn_light(-3) == SN_CIVIL && sn_light(-11.9) == SN_NAUTICAL &&
+       sn_light(-15) == SN_ASTRO && sn_light(-18.1) == SN_NIGHT);
+    /* las 21 h del 24 de diciembre en Montevideo: ya es de noche en la tabla, crepúsculo náutico */
+    ok("las 21 h de verano", sn_light(sn_sun_alt(sas_jd(2026, 12, 25, 0, 0, 0), -34.9, -56.16)) == SN_NAUTICAL);
     sn_night(sas_jd(2026, 12, 23, 18, 0, 0), lat, lon, &d);
     near("de tarde, la misma noche", d.sunset, k.sunset, 1e-6);
     sn_night(sas_jd(2026, 12, 24, 13, 0, 0), lat, lon, &d);

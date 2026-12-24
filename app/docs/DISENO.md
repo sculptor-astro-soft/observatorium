@@ -16,8 +16,12 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
   omisión), sin preguntar, no pedirlo.
 - **El perfil compartido es el de Android, versión 2** (`places`, `elev`, `tz` con nombre). Es un solo archivo para
   todas las apps: antes de cada cambio se vuelve a leer, por si otra app lo cambió.
-- **La ventana**: a la izquierda «Esta noche», los lugares y las apps; en el centro Portada, Pronóstico, Mapa y Archivo;
+- **La ventana**: a la izquierda «Esta noche», los lugares y las apps; en el centro Esta noche, Pronóstico, Mapa e Historial;
   a la derecha el lugar, su cielo y el observador. No se muestran pestañas de lo que todavía no está.
+- **La noche va de la puesta a la salida del Sol**, crepúsculos incluidos: ahí se toman los flats. Los gráficos llevan de
+  fondo el color del cielo según la altura del Sol, y la tabla lo dice hora por hora. Los promedios (seeing, nubes)
+  siguen siendo con el Sol a menos de −12°, el criterio del servicio (`dia` = 0).
+- **No se dice «corrida»**: es la jerga de los modelos. Se dice «pronóstico», con su fecha y hora.
 - **La noche lleva la fecha del atardecer**, aunque su primera hora de pronóstico caiga después de medianoche.
 - **El punto de grilla** se elige como en Observatory y con la altura (`eleccion_de_nodo` del mosaico).
 - **La hora** va a la derecha del menú, para que se vea en todas las páginas y también en visión nocturna: la local con su
@@ -44,6 +48,6 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
 | `src/net` | curl o wget, de a uno; el pedido del pronóstico |
 | `src/{app,views,skymap,launcher,dialogs}` | la ventana, las páginas, el mapa, las apps y los diálogos |
 | `src/clock` | la hora junto al menú y cómo poner en hora la PC |
-| `src/mapview` | el de Ephemerides, más `mapview_set_night` y un arreglo del zoom antes de mostrarse (llevar allá) |
+| `src/mapview` | el de Ephemerides, más `mapview_set_night`. La tierra se rellena con la misma costa que se dibuja: `tools/land_rings.py` cierra las costas de 1:10m en polígonos |
 
 `core/forecast` no toca la red ni GTK y tiene las pruebas. En la visión nocturna el mapa se invierte y se pasa a rojo.

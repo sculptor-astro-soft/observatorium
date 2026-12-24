@@ -3,9 +3,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Observatorium\n"
-"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/observatorium/"
-"issues\n"
-"POT-Creation-Date: 2026-12-23 20:27-0300\n"
+"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/observatorium/issues\n"
+"POT-Creation-Date: 2026-12-24 11:46-0300\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: Portuguese\n"
@@ -103,12 +102,11 @@ msgstr "Apoie o desenvolvimento"
 
 #: src/about.c:107
 msgid ""
-"Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te "
-"resulta útil, podés apoyar su desarrollo con una contribución voluntaria."
+"Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te resulta útil, podés "
+"apoyar su desarrollo con una contribución voluntaria."
 msgstr ""
-"É software livre (GPL v3 ou posterior): gratuito, e continuará sendo. Se for "
-"útil para você, pode apoiar o desenvolvimento com uma contribuição "
-"voluntária."
+"É software livre (GPL v3 ou posterior): gratuito, e continuará sendo. Se for útil para você, pode "
+"apoiar o desenvolvimento com uma contribuição voluntária."
 
 #: src/about.c:109
 msgid "Contribuir con PayPal"
@@ -223,11 +221,11 @@ msgstr "Não foi possível salvar o perfil compartilhado em %s."
 #: src/app.c:250
 #, c-format
 msgid ""
-"¿Quitar «%s» de tus lugares? Los comparten todas las apps de la suite. Los "
-"pronósticos guardados de ese lugar no se borran."
+"¿Quitar «%s» de tus lugares? Los comparten todas las apps de la suite. Los pronósticos guardados "
+"de ese lugar no se borran."
 msgstr ""
-"Remover «%s» dos seus locais? Todos os aplicativos da suíte os compartilham. "
-"As previsões salvas desse local não são apagadas."
+"Remover «%s» dos seus locais? Todos os aplicativos da suíte os compartilham. As previsões salvas "
+"desse local não são apagadas."
 
 #: src/app.c:346
 msgid "Lugares"
@@ -237,7 +235,7 @@ msgstr "Locais"
 msgid "Las apps de la suite"
 msgstr "Os aplicativos da suíte"
 
-#: src/app.c:363 src/app.c:390 src/views.c:356
+#: src/app.c:363 src/app.c:390 src/views.c:427
 msgid "_Pedir el pronóstico"
 msgstr "_Pedir a previsão"
 
@@ -310,12 +308,12 @@ msgid "_Salir"
 msgstr "_Sair"
 
 #: src/app.c:384
-msgid "_Portada"
-msgstr "_Início"
+msgid "Esta _noche"
+msgstr "Esta _noite"
 
 #: src/app.c:384
-msgid "La portada: la noche de tu lugar (1)"
-msgstr "Início: a noite do seu local (1)"
+msgid "La noche que viene en tu lugar (1)"
+msgstr "A noite que vem no seu local (1)"
 
 #: src/app.c:385
 msgid "P_ronóstico hora por hora"
@@ -334,8 +332,8 @@ msgid "El mapa de lugares y el brillo de cielo (3)"
 msgstr "O mapa de locais e o brilho do céu (3)"
 
 #: src/app.c:387
-msgid "_Archivo de pronósticos"
-msgstr "_Arquivo de previsões"
+msgid "_Historial de pronósticos"
+msgstr "_Histórico de previsões"
 
 #: src/app.c:387
 msgid "Los pronósticos guardados (4)"
@@ -405,9 +403,9 @@ msgstr "Visão noturna (V)"
 msgid "Pantalla _completa"
 msgstr "_Tela cheia"
 
-#: src/app.c:425
-msgid "Portada"
-msgstr "Início"
+#: src/app.c:425 src/views.c:647 src/views.c:696
+msgid "Esta noche"
+msgstr "Esta noite"
 
 #: src/app.c:426
 msgid "Pronóstico"
@@ -418,12 +416,11 @@ msgid "Mapa"
 msgstr "Mapa"
 
 #: src/app.c:428
-msgid "Archivo"
-msgstr "Arquivo"
+msgid "Historial"
+msgstr "Histórico"
 
 #: src/app.c:454
-msgid ""
-"No hay pantalla para abrir la ventana. Sin ventana: observatorium --help"
+msgid "No hay pantalla para abrir la ventana. Sin ventana: observatorium --help"
 msgstr "Não há tela para abrir a janela. Sem janela: observatorium --help"
 
 #: src/app.c:469
@@ -445,21 +442,17 @@ msgid ""
 "Uso: observatorium [opción]\n"
 "  (sin opciones)       abre la ventana\n"
 "  --places             los lugares del perfil compartido\n"
-"  --forecast [LUGAR]   el último pronóstico guardado (por omisión, el lugar "
-"por defecto)\n"
+"  --forecast [LUGAR]   el último pronóstico guardado (por omisión, el lugar por defecto)\n"
 "  --update             pide el pronóstico de todos los lugares y lo guarda\n"
-"  --clock              la hora y el desvío del reloj de la PC contra UTC, "
-"por NTP\n"
+"  --clock              la hora y el desvío del reloj de la PC contra UTC, por NTP\n"
 "  --version, --help\n"
 msgstr ""
 "Uso: observatorium [opção]\n"
 "  (sem opções)         abre a janela\n"
 "  --places             os locais do perfil compartilhado\n"
-"  --forecast [LOCAL]   a última previsão salva (o local padrão, se não for "
-"indicado)\n"
+"  --forecast [LOCAL]   a última previsão salva (o local padrão, se não for indicado)\n"
 "  --update             pede a previsão de todos os locais e a salva\n"
-"  --clock              a hora e o desvio do relógio do PC contra o UTC, por "
-"NTP\n"
+"  --clock              a hora e o desvio do relógio do PC contra o UTC, por NTP\n"
 "  --version, --help\n"
 
 #: src/cli.c:46 src/cli.c:67
@@ -490,10 +483,10 @@ msgstr "Ainda não há previsão salva de %s: observatorium --update\n"
 #: src/cli.c:78
 #, c-format
 msgid ""
-"%s · corrida %s UTC\n"
+"%s · pronóstico con los datos de las %s UTC\n"
 "%s\n"
 msgstr ""
-"%s · rodada %s UTC\n"
+"%s · previsão com os dados das %s UTC\n"
 "%s\n"
 
 #: src/cli.c:83
@@ -508,12 +501,8 @@ msgstr ""
 "%s\n"
 
 #: src/cli.c:98 src/clock.c:66 src/clock.c:108
-msgid ""
-"No contestó ningún servidor de hora: no hay conexión, o la red bloquea NTP "
-"(UDP 123)."
-msgstr ""
-"Nenhum servidor de hora respondeu: não há conexão, ou a rede bloqueia o NTP "
-"(UDP 123)."
+msgid "No contestó ningún servidor de hora: no hay conexión, o la red bloquea NTP (UDP 123)."
+msgstr "Nenhum servidor de hora respondeu: não há conexão, ou a rede bloqueia o NTP (UDP 123)."
 
 #: src/cli.c:100
 #, c-format
@@ -522,11 +511,8 @@ msgstr "O relógio do PC %s, por NTP (%s)\n"
 
 #: src/cli.c:104 src/clock.c:106
 msgid ""
-"El reloj de la PC está a más de medio segundo de UTC: conviene ponerlo en "
-"hora antes de medir."
-msgstr ""
-"O relógio do PC está a mais de meio segundo do UTC: convém acertá-lo antes "
-"de medir."
+"El reloj de la PC está a más de medio segundo de UTC: conviene ponerlo en hora antes de medir."
+msgstr "O relógio do PC está a mais de meio segundo do UTC: convém acertá-lo antes de medir."
 
 #: src/clock.c:32
 #, c-format
@@ -590,18 +576,12 @@ msgid "Reloj sin comprobar"
 msgstr "Relógio não verificado"
 
 #: src/clock.c:70
-msgid ""
-"Cambió la hora de la PC o pasaron 12 horas desde la última comprobación."
-msgstr ""
-"A hora do PC mudou, ou se passaram 12 horas desde a última verificação."
+msgid "Cambió la hora de la PC o pasaron 12 horas desde la última comprobación."
+msgstr "A hora do PC mudou, ou se passaram 12 horas desde a última verificação."
 
 #: src/clock.c:71
-msgid ""
-"«Comprobar» compara el reloj de esta PC con UTC. Consulta servidores de hora "
-"públicos (NTP)."
-msgstr ""
-"«Verificar» compara o relógio do PC com o UTC. Consulta servidores de hora "
-"públicos (NTP)."
+msgid "«Comprobar» compara el reloj de esta PC con UTC. Consulta servidores de hora públicos (NTP)."
+msgstr "«Verificar» compara o relógio do PC com o UTC. Consulta servidores de hora públicos (NTP)."
 
 #: src/clock.c:107
 msgid "Reloj comprobado."
@@ -621,13 +601,13 @@ msgstr "Em um console aberto como administrador:"
 
 #: src/clock.c:177
 msgid ""
-"O sin consola. En Windows 10 y 11: Configuración → Hora e idioma → Fecha y "
-"hora → Sincronizar ahora. En Windows 7 y 8: Panel de control → Fecha y hora "
-"→ Hora de Internet → Cambiar la configuración → Actualizar ahora."
+"O sin consola. En Windows 10 y 11: Configuración → Hora e idioma → Fecha y hora → Sincronizar "
+"ahora. En Windows 7 y 8: Panel de control → Fecha y hora → Hora de Internet → Cambiar la "
+"configuración → Actualizar ahora."
 msgstr ""
-"Ou sem console. No Windows 10 e 11: Configurações → Hora e idioma → Data e "
-"hora → Sincronizar agora. No Windows 7 e 8: Painel de Controle → Data e Hora "
-"→ Horário na Internet → Alterar configurações → Atualizar agora."
+"Ou sem console. No Windows 10 e 11: Configurações → Hora e idioma → Data e hora → Sincronizar "
+"agora. No Windows 7 e 8: Painel de Controle → Data e Hora → Horário na Internet → Alterar "
+"configurações → Atualizar agora."
 
 #: src/clock.c:181
 msgid "Que el sistema se ponga en hora solo, y ver si ya lo hace:"
@@ -635,11 +615,11 @@ msgstr "Deixar o sistema se acertar sozinho e ver se já faz isso:"
 
 #: src/clock.c:184
 msgid ""
-"En Slackware, como root: quitar el # de las líneas «server» de /etc/ntp.conf "
-"y arrancar el servicio, que queda también para los próximos inicios:"
+"En Slackware, como root: quitar el # de las líneas «server» de /etc/ntp.conf y arrancar el "
+"servicio, que queda también para los próximos inicios:"
 msgstr ""
-"No Slackware, como root: tirar o # das linhas «server» de /etc/ntp.conf e "
-"iniciar o serviço, que fica também para as próximas inicializações:"
+"No Slackware, como root: tirar o # das linhas «server» de /etc/ntp.conf e iniciar o serviço, que "
+"fica também para as próximas inicializações:"
 
 #: src/clock.c:187
 msgid "Si el sistema usa chrony, corregir ahora y ver cómo quedó:"
@@ -686,24 +666,16 @@ msgid "Altura (m):"
 msgstr "Altitude (m):"
 
 #: src/dialogs.c:162
-msgid ""
-"Sirve para elegir el punto de grilla del pronóstico, sobre todo en zonas con "
-"relieve"
-msgstr ""
-"Serve para escolher o ponto de grade da previsão, sobretudo em áreas de "
-"relevo"
+msgid "Sirve para elegir el punto de grilla del pronóstico, sobre todo en zonas con relieve"
+msgstr "Serve para escolher o ponto de grade da previsão, sobretudo em áreas de relevo"
 
 #: src/dialogs.c:163
 msgid "Huso horario:"
 msgstr "Fuso horário:"
 
 #: src/dialogs.c:164
-msgid ""
-"America/Montevideo, Europe/Madrid… o la diferencia con UTC (-3). Vacío: la "
-"hora del sistema"
-msgstr ""
-"America/Montevideo, Europe/Madrid… ou a diferença para UTC (-3). Vazio: a "
-"hora do sistema"
+msgid "America/Montevideo, Europe/Madrid… o la diferencia con UTC (-3). Vacío: la hora del sistema"
+msgstr "America/Montevideo, Europe/Madrid… ou a diferença para UTC (-3). Vazio: a hora do sistema"
 
 #: src/dialogs.c:165
 msgid "Clase de Bortle:"
@@ -726,12 +698,9 @@ msgid "El lugar por _defecto"
 msgstr "O local pa_drão"
 
 #: src/dialogs.c:192
-msgid ""
-"Elegí la ubicación: un clic en el mapa, o la latitud (−90 a 90) y la "
-"longitud (−180 a 180)."
+msgid "Elegí la ubicación: un clic en el mapa, o la latitud (−90 a 90) y la longitud (−180 a 180)."
 msgstr ""
-"Escolha a localização: um clique no mapa, ou a latitude (−90 a 90) e a "
-"longitude (−180 a 180)."
+"Escolha a localização: um clique no mapa, ou a latitude (−90 a 90) e a longitude (−180 a 180)."
 
 #: src/dialogs.c:196
 msgid "Revisá la altura, en metros."
@@ -739,19 +708,13 @@ msgstr "Verifique a altitude, em metros."
 
 #: src/dialogs.c:199
 msgid ""
-"No reconozco ese huso horario. Se escribe como America/Montevideo, o la "
-"diferencia con UTC: -3."
+"No reconozco ese huso horario. Se escribe como America/Montevideo, o la diferencia con UTC: -3."
 msgstr ""
-"Não reconheço esse fuso horário. Escreva como America/Montevideo, ou a "
-"diferença para UTC: -3."
+"Não reconheço esse fuso horário. Escreva como America/Montevideo, ou a diferença para UTC: -3."
 
 #: src/dialogs.c:203
-msgid ""
-"Revisá el cielo: Bortle de 1 a 9, SQM de 10 a 23 y magnitud límite de 0,1 a "
-"9."
-msgstr ""
-"Verifique o céu: Bortle de 1 a 9, SQM de 10 a 23 e magnitude limite de 0,1 a "
-"9."
+msgid "Revisá el cielo: Bortle de 1 a 9, SQM de 10 a 23 y magnitud límite de 0,1 a 9."
+msgstr "Verifique o céu: Bortle de 1 a 9, SQM de 10 a 23 e magnitude limite de 0,1 a 9."
 
 #: src/dialogs.c:217
 #, c-format
@@ -833,8 +796,7 @@ msgstr "É preciso um nome, e os números devem ser positivos."
 #: src/dialogs.c:363
 #, c-format
 msgid "¿Quitar «%s» del equipo? Lo comparten todas las apps de la suite."
-msgstr ""
-"Remover «%s» do equipamento? Todos os aplicativos da suíte o compartilham."
+msgstr "Remover «%s» do equipamento? Todos os aplicativos da suíte o compartilham."
 
 #: src/dialogs.c:378 src/dialogs.c:531
 msgid "Observador y equipo"
@@ -888,15 +850,11 @@ msgstr "Substituir"
 msgid ""
 "Ese perfil tiene %d lugares y %d equipos (observador: %s).\n"
 "\n"
-"¿Reemplazar el tuyo, que tiene %d lugares y %d equipos? Lo comparten todas "
-"las apps de la suite. El actual queda guardado al lado, como profile.json."
-"anterior."
+"¿Reemplazar el tuyo, que tiene %d lugares y %d equipos? Lo comparten todas las apps de la suite. El actual queda guardado al lado, como profile.json.anterior."
 msgstr ""
 "Esse perfil tem %d locais e %d equipamentos (observador: %s).\n"
 "\n"
-"Substituir o seu, que tem %d locais e %d equipamentos? Todos os aplicativos "
-"da suíte o compartilham. O atual fica guardado ao lado, como profile.json."
-"anterior."
+"Substituir o seu, que tem %d locais e %d equipamentos? Todos os aplicativos da suíte o compartilham. O atual fica guardado ao lado, como profile.json.anterior."
 
 #: src/dialogs.c:457
 #, c-format
@@ -905,13 +863,11 @@ msgstr "Perfil importado: %d locais e %d equipamentos"
 
 #: src/dialogs.c:464
 msgid ""
-"Se piden a sculptor-astro.net el último ciclo y, por cada lugar, el mosaico "
-"de 1° (unos 100 km) donde está. No van ni las coordenadas exactas ni ningún "
-"identificador."
+"Se piden a sculptor-astro.net el último ciclo y, por cada lugar, el mosaico de 1° (unos 100 km) "
+"donde está. No van ni las coordenadas exactas ni ningún identificador."
 msgstr ""
-"Pede-se a sculptor-astro.net a última rodada e, para cada local, o mosaico "
-"de 1° (uns 100 km) onde ele está. Não são enviadas as coordenadas exatas nem "
-"qualquer identificador."
+"Pede-se a sculptor-astro.net a última rodada e, para cada local, o mosaico de 1° (uns 100 km) onde"
+" ele está. Não são enviadas as coordenadas exatas nem qualquer identificador."
 
 #: src/dialogs.c:470
 msgid "¿Pedir el pronóstico de tus lugares?"
@@ -919,11 +875,8 @@ msgstr "Pedir a previsão dos seus locais?"
 
 #: src/dialogs.c:472
 msgid ""
-"Cada pronóstico queda guardado en esta computadora, para compararlo después "
-"con lo que midas."
-msgstr ""
-"Cada previsão fica salva neste computador, para compará-la depois com o que "
-"você medir."
+"Cada pronóstico queda guardado en esta computadora, para compararlo después con lo que midas."
+msgstr "Cada previsão fica salva neste computador, para compará-la depois com o que você medir."
 
 #: src/dialogs.c:473
 msgid "_Recordar la respuesta"
@@ -963,12 +916,11 @@ msgstr "Verificar o relógio do PC ao abrir"
 
 #: src/dialogs.c:505
 msgid ""
-"Se le pregunta la hora a servidores NTP públicos (Google, Cloudflare, pool."
-"ntp.org, Microsoft), que ven la dirección de Internet de la PC, como con "
-"cualquier consulta."
+"Se le pregunta la hora a servidores NTP públicos (Google, Cloudflare, pool.ntp.org, Microsoft), "
+"que ven la dirección de Internet de la PC, como con cualquier consulta."
 msgstr ""
-"A hora é pedida a servidores NTP públicos (Google, Cloudflare, pool.ntp.org, "
-"Microsoft), que veem o endereço de Internet do PC, como em qualquer consulta."
+"A hora é pedida a servidores NTP públicos (Google, Cloudflare, pool.ntp.org, Microsoft), que veem "
+"o endereço de Internet do PC, como em qualquer consulta."
 
 #: src/dialogs.c:509 src/i18n.c:134
 msgid "Idioma:"
@@ -983,8 +935,8 @@ msgid "Mostrar la presentación al iniciar"
 msgstr "Mostrar a apresentação ao iniciar"
 
 #: src/dialogs.c:530
-msgid "Portada, pronóstico, mapa y archivo"
-msgstr "Início, previsão, mapa e arquivo"
+msgid "Esta noche, pronóstico, mapa e historial"
+msgstr "Esta noite, previsão, mapa e histórico"
 
 #: src/dialogs.c:530
 msgid "Pedir el pronóstico"
@@ -1016,41 +968,28 @@ msgstr "Teclas"
 
 #: src/dialogs.c:550
 msgid ""
-"Lugares de observación, pronóstico del seeing y del tiempo, brillo de cielo "
-"y las apps de la suite, en un solo lugar.\n"
+"Lugares de observación, pronóstico del seeing y del tiempo, brillo de cielo y las apps de la suite, en un solo lugar.\n"
 "\n"
-"Pronóstico: seeing-model, con datos de NOAA GFS, ECMWF (CC BY 4.0) y DWD "
-"ICON (CC BY 4.0), modificados; método de Ye 2011 y Trinquet y Vernin 2006. "
-"Brillo de cielo: NASA VIIRS Black Marble. Bortle: Martínez-Ledesma et al. "
-"2019. El Sol y la Luna: Meeus, Astronomical Algorithms. Mapa: Natural Earth."
+"Pronóstico: seeing-model, con datos de NOAA GFS, ECMWF (CC BY 4.0) y DWD ICON (CC BY 4.0), modificados; método de Ye 2011 y Trinquet y Vernin 2006. Brillo de cielo: NASA VIIRS Black Marble. Bortle: Martínez-Ledesma et al. 2019. El Sol y la Luna: Meeus, Astronomical Algorithms. Mapa: Natural Earth."
 msgstr ""
-"Locais de observação, previsão do seeing e do tempo, brilho do céu e os "
-"aplicativos da suíte, em um só lugar.\n"
+"Locais de observação, previsão do seeing e do tempo, brilho do céu e os aplicativos da suíte, em um só lugar.\n"
 "\n"
-"Previsão: seeing-model, com dados modificados de NOAA GFS, ECMWF (CC BY 4.0) "
-"e DWD ICON (CC BY 4.0); método de Ye 2011 e Trinquet e Vernin 2006. Brilho "
-"do céu: NASA VIIRS Black Marble. Bortle: Martínez-Ledesma et al. 2019. O Sol "
-"e a Lua: Meeus, Astronomical Algorithms. Mapa: Natural Earth."
+"Previsão: seeing-model, com dados modificados de NOAA GFS, ECMWF (CC BY 4.0) e DWD ICON (CC BY 4.0); método de Ye 2011 e Trinquet e Vernin 2006. Brilho do céu: NASA VIIRS Black Marble. Bortle: Martínez-Ledesma et al. 2019. O Sol e a Lua: Meeus, Astronomical Algorithms. Mapa: Natural Earth."
 
 #: src/i18n.c:101
 msgid "Automático (el del sistema)"
 msgstr "Automático (o do sistema)"
 
 #: src/i18n.c:104
-msgid ""
-"El idioma de todas las aplicaciones de Sculptor Astro Soft. Se aplica al "
-"volver a abrirlas."
+msgid "El idioma de todas las aplicaciones de Sculptor Astro Soft. Se aplica al volver a abrirlas."
 msgstr ""
-"O idioma de todos os aplicativos da Sculptor Astro Soft. Vale a partir da "
-"próxima vez que forem abertos."
+"O idioma de todos os aplicativos da Sculptor Astro Soft. Vale a partir da próxima vez que forem "
+"abertos."
 
 #: src/i18n.c:111
-msgid ""
-"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro "
-"Soft."
+msgid "El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro Soft."
 msgstr ""
-"O novo idioma aparecerá na próxima vez que os aplicativos da Sculptor Astro "
-"Soft forem abertos."
+"O novo idioma aparecerá na próxima vez que os aplicativos da Sculptor Astro Soft forem abertos."
 
 #: src/i18n.c:129
 msgid "Idioma"
@@ -1107,11 +1046,11 @@ msgstr "%s não está instalado"
 
 #: src/launcher.c:63
 msgid ""
-"Está en el instalador de la suite Observatorium: volvé a abrirlo y marcala. "
-"Su página tiene la descarga."
+"Está en el instalador de la suite Observatorium: volvé a abrirlo y marcala. Su página tiene la "
+"descarga."
 msgstr ""
-"Está no instalador da suíte Observatorium: abra-o de novo e marque-o. A "
-"página dele tem o download."
+"Está no instalador da suíte Observatorium: abra-o de novo e marque-o. A página dele tem o "
+"download."
 
 #: src/launcher.c:66
 #, c-format
@@ -1146,11 +1085,11 @@ msgstr "Não foi possível abrir %s: %s"
 msgid "Instalar"
 msgstr "Instalar"
 
-#: src/mapview.c:556
+#: src/mapview.c:626
 msgid "Rueda o + y −: zoom · arrastrar: mover · clic: poner el pin"
 msgstr "Roda ou + e −: zoom · arrastar: mover · clique: pôr o alfinete"
 
-#: src/mapview.c:630
+#: src/mapview.c:700
 #, c-format
 msgid "cerca de %s"
 msgstr "perto de %s"
@@ -1165,35 +1104,35 @@ msgstr "Para a camada de brilho, peça primeiro a previsão."
 
 #: src/skymap.c:103
 msgid ""
-"Brillo del cielo en el cenit, de más oscuro (azul) a más claro (rojo). "
-"Provisorio: calibrado solo en Uruguay."
+"Brillo del cielo en el cenit, de más oscuro (azul) a más claro (rojo). Provisorio: calibrado solo "
+"en Uruguay."
 msgstr ""
-"Brilho do céu no zênite, do mais escuro (azul) ao mais claro (vermelho). "
-"Provisório: calibrado só no Uruguai."
+"Brilho do céu no zênite, do mais escuro (azul) ao mais claro (vermelho). Provisório: calibrado só "
+"no Uruguai."
 
-#: src/skymap.c:213
+#: src/skymap.c:215
 #, c-format
 msgid "%.3f°, %.3f° · %.1f mag/arcsec² · Bortle %s"
 msgstr "%.3f°, %.3f° · %.1f mag/arcsec² · Bortle %s"
 
-#: src/skymap.c:216
+#: src/skymap.c:218
 #, c-format
 msgid "%.3f°, %.3f° · «Agregar acá» lo suma a tus lugares"
 msgstr "%.3f°, %.3f° · «Adicionar aqui» o soma aos seus locais"
 
-#: src/skymap.c:223
+#: src/skymap.c:225
 msgid "Primero marcá un punto en el mapa con un clic."
 msgstr "Primeiro marque um ponto no mapa com um clique."
 
-#: src/skymap.c:239
+#: src/skymap.c:241
 msgid "_Brillo de cielo"
 msgstr "_Brilho do céu"
 
-#: src/skymap.c:240
+#: src/skymap.c:242
 msgid "Pide al servidor los mosaicos de 1° que se ven en el mapa"
 msgstr "Pede ao servidor os mosaicos de 1° visíveis no mapa"
 
-#: src/skymap.c:241
+#: src/skymap.c:243
 msgid "_Agregar acá…"
 msgstr "_Adicionar aqui…"
 
@@ -1304,14 +1243,12 @@ msgid ": pueden crecer nubes de tormenta\n"
 msgstr ": podem crescer nuvens de tempestade\n"
 
 #: src/views.c:55
-msgid ""
-"Hay horas con un solo modelo: no es más certeza, no hay con qué comparar\n"
-msgstr ""
-"Há horas com um só modelo: não é mais certeza, não há com que comparar\n"
+msgid "Hay horas con un solo modelo: no es más certeza, no hay con qué comparar\n"
+msgstr "Há horas com um só modelo: não é mais certeza, não há com que comparar\n"
 
 #: src/views.c:63
-msgid "Sin dato de brillo de cielo"
-msgstr "Sem dado de brilho do céu"
+msgid "El pronóstico no trae el brillo de cielo de este lugar"
+msgstr "A previsão não traz o brilho do céu deste local"
 
 #: src/views.c:66
 #, c-format
@@ -1360,167 +1297,199 @@ msgstr " (provisório)"
 
 #: src/views.c:80
 #, c-format
-msgid "Corrida de las %s UTC, de hace %.0f h"
-msgstr "Rodada de %s UTC, há %.0f h"
+msgid "Pronóstico calculado con los datos de las %s UTC, de hace %.0f h"
+msgstr "Previsão calculada com os dados das %s UTC, há %.0f h"
 
 #: src/views.c:81
 #, c-format
-msgid "Corrida de las %s UTC, de hace %.0f días"
-msgstr "Rodada de %s UTC, há %.0f dias"
+msgid "Pronóstico calculado con los datos de las %s UTC, de hace %.0f días"
+msgstr "Previsão calculada com os dados das %s UTC, há %.0f dias"
 
-#: src/views.c:273
+#: src/views.c:226 src/views.c:317
+msgid "día"
+msgstr "dia"
+
+#: src/views.c:226
+msgid "noche"
+msgstr "noite"
+
+#: src/views.c:305
 msgid "nubes"
 msgstr "nuvens"
 
-#: src/views.c:289
+#: src/views.c:317
+msgid "crepúsculo civil"
+msgstr "crepúsculo civil"
+
+#: src/views.c:317
+msgid "crepúsculo náutico"
+msgstr "crepúsculo náutico"
+
+#: src/views.c:317
+msgid "crepúsculo astronómico"
+msgstr "crepúsculo astronômico"
+
+#: src/views.c:317
+msgid "noche cerrada"
+msgstr "noite fechada"
+
+#: src/views.c:330
 #, c-format
 msgid " · seeing %.1f″"
 msgstr " · seeing %.1f″"
 
-#: src/views.c:290
+#: src/views.c:331
 #, c-format
 msgid " · despejado %.0f %%"
 msgstr " · limpo %.0f %%"
 
-#: src/views.c:291
+#: src/views.c:332
 #, c-format
 msgid " · nubes bajas %d, medias %d, altas %d %%"
 msgstr " · nuvens baixas %d, médias %d, altas %d %%"
 
-#: src/views.c:292
+#: src/views.c:333
 #, c-format
 msgid " · viento %.0f km/h"
 msgstr " · vento %.0f km/h"
 
-#: src/views.c:294
+#: src/views.c:335
 msgid " · riesgo de rocío"
 msgstr " · risco de orvalho"
 
-#: src/views.c:356
+#: src/views.c:427
 msgid "Agregar un _lugar…"
 msgstr "Adicionar um _local…"
 
-#: src/views.c:379
+#: src/views.c:450
 msgid "Hora"
 msgstr "Hora"
 
-#: src/views.c:379 src/views.c:474
+#: src/views.c:450 src/views.c:554
 msgid "Seeing"
 msgstr "Seeing"
 
-#: src/views.c:379 src/views.c:474
+#: src/views.c:450 src/views.c:554
 msgid "Despejado"
 msgstr "Limpo"
 
-#: src/views.c:379
+#: src/views.c:450
 msgid "Nubes B/M/A"
 msgstr "Nuvens B/M/A"
 
-#: src/views.c:379
+#: src/views.c:450
 msgid "Transp."
 msgstr "Transp."
 
-#: src/views.c:379
+#: src/views.c:450
 msgid "Viento"
 msgstr "Vento"
 
-#: src/views.c:380
+#: src/views.c:451
 msgid "Jet"
 msgstr "Jet"
 
-#: src/views.c:380
+#: src/views.c:451
 msgid "Temp."
 msgstr "Temp."
 
-#: src/views.c:380
+#: src/views.c:451
 msgid "Humedad"
 msgstr "Umidade"
 
-#: src/views.c:380
+#: src/views.c:451
 msgid "T − rocío"
 msgstr "T − orvalho"
 
-#: src/views.c:380
+#: src/views.c:451
 msgid "Lluvia"
 msgstr "Chuva"
 
-#: src/views.c:455
+#: src/views.c:491
+msgid "civil"
+msgstr "civil"
+
+#: src/views.c:491
+msgid "náutico"
+msgstr "náutico"
+
+#: src/views.c:491
+msgid "astronómico"
+msgstr "astronômico"
+
+#: src/views.c:535
 #, c-format
 msgid "<b>Noche del %s</b>"
 msgstr "<b>Noite de %s</b>"
 
-#: src/views.c:455
+#: src/views.c:535
 #, c-format
 msgid "<i>Día, %s</i>"
 msgstr "<i>Dia, %s</i>"
 
-#: src/views.c:474
-msgid "Corrida (UTC)"
-msgstr "Rodada (UTC)"
+#: src/views.c:554
+msgid "Fecha y hora (UTC)"
+msgstr "Data e hora (UTC)"
 
-#: src/views.c:474
+#: src/views.c:554
 msgid "Noche"
 msgstr "Noite"
 
-#: src/views.c:474
+#: src/views.c:554
 msgid "Nubes"
 msgstr "Nuvens"
 
-#: src/views.c:519
+#: src/views.c:599
 #, c-format
 msgid ""
-"%s: %d pronósticos guardados (se ven los últimos %d). Cada fila, la primera "
-"noche de esa corrida."
+"%s: %d pronósticos guardados (se ven los últimos %d). Cada fila, la primera noche de ese "
+"pronóstico."
 msgstr ""
-"%s: %d previsões salvas (mostram-se as últimas %d). Cada linha, a primeira "
-"noite dessa rodada."
+"%s: %d previsões salvas (mostram-se as últimas %d). Cada linha, a primeira noite dessa previsão."
 
-#: src/views.c:520
+#: src/views.c:600
 #, c-format
-msgid "%s: %d pronóstico guardado. Cada fila, la primera noche de esa corrida."
-msgid_plural ""
-"%s: %d pronósticos guardados. Cada fila, la primera noche de esa corrida."
-msgstr[0] "%s: %d previsão salva. Cada linha, a primeira noite dessa rodada."
-msgstr[1] "%s: %d previsões salvas. Cada linha, a primeira noite dessa rodada."
+msgid "%s: %d pronóstico guardado. Cada fila, la primera noche de ese pronóstico."
+msgid_plural "%s: %d pronósticos guardados. Cada fila, la primera noche de ese pronóstico."
+msgstr[0] "%s: %d previsão salva. Cada linha, a primeira noite dessa previsão."
+msgstr[1] "%s: %d previsões salvas. Cada linha, a primeira noite dessa previsão."
 
-#: src/views.c:538
+#: src/views.c:614
 #, c-format
 msgid ""
-"El Sol se pone %s y sale %s · noche cerrada de %s a %s\n"
+"El Sol se pone %s · fin del crepúsculo civil %s, náutico %s · noche cerrada de %s a %s\n"
+"Empieza el crepúsculo náutico %s, civil %s · sale el Sol %s\n"
 "La Luna %s, %.0f %% iluminada: sale %s, se pone %s"
 msgstr ""
-"O Sol se põe às %s e nasce às %s · noite fechada das %s às %s\n"
+"O Sol se põe às %s · fim do crepúsculo civil %s, náutico %s · noite fechada das %s às %s\n"
+"Começa o crepúsculo náutico %s, civil %s · o Sol nasce às %s\n"
 "A Lua %s, %.0f %% iluminada: nasce às %s, se põe às %s"
 
-#: src/views.c:539
+#: src/views.c:616
 msgid "creciente"
 msgstr "crescente"
 
-#: src/views.c:539
+#: src/views.c:616
 msgid "menguante"
 msgstr "minguante"
 
-#: src/views.c:560
+#: src/views.c:637
 msgid "Tu observatorio"
 msgstr "O seu observatório"
 
-#: src/views.c:561
-msgid ""
-"Agregá un lugar de observación para ver la noche: el Sol, la Luna, el seeing "
-"y las nubes."
-msgstr ""
-"Adicione um local de observação para ver a noite: o Sol, a Lua, o seeing e "
-"as nuvens."
+#: src/views.c:638
+msgid "Agregá un lugar de observación para ver la noche: el Sol, la Luna, el seeing y las nubes."
+msgstr "Adicione um local de observação para ver a noite: o Sol, a Lua, o seeing e as nuvens."
 
-#: src/views.c:562
+#: src/views.c:639
 msgid "Agregá un lugar para ver su pronóstico."
 msgstr "Adicione um local para ver a sua previsão."
 
-#: src/views.c:563
+#: src/views.c:640
 msgid "Agregá un lugar para empezar a guardar sus pronósticos."
 msgstr "Adicione um local para começar a guardar as suas previsões."
 
-#: src/views.c:565
+#: src/views.c:642
 msgid ""
 "<b>Esta noche</b>\n"
 "<small>Sin lugares todavía</small>"
@@ -1528,59 +1497,55 @@ msgstr ""
 "<b>Esta noite</b>\n"
 "<small>Ainda sem locais</small>"
 
-#: src/views.c:570 src/views.c:619
-msgid "Esta noche"
-msgstr "Esta noite"
-
-#: src/views.c:573
+#: src/views.c:650
 msgid "Todavía no hay ningún pronóstico guardado de este lugar."
 msgstr "Ainda não há nenhuma previsão salva deste local."
 
-#: src/views.c:577
+#: src/views.c:654
 msgid "El pronóstico guardado ya terminó: pedí uno nuevo."
 msgstr "A previsão salva já terminou: peça uma nova."
 
-#: src/views.c:587
+#: src/views.c:664
 #, c-format
 msgid " seeing %.1f″"
 msgstr " seeing %.1f″"
 
-#: src/views.c:588
+#: src/views.c:665
 #, c-format
 msgid ", nubes %.0f %%"
 msgstr ", nuvens %.0f %%"
 
-#: src/views.c:594
+#: src/views.c:671
 msgid ""
-"Datos: NOAA GFS, ECMWF, DWD ICON (modificados) y NASA VIIRS · seeing-model, "
-"Sculptor Astro Soft"
+"Datos: NOAA GFS, ECMWF, DWD ICON (modificados) y NASA VIIRS · seeing-model, Sculptor Astro Soft"
 msgstr ""
-"Dados: NOAA GFS, ECMWF, DWD ICON (modificados) e NASA VIIRS · seeing-model, "
-"Sculptor Astro Soft"
+"Dados: NOAA GFS, ECMWF, DWD ICON (modificados) e NASA VIIRS · seeing-model, Sculptor Astro Soft"
 
-#: src/views.c:600
+#: src/views.c:677
 #, c-format
 msgid ""
-"Punto de grilla a %.0f km%s. Seeing en el cenit a 500 nm con su barra ±1σ. "
-"Transparencia de 1 (la mejor) a 8.%s"
+"Punto de grilla a %.0f km%s. Seeing en el cenit a 500 nm con su barra ±1σ. Transparencia de 1 (la "
+"mejor) a 8. «Civil», «náutico» y «astronómico» son los crepúsculos. Los promedios de la noche son "
+"con el Sol a menos de −12°.%s"
 msgstr ""
-"Ponto de grade a %.0f km%s. Seeing no zênite a 500 nm com sua barra ±1σ. "
-"Transparência de 1 (a melhor) a 8.%s"
+"Ponto de grade a %.0f km%s. Seeing no zênite a 500 nm com sua barra ±1σ. Transparência de 1 (a "
+"melhor) a 8. «Civil», «náutico» e «astronômico» são os crepúsculos. As médias da noite são com o "
+"Sol abaixo de −12°.%s"
 
-#: src/views.c:601
+#: src/views.c:678
 msgid ", en el mar: el seeing del suelo no representa este lugar"
 msgstr ", no mar: o seeing do solo não representa este local"
 
-#: src/views.c:602
+#: src/views.c:679
 msgid " * Probabilidad sin calibrar."
 msgstr " * Probabilidade sem calibração."
 
-#: src/views.c:617
+#: src/views.c:694
 #, c-format
 msgid "seeing %.1f″ · nubes %.0f %% · Luna %.0f %%"
 msgstr "seeing %.1f″ · nuvens %.0f %% · Lua %.0f %%"
 
-#: src/views.c:618
+#: src/views.c:695
 #, c-format
 msgid "sin pronóstico · Luna %.0f %%"
 msgstr "sem previsão · Lua %.0f %%"
