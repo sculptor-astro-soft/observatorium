@@ -19,7 +19,8 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
 - **La ventana**: a la izquierda «Esta noche», los lugares y las apps; en el centro Esta noche, Pronóstico, Mapa, Historial, Bitácora y Listas;
   a la derecha el lugar, su cielo y el observador. No se muestran pestañas de lo que todavía no está.
 - **La noche va de la puesta a la salida del Sol**, crepúsculos incluidos: ahí se toman los flats. Los gráficos llevan de
-  fondo el color del cielo según la altura del Sol, y la tabla lo dice hora por hora. Los promedios (seeing, nubes)
+  fondo el color del cielo según la altura del Sol (celeste de día, casi negro de noche, los tonos del medio en los
+  crepúsculos), y la tabla lo dice hora por hora. Los promedios (seeing, nubes)
   siguen siendo con el Sol a menos de −12°, el criterio del servicio (`dia` = 0).
 - **Nubes: dos números que no se mezclan** (pedido el 24-dic-2026). «Probabilidad de nublado» = 1 − `despejado_prob`, la de
   más de 30 % de nubes; «cielo cubierto» = `nubes_total`, con las capas al lado. No se dice «despejado» ni «nubes» a secas.
@@ -29,6 +30,10 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
   `text_auto` guarda ese renglón para separarlo de las notas al corregir. Un star test es un `res` con `source` =
   `startest`; un seeing medido es una entrada `cond`. No se inventan tipos de entrada.
 - **Los estudios de Telescopium se leen, no se tocan** (`~/.local/share/telescopium/estudios`).
+- **El gráfico** (24-dic-2026): nubes en tres filas (altas, medias, bajas), blanco = nubes y oscuro = cielo limpio, con su
+  escala; crepúsculos en verticales, con la hora donde entra; altura de la Luna con su eje a la derecha; el seeing con una
+  curva monótona (`core/curve`), nunca un spline que se pase de los datos, y con los datos marcados.
+- **El título de la ventana es «Observatorium»**, sin «Sculptor» (pedido del usuario): con el prefijo se confunde con la suite.
 - **No se dice «corrida»**: es la jerga de los modelos. Se dice «pronóstico», con su fecha y hora.
 - **La noche lleva la fecha del atardecer**, aunque su primera hora de pronóstico caiga después de medianoche.
 - **El punto de grilla** se elige como en Observatory y con la altura (`eleccion_de_nodo` del mosaico).
@@ -56,6 +61,7 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
 | `core/logbook`, `core/zip` | las sesiones, el sellado y el respaldo ZIP |
 | `core/lists`, `core/obs` | las listas y el reconocimiento (Lists.kt); los datos de cada tipo de objeto y la THZ (ObsDetails.kt) |
 | `src/logpage`, `src/logdlg` | la página de la bitácora y las listas; los diálogos de lo que se agrega |
+| `core/curve` | la curva suave de los gráficos |
 | `src/net` | curl o wget, de a uno; el pedido del pronóstico |
 | `src/{app,views,skymap,launcher,dialogs}` | la ventana, las páginas, el mapa, las apps y los diálogos |
 | `src/clock` | la hora junto al menú y cómo poner en hora la PC |

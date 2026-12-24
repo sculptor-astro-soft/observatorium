@@ -446,7 +446,7 @@ static void build(App *a)
         { "Night", "ob-night", N_("Visión _nocturna"), NULL, N_("Visión nocturna (V)"), G_CALLBACK(act_night), a->st.night },
         { "Full", GTK_STOCK_FULLSCREEN, N_("Pantalla _completa"), "F11", NULL, G_CALLBACK(act_full), FALSE } };
     a->win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-    gtk_window_set_title(GTK_WINDOW(a->win), "Sculptor Observatorium");
+    gtk_window_set_title(GTK_WINDOW(a->win), "Observatorium");
     gtk_window_set_default_size(GTK_WINDOW(a->win), 1160, 740);
     g_signal_connect(a->win, "destroy", G_CALLBACK(gtk_main_quit), NULL);
     a->actions = gtk_action_group_new("main");

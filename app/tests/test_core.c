@@ -1,5 +1,6 @@
 /* Observatorium — pruebas del núcleo, sin GTK ni red.
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
+#include "../core/curve.h"
 #include "../core/forecast.h"
 #include "../core/lists.h"
 #include "../core/logbook.h"
@@ -419,6 +420,22 @@ static void test_obs(void)
     ok("con el radiante bajo, nada", isnan(obs_zhr("PER", 20, 60, 6.5, jd, -34.9, -56.2)));
 }
 
+static void test_curve(void)
+{
+    const double x[7] = { 0, 3, 6, 9, 12, 15, 18 }, y[7] = { 1.2, 1.1, 1.5, 1.5, 0.8, NAN, 2 };
+    double m[7];
+    int in = 1;
+    curve_slopes(x, y, 7, m);
+    for (int i = 0; i < 4; i++)
+        for (double t = x[i]; t <= x[i + 1]; t += 0.05) {
+            double v = curve_at(x, y, m, 7, t);
+            in &= v >= fmin(y[i], y[i + 1]) - 1e-12 && v <= fmax(y[i], y[i + 1]) + 1e-12;
+        }
+    ok("la curva no se sale de los datos", in);
+    near("y pasa por ellos", curve_at(x, y, m, 7, 6), 1.5, 1e-12);
+    ok("se corta donde falta uno", isnan(curve_at(x, y, m, 7, 13)) && isnan(curve_at(x, y, m, 7, 16)) && isnan(curve_at(x, y, m, 7, 19)) && curve_at(x, y, m, 7, 12) == 0.8);
+}
+
 static void test_json(void)
 {
     JVal *v = json_parse("{\"a\":\"\\u00f1 \\ud83d\\ude00 \\ud83d x\",\"b\":\"\\u12\",\"c\":1}");
@@ -445,6 +462,7 @@ int main(void)
     char tmpd[400], dir[500];
     snprintf(dir, sizeof dir, "%s/ob-bitacora-%d", sas_tmp_dir(tmpd, sizeof tmpd), (int)getpid());
     mkdir(dir, 0755);
+    test_curve();
     test_json();
     test_logbook(dir);
     test_lists(dir);

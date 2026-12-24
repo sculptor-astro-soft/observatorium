@@ -27,8 +27,9 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
 
 - **Esta noche**: la noche que viene en el lugar elegido. La puesta y la salida del Sol, los crepúsculos civil y náutico
   (para los flats), la noche cerrada (el Sol a −18°) y la Luna; la mediana del seeing con su barra, la probabilidad de
-  nublado, cuánto cielo taparían las nubes, la transparencia y los avisos (atmósfera inestable, un solo modelo); el gráfico de las
-  próximas 48 horas, con el fondo del color del cielo (día, crepúsculos y noche), y el resumen de las dos noches
+  nublado, cuánto cielo taparían las nubes, la transparencia y los avisos (atmósfera inestable, un solo modelo); el gráfico de las próximas 48 horas
+  (la curva del seeing sobre el color del cielo, las verticales de los crepúsculos con su hora, la altura de la Luna y las
+  nubes capa por capa, de oscuro sin nubes a blanco todo tapado), y el resumen de las dos noches
   siguientes. El Sol y la Luna se calculan sin conexión.
 - **Pronóstico hora por hora**: todas las noches del pronóstico, con el gráfico completo y la tabla: seeing, probabilidad
   de nublado, cielo cubierto (total y nubes bajas, medias y altas), transparencia, viento, jet stream, temperatura, humedad, separación con el punto de
@@ -109,6 +110,8 @@ que se guardó.
   la diferencia de altura (10 m de desnivel pesan como 1 km) y sin tomar los de mar si hay uno de tierra.
 - El seeing es en el cenit y a 500 nm. Su barra es ±1σ y es provisoria mientras el servicio no la calibre con
   mediciones; la app dice cuándo.
+- El pronóstico tiene un dato cada tres horas (los puntos del gráfico). La curva los une con un interpolador monótono:
+  suaviza, pero entre dos datos nunca pasa de sus valores.
 - **Dos números para las nubes**, que no son lo mismo. La **probabilidad de nublado** es la de que las nubes tapen más del
   30 % del cielo, calibrada con observaciones meteorológicas. El **cielo cubierto** es qué parte taparían según los
   modelos: el total y las capas baja, media y alta, que se superponen y por eso no se suman.
@@ -300,6 +303,7 @@ El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.co
 - La bitácora, las listas y sus datos: Observing Log, Sculptor Astro Soft. Lluvias de meteoros y THZ: lista de trabajo y
   fórmula de la International Meteor Organization.
 - El reloj: SNTP, D. Mills, RFC 4330 (2006), como en Ephem Calc.
+- La curva de los gráficos: Fritsch y Butland, *SIAM J. Sci. Stat. Comput.* 5, 300 (1984).
 - El mapa: Natural Earth (dominio público).
 - Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, ver `data/fonts`).
 - Módulos comunes de la familia: `src/splash`, `src/i18n`, `src/app_icon`, `src/sculptor_icons`, `src/about`,
