@@ -5,7 +5,7 @@ Lo común a la familia de escritorio está en el documento de la familia; acá v
 ## Qué es
 
 El hub del observador, hermano de Observatory de Android, **sin el modo RPG**. Vive en `app/` del repo de la suite.
-Plan: 0.1 lugares, pronóstico y lanzador; 0.2 bitácora (el formato de Observing Log) y listas; 0.3 mediciones,
+Plan: 0.1 lugares, pronóstico y lanzador (hecho); 0.2 bitácora (el formato de Observing Log) y listas (hecho); 0.3 mediciones,
 histórico y calibración; 0.4 los PDF y la línea de comandos completa.
 
 ## Decidido (dic-2026)
@@ -16,11 +16,19 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
   omisión), sin preguntar, no pedirlo.
 - **El perfil compartido es el de Android, versión 2** (`places`, `elev`, `tz` con nombre). Es un solo archivo para
   todas las apps: antes de cada cambio se vuelve a leer, por si otra app lo cambió.
-- **La ventana**: a la izquierda «Esta noche», los lugares y las apps; en el centro Esta noche, Pronóstico, Mapa e Historial;
+- **La ventana**: a la izquierda «Esta noche», los lugares y las apps; en el centro Esta noche, Pronóstico, Mapa, Historial, Bitácora y Listas;
   a la derecha el lugar, su cielo y el observador. No se muestran pestañas de lo que todavía no está.
 - **La noche va de la puesta a la salida del Sol**, crepúsculos incluidos: ahí se toman los flats. Los gráficos llevan de
   fondo el color del cielo según la altura del Sol, y la tabla lo dice hora por hora. Los promedios (seeing, nubes)
   siguen siendo con el Sol a menos de −12°, el criterio del servicio (`dia` = 0).
+- **Nubes: dos números que no se mezclan** (pedido el 24-dic-2026). «Probabilidad de nublado» = 1 − `despejado_prob`, la de
+  más de 30 % de nubes; «cielo cubierto» = `nubes_total`, con las capas al lado. No se dice «despejado» ni «nubes» a secas.
+- **La bitácora es la de Observing Log**: mismo `session.json`, mismos códigos y mismas reglas. Lo del escritorio va dentro
+  de `data` (Android lo conserva): `seeing_arcsec`, `mag_limite_ccd`, `strehl`, `rms_waves`, `pv_waves`, `lambda_nm`, `study`,
+  `desvio_reloj_s`, `desvio_reloj_error_s`. Lo que Android no sabe mostrar se escribe además como primer renglón de `text`, y
+  `text_auto` guarda ese renglón para separarlo de las notas al corregir. Un star test es un `res` con `source` =
+  `startest`; un seeing medido es una entrada `cond`. No se inventan tipos de entrada.
+- **Los estudios de Telescopium se leen, no se tocan** (`~/.local/share/telescopium/estudios`).
 - **No se dice «corrida»**: es la jerga de los modelos. Se dice «pronóstico», con su fecha y hora.
 - **La noche lleva la fecha del atardecer**, aunque su primera hora de pronóstico caiga después de medianoche.
 - **El punto de grilla** se elige como en Observatory y con la altura (`eleccion_de_nodo` del mosaico).
@@ -44,7 +52,10 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
 | `core/forecast` | direcciones, mosaico, punto de grilla, noches, archivo, brillo de cielo y Bortle |
 | `core/skynight` | el Sol y la Luna de una noche |
 | `core/sntp` | el reloj de la PC contra UTC y su registro |
-| `core/{profile,json,sastime,sas_compat}` | los de Ephemerides |
+| `core/{profile,json,sastime,sas_compat}` | los de Ephemerides; `json` además tiene un tope de anidado y lee los caracteres en dos mitades (falta llevarlo allá) |
+| `core/logbook`, `core/zip` | las sesiones, el sellado y el respaldo ZIP |
+| `core/lists`, `core/obs` | las listas y el reconocimiento (Lists.kt); los datos de cada tipo de objeto y la THZ (ObsDetails.kt) |
+| `src/logpage`, `src/logdlg` | la página de la bitácora y las listas; los diálogos de lo que se agrega |
 | `src/net` | curl o wget, de a uno; el pedido del pronóstico |
 | `src/{app,views,skymap,launcher,dialogs}` | la ventana, las páginas, el mapa, las apps y los diálogos |
 | `src/clock` | la hora junto al menú y cómo poner en hora la PC |

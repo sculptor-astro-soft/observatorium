@@ -121,9 +121,44 @@ static void icon_map(cairo_t *cr)
     cairo_fill(cr);
 }
 
+/* La bitácora: un cuaderno con una estrella en la tapa. */
+static void icon_log(cairo_t *cr)
+{
+    cairo_rectangle(cr, 4.5, 2.5, 15, 19);
+    cairo_set_source_rgb(cr, 0.2, 0.4, 0.9);
+    cairo_fill_preserve(cr);
+    cairo_set_source_rgb(cr, INK);
+    cairo_set_line_width(cr, 1.1);
+    cairo_stroke(cr);
+    cairo_rectangle(cr, 4.5, 2.5, 3, 19);
+    cairo_fill(cr);
+    cairo_new_path(cr);
+    for (int i = 0; i < 10; i++) {
+        double t = i * M_PI / 5 - M_PI / 2, r = i % 2 ? 2 : 4.6;
+        cairo_line_to(cr, 13.4 + r * cos(t), 11.8 + r * sin(t));
+    }
+    cairo_close_path(cr);
+    cairo_set_source_rgb(cr, 0.98, 0.82, 0.35);
+    cairo_fill(cr);
+}
+
+static void icon_log_new(cairo_t *cr)
+{
+    icon_log(cr);
+    disk(cr, 18, 18, 5.2);
+    cairo_set_source_rgb(cr, 0.15, 0.6, 0.25);
+    cairo_fill(cr);
+    cairo_set_source_rgb(cr, 1, 1, 1);
+    cairo_set_line_width(cr, 1.8);
+    cairo_move_to(cr, 15, 18); cairo_line_to(cr, 21, 18);
+    cairo_move_to(cr, 18, 15); cairo_line_to(cr, 18, 21);
+    cairo_stroke(cr);
+}
+
 void ob_icons_init(void)
 {
     static const SculptorIcon I[] = { { "ob-gear", icon_gear }, { "ob-place", icon_site }, { "ob-forecast", icon_forecast },
-                                      { "ob-night", icon_night }, { "ob-map", icon_map } };
+                                      { "ob-night", icon_night }, { "ob-map", icon_map },
+                                      { "ob-log", icon_log }, { "ob-log-new", icon_log_new } };
     sculptor_icons_add(I, (int)(sizeof I / sizeof *I));
 }

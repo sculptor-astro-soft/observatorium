@@ -6,11 +6,13 @@
 
 #include <gtk/gtk.h>
 #include "../core/forecast.h"
+#include "../core/lists.h"
+#include "../core/logbook.h"
 #include "../core/sntp.h"
 #include "mapview.h"
 #include "settings.h"
 
-enum { PAGE_HOME, PAGE_FORECAST, PAGE_MAP, PAGE_ARCHIVE };
+enum { PAGE_HOME, PAGE_FORECAST, PAGE_MAP, PAGE_ARCHIVE, PAGE_LOG, PAGE_LISTS };
 #define MAX_NIGHTS 12
 
 typedef struct {
@@ -34,6 +36,15 @@ typedef struct {
     GtkWidget *clock_bar, *clock_time, *clock_text, *clock_check, *clock_help;
     SntpSample clock;               /* la última comprobación de esta sesión; at = 0, ninguna */
     int        clock_busy, clock_failed;
+
+    /* la bitácora (logpage.c) */
+    LogSession *log;                /* todas, de la más nueva a la más vieja */
+    int      nlog, log_cur;         /* la elegida, −1 ninguna */
+    ListProgress prog;
+    GtkWidget *left, *log_view, *log_title, *log_bar, *log_box, *log_sw, *log_empty;
+    GtkListStore *log_rows;
+    GtkWidget *list_combo, *list_bar, *list_view, *list_mark;
+    GtkListStore *list_rows;
 
     Settings st;
     int      cur;                   /* el lugar elegido, −1 ninguno */
@@ -62,6 +73,8 @@ GdkPixbuf *place_thumb(const SasSite *s, const Forecast *f, int night);   /* f N
 /* Los textos de una noche, sin marcas: los usa también la línea de comandos. Liberar con g_free. */
 char *night_text(const Forecast *f, const FcNight *n, const SasSite *s, int markup);
 char *sky_text(const FcSky *k);
+GtkWidget *page_new(GtkWidget *page);           /* una página desplazable, con sus textos tan anchos como ella */
+GtkWidget *label_new(int wrap);                 /* wrap: cuánto más angosta que la página (1 = lo mismo); 0, en un renglón */
 void  fmt_local(const SasSite *s, double jd, const char *what, char *out, size_t n);  /* what: "hm", "day", "dayhm" */
 
 /* skymap.c: el mapa de lugares con la capa de brillo */
@@ -83,7 +96,38 @@ int  clock_current(App *a, SntpSample *out);    /* el desvío para guardar con a
 void clock_times(double unix_s, char *local, size_t nl, char *utc, size_t nu);
 char *clock_offset_text(const SntpSample *s, int brief);   /* «atrasa 0.12 s (±0.02 s)»; brief, sin el ±; liberar con g_free */
 
+/* logpage.c: la bitácora y las listas */
+GtkWidget *log_build_side(App *a);              /* la pestaña de la izquierda */
+GtkWidget *log_build(App *a);
+GtkWidget *lists_build(App *a);
+void log_reload(App *a, const char *id);        /* vuelve a leer todo y elige una sesión (NULL: la misma) */
+int  log_commit(App *a);                        /* guarda la elegida y la muestra; 0 (y avisa) si no se pudo */
+LogSession *log_current(App *a);                /* NULL si no hay ninguna elegida */
+void log_new(App *a);
+void log_edit(App *a);
+void log_seal_ask(App *a);
+void log_delete_ask(App *a);
+void log_export_ask(App *a, int all);
+void log_import_ask(App *a);
+void log_tonight(App *a);                       /* la de esta noche: la abierta, o una nueva */
+void log_place(const App *a, const LogSession *s, SasSite *out);   /* el lugar de una sesión, para sus horas locales */
+
+/* logdlg.c: lo que se agrega a una bitácora. e NULL: una entrada nueva; si no, se corrige esa. */
+int  log_session_dialog(App *a, LogSession *s, int is_new);
+void log_observation(App *a, const LogEntry *e);
+void log_conditions(App *a, const LogEntry *e);
+void log_startest(App *a, const LogEntry *e);
+void log_equipment(App *a, const LogEntry *e);
+void log_note(App *a, const LogEntry *e);
+void log_photo(App *a);
+void log_resource(App *a);
+void log_edit_entry(App *a, const LogEntry *e); /* el diálogo que corresponda */
+int  log_editable(const LogEntry *e);
+
 /* dialogs.c */
+GtkWidget *ob_row(GtkWidget *t, int r, const char *label, GtkWidget *w);
+int  ob_read_num(GtkWidget *e, double lo, double hi, double *v);   /* punto o coma; vacío: NAN; 0 si no se entiende */
+char *ob_choose_file(App *a, const char *title, int save, const char *name);
 void ob_message(App *a, GtkMessageType t, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
 int  ob_confirm(App *a, const char *ok, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
 void place_dialog(App *a, int i, double lat, double lon);   /* i < 0: uno nuevo, en lat/lon si no son NAN */

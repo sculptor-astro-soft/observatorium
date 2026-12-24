@@ -39,8 +39,8 @@ char *night_text(const Forecast *f, const FcNight *n, const SasSite *s, int mark
             g_string_append_printf(g, n->bar_cal ? _(" (%.1f a %.1f″)") : _(" (%.1f a %.1f″, barra provisoria)"), n->see_lo, n->see_hi);
         g_string_append_c(g, '\n');
     }
-    if (!isnan(n->clouds)) g_string_append_printf(g, _("Nubes: %s%.0f %%%s de media en la noche\n"), b, n->clouds, e);
-    if (!isnan(n->clear)) g_string_append_printf(g, _("%.0f %% de probabilidad de cielo despejado\n"), 100 * n->clear);
+    if (!isnan(n->clear)) g_string_append_printf(g, _("Probabilidad de nublado: %s%.0f %%%s\n"), b, 100 * (1 - n->clear), e);
+    if (!isnan(n->clouds)) g_string_append_printf(g, _("Cielo cubierto por nubes: %s%.0f %%%s, en promedio\n"), b, n->clouds, e);
     if (n->transp_cat) {
         g_string_append_printf(g, _("Transparencia: %s%d/8%s, %s"), b, n->transp_cat, e, _(fc_transp_name(n->transp_cat)));
         if (!isnan(n->transp)) g_string_append_printf(g, _(" (%.2f mag por masa de aire)"), n->transp);
@@ -200,7 +200,7 @@ static gboolean draw_graph(GtkWidget *w, GdkEventExpose *ev, App *a)
         t1 = fmin(t1, t0 + 2);
     }
     if (!(t1 > t0)) { cairo_destroy(cr); return TRUE; }
-    double L = 44, R = W - 10, T = 10, B = H - 40, top = 2;
+    double L = 58, R = W - 10, T = 10, B = H - 40, top = 2;
     for (int i = 0; i < f->nhours; i++) {
         double y = !isnan(f->h[i].see_hi) ? f->h[i].see_hi : f->h[i].seeing;
         if (f->h[i].jd >= t0 - 0.13 && f->h[i].jd <= t1 + 0.13 && y > top) top = y;
@@ -302,7 +302,7 @@ static gboolean draw_graph(GtkWidget *w, GdkEventExpose *ev, App *a)
     }
     cairo_restore(cr);
     SET(ink);
-    put_text(cr, w, L - 5, B + 11, 1, _("nubes"), 1);
+    put_text(cr, w, L - 5, B + 11, 1, _("cubierto"), 1);
     cairo_rectangle(cr, L + 0.5, T + 0.5, R - L, B - T);
     cairo_stroke(cr);
     double *r = g_new(double, 4);
@@ -328,8 +328,8 @@ static char *hour_line(const SasSite *s, const FcHour *h)
     g_string_append(g, t);
     g_string_append_printf(g, " · %s", light_name(light_at(s, h->jd)));
     if (!isnan(h->seeing)) g_string_append_printf(g, _(" · seeing %.1f″"), h->seeing);
-    if (!isnan(h->clear)) g_string_append_printf(g, _(" · despejado %.0f %%"), 100 * h->clear);
-    if (h->total >= 0) g_string_append_printf(g, _(" · nubes bajas %d, medias %d, altas %d %%"), MAX(h->low, 0), MAX(h->mid, 0), MAX(h->high, 0));
+    if (!isnan(h->clear)) g_string_append_printf(g, _(" · prob. de nublado %.0f %%"), 100 * (1 - h->clear));
+    if (h->total >= 0) g_string_append_printf(g, _(" · cubierto %d %% (bajas %d, medias %d, altas %d)"), h->total, MAX(h->low, 0), MAX(h->mid, 0), MAX(h->high, 0));
     if (!isnan(h->wind)) g_string_append_printf(g, _(" · viento %.0f km/h"), 3.6 * h->wind);
     if (!isnan(h->temp)) g_string_append_printf(g, " · %.0f °C", h->temp);
     if (h->dew_gap < 2) g_string_append(g, _(" · riesgo de rocío"));
@@ -374,14 +374,14 @@ static GtkWidget *graph_new(App *a, int all, int height)
     return g;
 }
 
-static GtkWidget *label_new(int wrap)
+GtkWidget *label_new(int wrap)
 {
     GtkWidget *l = gtk_label_new(NULL);
     gtk_misc_set_alignment(GTK_MISC(l), 0, 0);
     gtk_label_set_line_wrap(GTK_LABEL(l), wrap);
     if (wrap) {
-        gtk_widget_set_size_request(l, 480, -1);
-        g_object_set_data(G_OBJECT(l), "wrap", l);
+        gtk_widget_set_size_request(l, MAX(120, 480 - wrap), -1);
+        g_object_set_data(G_OBJECT(l), "wrap", GINT_TO_POINTER(wrap));
     }
     gtk_label_set_selectable(GTK_LABEL(l), FALSE);
     return l;
@@ -391,9 +391,10 @@ static GtkWidget *label_new(int wrap)
  * pedido, no según el que hay. Dentro de la zona desplazable, pedir más ancho no le impide achicarse a la ventana. */
 static void fit_label(GtkWidget *w, gpointer d)
 {
-    int width = GPOINTER_TO_INT(d), now;
+    int width, now, less = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), "wrap"));
     if (GTK_IS_CONTAINER(w)) gtk_container_foreach(GTK_CONTAINER(w), fit_label, d);
-    if (!g_object_get_data(G_OBJECT(w), "wrap")) return;
+    if (!less) return;
+    width = MAX(120, GPOINTER_TO_INT(d) - less);
     gtk_widget_get_size_request(w, &now, NULL);
     if (now != width) gtk_widget_set_size_request(w, width, -1);
 }
@@ -405,7 +406,7 @@ static void on_page_size(GtkWidget *sw, GtkAllocation *a, GtkWidget *page)
     gtk_container_foreach(GTK_CONTAINER(page), fit_label, GINT_TO_POINTER(MAX(200, a->width - 48)));
 }
 
-static GtkWidget *page_new(GtkWidget *page)
+GtkWidget *page_new(GtkWidget *page)
 {
     GtkWidget *sw = gtk_scrolled_window_new(NULL, NULL);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sw), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
@@ -419,12 +420,13 @@ static GtkWidget *page_new(GtkWidget *page)
 /* ------------------------------------------------------------------ esta noche */
 static void on_first_place(GtkButton *b, App *a) { place_dialog(a, -1, NAN, NAN); }
 static void on_request(GtkButton *b, App *a) { app_update(a, 1); }
+static void on_log(GtkButton *b, App *a) { log_tonight(a); }
 
 GtkWidget *home_build(App *a)
 {
     GtkWidget *v = gtk_vbox_new(FALSE, 8);
     gtk_container_set_border_width(GTK_CONTAINER(v), 10);
-    gtk_box_pack_start(GTK_BOX(v), a->home_title = label_new(FALSE), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(v), a->home_title = label_new(0), FALSE, FALSE, 0);
     a->home_empty = gtk_hbox_new(FALSE, 6);
     GtkWidget *b1 = gtk_button_new_with_mnemonic(_("Agregar un _lugar…")), *b2 = gtk_button_new_with_mnemonic(_("_Pedir el pronóstico"));
     g_signal_connect(b1, "clicked", G_CALLBACK(on_first_place), a);
@@ -435,10 +437,15 @@ GtkWidget *home_build(App *a)
     g_object_set_data(G_OBJECT(a->home_empty), "request", b2);
     gtk_box_pack_start(GTK_BOX(v), a->home_empty, FALSE, FALSE, 0);
     a->home_full = gtk_vbox_new(FALSE, 8);
-    gtk_box_pack_start(GTK_BOX(a->home_full), a->home_text = label_new(TRUE), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(a->home_full), a->home_text = label_new(1), FALSE, FALSE, 0);
+    GtkWidget *lh = gtk_hbox_new(FALSE, 0), *lb = gtk_button_new_with_mnemonic(_("La _bitácora de esta noche"));
+    gtk_widget_set_tooltip_text(lb, _("Abre la que está en curso o empieza una nueva"));
+    g_signal_connect(lb, "clicked", G_CALLBACK(on_log), a);
+    gtk_box_pack_start(GTK_BOX(lh), lb, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(a->home_full), lh, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(a->home_full), a->home_graph = graph_new(a, 0, 210), TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(a->home_full), a->home_next = label_new(TRUE), FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(a->home_full), a->home_foot = label_new(TRUE), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(a->home_full), a->home_next = label_new(1), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(a->home_full), a->home_foot = label_new(1), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(v), a->home_full, TRUE, TRUE, 0);
     gtk_widget_set_no_show_all(a->home_empty, TRUE);
     return page_new(v);
@@ -449,11 +456,11 @@ enum { C_TIME, C_SEE, C_CLEAR, C_CLOUDS, C_TRANSP, C_WIND, C_JET, C_TEMP, C_RH, 
 
 GtkWidget *forecast_build(App *a)
 {
-    static const char *const H[] = { N_("Hora"), N_("Seeing"), N_("Despejado"), N_("Nubes B/M/A"), N_("Transp."), N_("Viento"),
+    static const char *const H[] = { N_("Hora"), N_("Seeing"), N_("Prob. nublado"), N_("Cielo cubierto"), N_("Transp."), N_("Viento"),
                                      N_("Jet"), N_("Temp."), N_("Humedad"), N_("T − rocío"), N_("Lluvia") };
     GtkWidget *v = gtk_vbox_new(FALSE, 6);
     gtk_container_set_border_width(GTK_CONTAINER(v), 10);
-    gtk_box_pack_start(GTK_BOX(v), a->fc_title = label_new(TRUE), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(v), a->fc_title = label_new(1), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(v), a->fc_graph = graph_new(a, 1, 170), FALSE, FALSE, 0);
     GType t[C_N];
     for (int i = 0; i < C_N; i++) t[i] = G_TYPE_STRING;
@@ -472,7 +479,7 @@ GtkWidget *forecast_build(App *a)
     gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sw), GTK_SHADOW_IN);
     gtk_container_add(GTK_CONTAINER(sw), a->fc_view);
     gtk_box_pack_start(GTK_BOX(v), sw, TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(v), a->fc_notes = label_new(TRUE), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(v), a->fc_notes = label_new(1), FALSE, FALSE, 0);
     return page_new(v);
 }
 
@@ -499,9 +506,13 @@ static void hour_row(App *a, GtkTreeIter *parent, const SasSite *s, const FcHour
     if (!isnan(h->seeing) && !isnan(h->see_lo) && !isnan(h->see_hi))
         snprintf(c[C_SEE], sizeof c[0], "<b>%.1f″</b> <small>%.1f–%.1f</small>", h->seeing, h->see_lo, h->see_hi);
     else if (!isnan(h->seeing)) snprintf(c[C_SEE], sizeof c[0], "<b>%.1f″</b>", h->seeing);
-    if (!isnan(h->clear)) snprintf(c[C_CLEAR], sizeof c[0], "%.0f %%%s", 100 * h->clear, h->clear_cal ? "" : " *");
-    if (h->low >= 0 || h->mid >= 0 || h->high >= 0)
-        snprintf(c[C_CLOUDS], sizeof c[0], "%d / %d / %d", MAX(h->low, 0), MAX(h->mid, 0), MAX(h->high, 0));
+    if (!isnan(h->clear)) snprintf(c[C_CLEAR], sizeof c[0], "%.0f %%%s", 100 * (1 - h->clear), h->clear_cal ? "" : " *");
+    if (h->total >= 0) snprintf(c[C_CLOUDS], sizeof c[0], "%d %%", h->total);
+    if (h->total > 0 && (h->low >= 0 || h->mid >= 0 || h->high >= 0)) {
+        size_t k = strlen(c[C_CLOUDS]);
+        /* TRANSLATORS: nubes bajas, medias y altas */
+        snprintf(c[C_CLOUDS] + k, sizeof c[0] - k, _(" <small>B %d M %d A %d</small>"), MAX(h->low, 0), MAX(h->mid, 0), MAX(h->high, 0));
+    }
     if (h->transp_cat) snprintf(c[C_TRANSP], sizeof c[0], "%d", h->transp_cat);
     if (!isnan(h->wind)) {
         int k = snprintf(c[C_WIND], sizeof c[0], "%.0f km/h", 3.6 * h->wind);
@@ -553,10 +564,10 @@ enum { A_CYCLE, A_NIGHT, A_SEE, A_CLOUDS, A_CLEAR, A_N };
 
 GtkWidget *archive_build(App *a)
 {
-    static const char *const H[] = { N_("Fecha y hora (UTC)"), N_("Noche"), N_("Seeing"), N_("Nubes"), N_("Despejado") };
+    static const char *const H[] = { N_("Fecha y hora (UTC)"), N_("Noche"), N_("Seeing"), N_("Cielo cubierto"), N_("Prob. nublado") };
     GtkWidget *v = gtk_vbox_new(FALSE, 6);
     gtk_container_set_border_width(GTK_CONTAINER(v), 10);
-    gtk_box_pack_start(GTK_BOX(v), a->arch_text = label_new(TRUE), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(v), a->arch_text = label_new(1), FALSE, FALSE, 0);
     a->arch_rows = gtk_list_store_new(A_N, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING);
     GtkWidget *tv = gtk_tree_view_new_with_model(GTK_TREE_MODEL(a->arch_rows));
     gtk_tree_view_set_rules_hint(GTK_TREE_VIEW(tv), TRUE);
@@ -587,7 +598,7 @@ static void fill_archive(App *a, const SasSite *s)
                 fmt_local(s, f->h[k[0].first].jd - 0.5, "day", c[A_NIGHT], sizeof c[0]);
                 if (!isnan(k[0].seeing)) snprintf(c[A_SEE], sizeof c[0], "%.1f″ (%.1f–%.1f)", k[0].seeing, k[0].see_lo, k[0].see_hi);
                 if (!isnan(k[0].clouds)) snprintf(c[A_CLOUDS], sizeof c[0], "%.0f %%", k[0].clouds);
-                if (!isnan(k[0].clear)) snprintf(c[A_CLEAR], sizeof c[0], "%.0f %%", 100 * k[0].clear);
+                if (!isnan(k[0].clear)) snprintf(c[A_CLEAR], sizeof c[0], "%.0f %%", 100 * (1 - k[0].clear));
             }
             GtkTreeIter it;
             gtk_list_store_append(a->arch_rows, &it);
@@ -664,7 +675,8 @@ void views_fill(App *a)
             if (g->len) g_string_append(g, "\n");
             g_string_append_printf(g, "<b>%s</b>", d);
             if (!isnan(q->seeing)) g_string_append_printf(g, _(" seeing %.1f″"), q->seeing);
-            if (!isnan(q->clouds)) g_string_append_printf(g, _(", nubes %.0f %%"), q->clouds);
+            if (!isnan(q->clear)) g_string_append_printf(g, _(" · prob. de nublado %.0f %%"), 100 * (1 - q->clear));
+            if (!isnan(q->clouds)) g_string_append_printf(g, _(" · cubierto %.0f %%"), q->clouds);
         }
         gtk_label_set_markup(GTK_LABEL(a->home_next), g->str);
         g_string_free(g, TRUE);
@@ -676,7 +688,10 @@ void views_fill(App *a)
         fill_table(a, s);
         int raw = 0;
         for (int i = 0; i < f->nhours; i++) raw |= !isnan(f->h[i].clear) && !f->h[i].clear_cal;
-        char *nm = g_strdup_printf(_("Punto de grilla a %.0f km%s. Seeing en el cenit a 500 nm con su barra ±1σ. Transparencia de 1 (la mejor) a 8. «Civil», «náutico» y «astronómico» son los crepúsculos. Los promedios de la noche son con el Sol a menos de −12°.%s"),
+        char *nm = g_strdup_printf(_("Punto de grilla a %.0f km%s. Seeing en el cenit a 500 nm con su barra ±1σ. Transparencia de 1 (la mejor) a 8.\n"
+                                     "Prob. nublado: la probabilidad de que las nubes tapen más del 30 %% del cielo, calibrada con observaciones meteorológicas.\n"
+                                     "Cielo cubierto: qué parte del cielo taparían las nubes según los modelos, y cuánto las bajas (B), medias (M) y altas (A). Se superponen: no se suman.\n"
+                                     "«Civil», «náutico» y «astronómico» son los crepúsculos. Los promedios de la noche son con el Sol a menos de −12°.%s"),
                                    f->node_km, f->sea ? _(", en el mar: el seeing del suelo no representa este lugar") : "",
                                    raw ? _(" * Probabilidad sin calibrar.") : "");
         set_markup(a->fc_notes, g_markup_printf_escaped("<small>%s</small>", nm));
@@ -692,8 +707,8 @@ void views_fill(App *a)
     int wax, k = -1, ok = fc_load_last(app_user_dir(), d, f), cnt = ok ? fc_nights(f, nn, MAX_NIGHTS) : 0;
     double il = sn_moon_phase(now, &wax);
     if (ok) k = fc_tonight(f, nn, cnt, now);
-    char *dn = g_markup_escape_text(d->name, -1), *l2 = k >= 0 && !isnan(nn[k].seeing) ?
-        g_strdup_printf(_("seeing %.1f″ · nubes %.0f %% · Luna %.0f %%"), nn[k].seeing, nn[k].clouds, 100 * il) :
+    char *dn = g_markup_escape_text(d->name, -1), *l2 = k >= 0 && !isnan(nn[k].seeing) && !isnan(nn[k].clear) ?
+        g_strdup_printf(_("%.1f″ · prob. nublado %.0f %% · Luna %.0f %%"), nn[k].seeing, 100 * (1 - nn[k].clear), 100 * il) :
         g_strdup_printf(_("sin pronóstico · Luna %.0f %%"), 100 * il);
     set_markup(a->tonight_label, g_strdup_printf("<b>%s · %s</b>\n<small>%s</small>", _("Esta noche"), dn, l2));
     g_free(l2); g_free(dn); g_free(f); g_free(ev); g_free(name);

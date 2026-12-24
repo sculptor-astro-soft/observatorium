@@ -1,0 +1,111 @@
+num,designations,names,type
+1,M1;NGC1952,Crab Nebula;Nebulosa del Cangrejo,snr
+2,M2;NGC7089,,globular
+3,M3;NGC5272,,globular
+4,M4;NGC6121,,globular
+5,M5;NGC5904,,globular
+6,M6;NGC6405,Butterfly Cluster;Cúmulo de la Mariposa,open
+7,M7;NGC6475,Ptolemy's Cluster;Cúmulo de Ptolomeo,open
+8,M8;NGC6523,Lagoon Nebula;Nebulosa de la Laguna,emission
+9,M9;NGC6333,,globular
+10,M10;NGC6254,,globular
+11,M11;NGC6705,Amas de l'Ecu de Sobieski;Cúmulo del Pato Salvaje,open
+12,M12;NGC6218,,globular
+13,M13;NGC6205,Hercules Globular Cluster;Gran Cúmulo de Hércules,globular
+14,M14;NGC6402,,globular
+15,M15;NGC7078,,globular
+16,M16;NGC6611,Eagle Nebula;Nebulosa del Águila,open emission
+17,M17;NGC6618,Checkmark Nebula;Nebulosa Omega;Nebulosa del Cisne,emission
+18,M18;NGC6613,,open
+19,M19;NGC6273,,globular
+20,M20;NGC6514,Trifid Nebula;Nebulosa Trífida,emission reflection
+21,M21;NGC6531,,open
+22,M22;NGC6656,Gran Cúmulo de Sagitario,globular
+23,M23;NGC6494,,open
+24,M24;IC4715,Small Sagittarius Star Cloud;Sagittarius Star Cloud;Nube estelar de Sagitario,starcloud
+25,M25;IC4725,,open
+26,M26;NGC6694,,open
+27,M27;NGC6853,Dumbbell Nebula;Nebulosa Dumbbell;Nebulosa de la Pesa,planetary
+28,M28;NGC6626,,globular
+29,M29;NGC6913,,open
+30,M30;NGC7099,,globular
+31,M31;NGC224,Andromeda Galaxy;Galaxia de Andrómeda,spiral
+32,M32;NGC221,,elliptical
+33,M33;NGC598,Triangulum Galaxy;Galaxia del Triángulo,spiral
+34,M34;NGC1039,,open
+35,M35;NGC2168,,open
+36,M36;NGC1960,,open
+37,M37;NGC2099,,open
+38,M38;NGC1912,,open
+39,M39;NGC7092,,open
+40,M40;WNC4;Winnecke 4,Winnecke 4,double
+41,M41;NGC2287,,open
+42,M42;NGC1976,Great Orion Nebula;Gran Nebulosa de Orión;Nebulosa de Orión,emission
+43,M43;NGC1982,Mairan's Nebula,emission
+44,M44;NGC2632,Beehive;Pesebre;Colmena,open
+45,M45;Mel22,Pleiades;Pléyades;Siete Cabritas,open
+46,M46;NGC2437,,open
+47,M47;NGC2422,,open
+48,M48;NGC2548,,open
+49,M49;NGC4472,,elliptical
+50,M50;NGC2323,,open
+51,M51;NGC5194,Whirlpool Galaxy;Galaxia del Remolino,spiral
+52,M52;NGC7654,,open
+53,M53;NGC5024,,globular
+54,M54;NGC6715,,globular
+55,M55;NGC6809,,globular
+56,M56;NGC6779,,globular
+57,M57;NGC6720,Ring Nebula;Nebulosa del Anillo,planetary
+58,M58;NGC4579,,spiral
+59,M59;NGC4621,,elliptical
+60,M60;NGC4649,,elliptical
+61,M61;NGC4303,,spiral
+62,M62;NGC6266,,globular
+63,M63;NGC5055,Sunflower Galaxy,spiral
+64,M64;NGC4826,Black Eye Galaxy;Galaxia del Ojo Negro,spiral
+65,M65;NGC3623,,spiral
+66,M66;NGC3627,,spiral
+67,M67;NGC2682,,open
+68,M68;NGC4590,,globular
+69,M69;NGC6637,,globular
+70,M70;NGC6681,,globular
+71,M71;NGC6838,,globular
+72,M72;NGC6981,,globular
+73,M73;NGC6994,,asterism
+74,M74;NGC628,,spiral
+75,M75;NGC6864,,globular
+76,M76;NGC650,Barbell Nebula,planetary
+77,M77;NGC1068,,spiral
+78,M78;NGC2068,,reflection
+79,M79;NGC1904,,globular
+80,M80;NGC6093,,globular
+81,M81;NGC3031,Bode's Galaxy,spiral
+82,M82;NGC3034,Cigar Galaxy,irregular
+83,M83;NGC5236,Southern Pinwheel Galaxy,spiral
+84,M84;NGC4374,,lenticular
+85,M85;NGC4382,,lenticular
+86,M86;NGC4406,,lenticular
+87,M87;NGC4486,Virgo Galaxy,elliptical
+88,M88;NGC4501,,spiral
+89,M89;NGC4552,,elliptical
+90,M90;NGC4569,,spiral
+91,M91;NGC4548,,spiral
+92,M92;NGC6341,,globular
+93,M93;NGC2447,,open
+94,M94;NGC4736,,spiral
+95,M95;NGC3351,,spiral
+96,M96;NGC3368,,spiral
+97,M97;NGC3587,Owl Nebula;Nebulosa del Búho,planetary
+98,M98;NGC4192,,spiral
+99,M99;NGC4254,Coma Pinwheel,spiral
+100,M100;NGC4321,,spiral
+101,M101;NGC5457,Galaxia del Molinete,spiral
+102,M102;NGC5866,Spindle Galaxy,lenticular
+103,M103;NGC581,,open
+104,M104;NGC4594,Sombrero Galaxy;Galaxia del Sombrero,spiral
+105,M105;NGC3379,,elliptical
+106,M106;NGC4258,,spiral
+107,M107;NGC6171,,globular
+108,M108;NGC3556,,spiral
+109,M109;NGC3992,,spiral
+110,M110;NGC205,,elliptical

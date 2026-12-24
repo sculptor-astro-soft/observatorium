@@ -16,7 +16,7 @@ CFLAGS    ?= -O2 -g
 CFLAGS    += -std=gnu99 -Wall -Wextra -Wno-unused-parameter
 # Archivos de más de 2 GB también en sistemas de 32 bits.
 CPPFLAGS  += -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE
-LDLIBS    += -lm
+LDLIBS    += -lz -lm
 
 # FreeBSD y los otros BSD: gettext está en los paquetes (LOCALBASE), no en el sistema
 include tools/sas-bsd.mk
@@ -45,9 +45,10 @@ I18N    = -DGETTEXT_PACKAGE='"observatorium"' -DLOCALEDIR='"$(LOCALEDIR)"'
 APP  = observatorium
 # core/: sin GTK. profile es el perfil del observador compartido por la familia; sastime, json y profile son los de
 # Ephemerides; forecast (seeing-model), skynight (el Sol y
-# la Luna) y sntp (el reloj contra UTC) son propios.
-CORE = core/sastime.o core/json.o core/profile.o core/skynight.o core/forecast.o core/datasets.o core/sntp.o core/sas_compat.o
-SRC  = src/settings.o src/net.o src/views.o src/skymap.o src/launcher.o src/dialogs.o src/clock.o src/cli.o src/app.o src/ob_icons.o \
+# la Luna), sntp (el reloj contra UTC), logbook, zip, lists y obs (la bitácora de Observing Log) son propios.
+CORE = core/sastime.o core/json.o core/profile.o core/skynight.o core/forecast.o core/datasets.o core/sntp.o core/logbook.o core/zip.o \
+       core/lists.o core/obs.o core/sas_compat.o
+SRC  = src/settings.o src/net.o src/views.o src/skymap.o src/launcher.o src/dialogs.o src/clock.o src/logpage.o src/logdlg.o src/cli.o src/app.o src/ob_icons.o \
        src/mapview.o src/splash.o src/i18n.o src/app_icon.o src/about.o src/sculptor_icons.o
 
 all: $(APP) $(MO)
@@ -80,18 +81,19 @@ test: tests/test_core
 
 asan:
 	$(CC) $(CPPFLAGS) $(SAS_CPPFLAGS) -std=gnu99 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
-	    -o tests/test_core_asan tests/test_core.c $(CORE:.o=.c) -lm $(SAS_LIBS)
+	    -o tests/test_core_asan tests/test_core.c $(CORE:.o=.c) -lz -lm $(SAS_LIBS)
 	./tests/test_core_asan
 
 # Sin «install -D» (GNU): así también anda con el install de los BSD.
 SHARE = $(DESTDIR)$(PREFIX)/share
 install: $(APP) $(MO)
-	mkdir -p $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(DATADIR)/themes $(DESTDIR)$(DATADIR)/fonts $(DESTDIR)$(DATADIR)/map \
+	mkdir -p $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(DATADIR)/themes $(DESTDIR)$(DATADIR)/fonts $(DESTDIR)$(DATADIR)/map $(DESTDIR)$(DATADIR)/lists \
 	  $(SHARE)/applications $(SHARE)/doc/observatorium
 	install -m 755 $(APP) $(DESTDIR)$(PREFIX)/bin/$(APP)
 	install -m 644 data/themes/* $(DESTDIR)$(DATADIR)/themes/
 	install -m 644 data/fonts/* $(DESTDIR)$(DATADIR)/fonts/
 	install -m 644 data/map/* $(DESTDIR)$(DATADIR)/map/
+	install -m 644 data/lists/* $(DESTDIR)$(DATADIR)/lists/
 	for l in $(LINGUAS); do mkdir -p $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES; \
 	  install -m 644 locale/$$l/LC_MESSAGES/observatorium.mo $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/; done
 	install -m 644 observatorium.desktop $(SHARE)/applications/

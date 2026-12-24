@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Observatorium\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/observatorium/"
 "issues\n"
-"POT-Creation-Date: 2026-12-24 11:46-0300\n"
+"POT-Creation-Date: 2026-12-24 16:41-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -81,6 +81,514 @@ msgstr ""
 
 #: core/forecast.c:235
 msgid "muy mala"
+msgstr ""
+
+#: core/lists.c:14
+msgid "Dobles australes"
+msgstr ""
+
+#: core/lists.c:14
+msgid "Dobles boreales"
+msgstr ""
+
+#: core/obs.c:14
+msgid "Planeta"
+msgstr ""
+
+#: core/obs.c:14
+msgid "Luna"
+msgstr ""
+
+#: core/obs.c:14 src/logdlg.c:508 src/logdlg.c:509
+msgid "Sol"
+msgstr ""
+
+#: core/obs.c:14
+msgid "Estrella doble"
+msgstr ""
+
+#: core/obs.c:15
+msgid "Estrella"
+msgstr ""
+
+#: core/obs.c:15
+msgid "Cúmulo"
+msgstr ""
+
+#: core/obs.c:15
+msgid "Nebulosa"
+msgstr ""
+
+#: core/obs.c:15
+msgid "Galaxia"
+msgstr ""
+
+#: core/obs.c:15
+msgid "Cometa"
+msgstr ""
+
+#: core/obs.c:16
+msgid "Meteoros"
+msgstr ""
+
+#: core/obs.c:16
+msgid "Satélite"
+msgstr ""
+
+#: core/obs.c:16 core/obs.c:30 src/dialogs.c:234
+msgid "Otro"
+msgstr ""
+
+#: core/obs.c:17
+msgid "A ojo"
+msgstr ""
+
+#: core/obs.c:17 src/dialogs.c:234
+msgid "Binoculares"
+msgstr ""
+
+#: core/obs.c:18
+msgid "Apenas"
+msgstr ""
+
+#: core/obs.c:18
+msgid "Difícil"
+msgstr ""
+
+#: core/obs.c:18
+msgid "Bien"
+msgstr ""
+
+#: core/obs.c:18
+msgid "Muy bien"
+msgstr ""
+
+#: core/obs.c:18
+msgid "Perfecto"
+msgstr ""
+
+#: core/obs.c:19
+msgid "< 5 min"
+msgstr ""
+
+#: core/obs.c:19
+msgid "5–15 min"
+msgstr ""
+
+#: core/obs.c:19
+msgid "15–30 min"
+msgstr ""
+
+#: core/obs.c:19
+msgid "+30 min"
+msgstr ""
+
+#: core/obs.c:20
+msgid "Visual"
+msgstr ""
+
+#: core/obs.c:20 core/obs.c:34
+msgid "Dibujo"
+msgstr ""
+
+#: core/obs.c:20
+msgid "Foto o video"
+msgstr ""
+
+#: core/obs.c:20
+msgid "Visión indirecta"
+msgstr ""
+
+#: core/obs.c:21
+msgid "Separada limpia"
+msgstr ""
+
+#: core/obs.c:21
+msgid "Tocándose"
+msgstr ""
+
+#: core/obs.c:21
+msgid "No se separó"
+msgstr ""
+
+#: core/obs.c:22
+msgid "Sí"
+msgstr ""
+
+#: core/obs.c:22
+msgid "En parte"
+msgstr ""
+
+#: core/obs.c:22
+msgid "No"
+msgstr ""
+
+#: core/obs.c:23
+msgid "blanca"
+msgstr ""
+
+#: core/obs.c:23
+msgid "amarilla"
+msgstr ""
+
+#: core/obs.c:23
+msgid "naranja"
+msgstr ""
+
+#: core/obs.c:23
+msgid "roja"
+msgstr ""
+
+#: core/obs.c:24
+msgid "azulada"
+msgstr ""
+
+#: core/obs.c:24
+msgid "verde"
+msgstr ""
+
+#: core/obs.c:25
+msgid "Filtro frontal"
+msgstr ""
+
+#: core/obs.c:25
+msgid "Proyección"
+msgstr ""
+
+#: core/obs.c:25
+msgid "Cuña de Herschel"
+msgstr ""
+
+#: core/obs.c:25
+msgid "H-alfa"
+msgstr ""
+
+#: core/obs.c:26
+msgid "Como una estrella común"
+msgstr ""
+
+#: core/obs.c:26
+msgid "Como las más brillantes"
+msgstr ""
+
+#: core/obs.c:26
+msgid "Como Venus"
+msgstr ""
+
+#: core/obs.c:27
+msgid "Más que Venus (bólido)"
+msgstr ""
+
+#: core/obs.c:28
+msgid "Un meteoro"
+msgstr ""
+
+#: core/obs.c:28
+msgid "Un conteo"
+msgstr ""
+
+#: core/obs.c:29
+msgid "EEI (Estación Espacial)"
+msgstr ""
+
+#: core/obs.c:29
+msgid "Tren de Starlink"
+msgstr ""
+
+#: core/obs.c:31
+msgid "I · perfecto"
+msgstr ""
+
+#: core/obs.c:31
+msgid "II · leves ondulaciones"
+msgstr ""
+
+#: core/obs.c:31
+msgid "III · moderado"
+msgstr ""
+
+#: core/obs.c:31
+msgid "IV · pobre"
+msgstr ""
+
+#: core/obs.c:32
+msgid "V · muy malo"
+msgstr ""
+
+#: core/obs.c:33
+msgid "1 · muy brumoso"
+msgstr ""
+
+#: core/obs.c:33
+msgid "3 · normal"
+msgstr ""
+
+#: core/obs.c:33
+msgid "5 · excepcional"
+msgstr ""
+
+#: core/obs.c:34
+msgid "Cielo u objeto"
+msgstr ""
+
+#: core/obs.c:34
+msgid "Amigos"
+msgstr ""
+
+#: core/obs.c:34 src/logpage.c:228
+msgid "Equipo"
+msgstr ""
+
+#: core/obs.c:34
+msgid "Lugar"
+msgstr ""
+
+#: core/obs.c:35
+msgid "Otra"
+msgstr ""
+
+#: core/obs.c:39
+msgid "Otra app"
+msgstr ""
+
+#: core/obs.c:40
+msgid "cúmulo abierto"
+msgstr ""
+
+#: core/obs.c:40
+msgid "cúmulo globular"
+msgstr ""
+
+#: core/obs.c:40
+msgid "nebulosa de emisión"
+msgstr ""
+
+#: core/obs.c:41
+msgid "nebulosa de reflexión"
+msgstr ""
+
+#: core/obs.c:41
+msgid "nebulosa planetaria"
+msgstr ""
+
+#: core/obs.c:41
+msgid "nebulosa oscura"
+msgstr ""
+
+#: core/obs.c:41
+msgid "resto de supernova"
+msgstr ""
+
+#: core/obs.c:42
+msgid "galaxia espiral"
+msgstr ""
+
+#: core/obs.c:42
+msgid "galaxia elíptica"
+msgstr ""
+
+#: core/obs.c:42
+msgid "galaxia lenticular"
+msgstr ""
+
+#: core/obs.c:42
+msgid "galaxia irregular"
+msgstr ""
+
+#: core/obs.c:43
+msgid "nube estelar"
+msgstr ""
+
+#: core/obs.c:43
+msgid "asterismo"
+msgstr ""
+
+#: core/obs.c:43
+msgid "estrella doble"
+msgstr ""
+
+#: core/obs.c:44
+msgid "Estela persistente"
+msgstr ""
+
+#: core/obs.c:44
+msgid "Destello"
+msgstr ""
+
+#: core/obs.c:46 core/obs.c:47 core/obs.c:51
+msgid "Bandas"
+msgstr ""
+
+#: core/obs.c:46
+msgid "Gran Mancha Roja"
+msgstr ""
+
+#: core/obs.c:46 core/obs.c:50 core/obs.c:51
+msgid "Lunas"
+msgstr ""
+
+#: core/obs.c:46
+msgid "Sombra de una luna"
+msgstr ""
+
+#: core/obs.c:47
+msgid "Anillos"
+msgstr ""
+
+#: core/obs.c:47
+msgid "División de Cassini"
+msgstr ""
+
+#: core/obs.c:47
+msgid "Titán"
+msgstr ""
+
+#: core/obs.c:48
+msgid "Casquete polar"
+msgstr ""
+
+#: core/obs.c:48
+msgid "Manchas oscuras"
+msgstr ""
+
+#: core/obs.c:48 core/obs.c:49 core/obs.c:51
+msgid "Fase"
+msgstr ""
+
+#: core/obs.c:50 core/obs.c:51
+msgid "Disco"
+msgstr ""
+
+#: core/obs.c:52
+msgid "Sobre el terminador"
+msgstr ""
+
+#: core/obs.c:52
+msgid "Luz cenicienta"
+msgstr ""
+
+#: core/obs.c:53
+msgid "Núcleo"
+msgstr ""
+
+#: core/obs.c:53
+msgid "Halo"
+msgstr ""
+
+#: core/obs.c:53
+msgid "Brazos"
+msgstr ""
+
+#: core/obs.c:53
+msgid "Banda de polvo"
+msgstr ""
+
+#: core/obs.c:54
+msgid "Coma"
+msgstr ""
+
+#: core/obs.c:54
+msgid "Cola"
+msgstr ""
+
+#: core/obs.c:62
+msgid "Cuadrántidas"
+msgstr ""
+
+#: core/obs.c:62
+msgid "Alfa Centáuridas"
+msgstr ""
+
+#: core/obs.c:62
+msgid "Líridas"
+msgstr ""
+
+#: core/obs.c:62
+msgid "Eta Acuáridas"
+msgstr ""
+
+#: core/obs.c:63
+msgid "Delta Acuáridas del Sur"
+msgstr ""
+
+#: core/obs.c:63
+msgid "Alfa Capricórnidas"
+msgstr ""
+
+#: core/obs.c:63
+msgid "Perseidas"
+msgstr ""
+
+#: core/obs.c:63
+msgid "Dracónidas"
+msgstr ""
+
+#: core/obs.c:63
+msgid "Oriónidas"
+msgstr ""
+
+#: core/obs.c:64
+msgid "Táuridas"
+msgstr ""
+
+#: core/obs.c:64
+msgid "Leónidas"
+msgstr ""
+
+#: core/obs.c:64
+msgid "Gemínidas"
+msgstr ""
+
+#: core/obs.c:64
+msgid "Úrsidas"
+msgstr ""
+
+#: core/obs.c:64
+msgid "Esporádico"
+msgstr ""
+
+#: core/obs.c:180
+#, c-format
+msgid "Grupos de manchas: %s"
+msgstr ""
+
+#: core/obs.c:181
+msgid "Resuelto en estrellas"
+msgstr ""
+
+#: core/obs.c:191
+#, c-format
+msgid "%s meteoros en %s min, magnitud límite %s"
+msgstr ""
+
+#: core/obs.c:195
+#, c-format
+msgid "de la lluvia: %s"
+msgstr ""
+
+#: core/obs.c:196
+#, c-format
+msgid "brillantes: %s"
+msgstr ""
+
+#: core/obs.c:197
+#, c-format
+msgid "bólidos: %s"
+msgstr ""
+
+#: core/obs.c:198
+#, c-format
+msgid "THZ ≈ %s"
+msgstr ""
+
+#: core/obs.c:201
+#, c-format
+msgid "captura: %s"
+msgstr ""
+
+#: core/obs.c:214
+#, c-format
+msgid "campo %s°"
 msgstr ""
 
 #: src/about.c:67
@@ -170,14 +678,14 @@ msgstr ""
 
 #: src/app.c:144
 #, c-format
-msgid "%.1f″ · nubes %.0f %%"
+msgid "%.1f″ · prob. nublado %.0f %%"
 msgstr ""
 
 #: src/app.c:145
 msgid "sin pronóstico"
 msgstr ""
 
-#: src/app.c:170 src/cli.c:51
+#: src/app.c:170 src/cli.c:54
 msgid "Hace falta curl o wget para pedir el pronóstico."
 msgstr ""
 
@@ -185,7 +693,7 @@ msgstr ""
 msgid "El servidor del pronóstico no respondió. Se ve lo último guardado."
 msgstr ""
 
-#: src/app.c:172 src/cli.c:53
+#: src/app.c:172 src/cli.c:56
 msgid "El servicio no tiene pronóstico para tus lugares."
 msgstr ""
 
@@ -196,7 +704,7 @@ msgid_plural "%d pronósticos nuevos guardados"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/app.c:174 src/cli.c:54
+#: src/app.c:174 src/cli.c:57
 msgid "El pronóstico ya está al día."
 msgstr ""
 
@@ -208,224 +716,328 @@ msgstr ""
 msgid "Pidiendo el pronóstico…"
 msgstr ""
 
-#: src/app.c:238 src/app.c:255 src/dialogs.c:77
+#: src/app.c:262 src/app.c:279 src/dialogs.c:78
 #, c-format
 msgid "No se pudo guardar el perfil compartido en %s."
 msgstr ""
 
-#: src/app.c:250
+#: src/app.c:274
 #, c-format
 msgid ""
 "¿Quitar «%s» de tus lugares? Los comparten todas las apps de la suite. Los "
 "pronósticos guardados de ese lugar no se borran."
 msgstr ""
 
-#: src/app.c:346
+#: src/app.c:376
 msgid "Lugares"
 msgstr ""
 
-#: src/app.c:349
+#: src/app.c:377
+msgid "Bitácoras"
+msgstr ""
+
+#: src/app.c:381
 msgid "Las apps de la suite"
 msgstr ""
 
-#: src/app.c:363 src/app.c:390 src/views.c:427
+#: src/app.c:395 src/app.c:438 src/views.c:431
 msgid "_Pedir el pronóstico"
 msgstr ""
 
-#: src/app.c:364
+#: src/app.c:396
 msgid "Usar por _defecto"
 msgstr ""
 
-#: src/app.c:365
+#: src/app.c:397
 msgid "E_ditar…"
 msgstr ""
 
-#: src/app.c:366
+#: src/app.c:398
 msgid "_Quitar…"
 msgstr ""
 
-#: src/app.c:369
+#: src/app.c:401
 msgid "El lugar"
 msgstr ""
 
-#: src/app.c:370
+#: src/app.c:402
 msgid "El cielo"
 msgstr ""
 
-#: src/app.c:371
+#: src/app.c:403
 msgid "El observador"
 msgstr ""
 
-#: src/app.c:371
+#: src/app.c:403
 msgid "E_quipo…"
 msgstr ""
 
-#: src/app.c:378
+#: src/app.c:410
 msgid "_Archivo"
 msgstr ""
 
-#: src/app.c:378
+#: src/app.c:410
 msgid "_Lugar"
 msgstr ""
 
-#: src/app.c:379
+#: src/app.c:411
 msgid "_Ver"
 msgstr ""
 
-#: src/app.c:379
+#: src/app.c:411
 msgid "_Preferencias"
 msgstr ""
 
-#: src/app.c:380
+#: src/app.c:412
+msgid "_Bitácora"
+msgstr ""
+
+#: src/app.c:412
 msgid "A_yuda"
 msgstr ""
 
-#: src/app.c:381
+#: src/app.c:413
 msgid "_Importar un perfil…"
 msgstr ""
 
-#: src/app.c:381
+#: src/app.c:413
 msgid "El perfil de las apps Android"
 msgstr ""
 
-#: src/app.c:382
+#: src/app.c:414
 msgid "_Exportar el perfil…"
 msgstr ""
 
-#: src/app.c:382
+#: src/app.c:414
 msgid "En el formato de las apps Android"
 msgstr ""
 
-#: src/app.c:383
+#: src/app.c:415
 msgid "_Salir"
 msgstr ""
 
-#: src/app.c:384
+#: src/app.c:416
 msgid "Esta _noche"
 msgstr ""
 
-#: src/app.c:384
+#: src/app.c:416
 msgid "La noche que viene en tu lugar (1)"
 msgstr ""
 
-#: src/app.c:385
+#: src/app.c:417
 msgid "P_ronóstico hora por hora"
 msgstr ""
 
-#: src/app.c:385
+#: src/app.c:417
 msgid "El pronóstico hora por hora (2)"
 msgstr ""
 
-#: src/app.c:386
+#: src/app.c:418
 msgid "_Mapa"
 msgstr ""
 
-#: src/app.c:386
+#: src/app.c:418
 msgid "El mapa de lugares y el brillo de cielo (3)"
 msgstr ""
 
-#: src/app.c:387
+#: src/app.c:419
 msgid "_Historial de pronósticos"
 msgstr ""
 
-#: src/app.c:387
+#: src/app.c:419
 msgid "Los pronósticos guardados (4)"
 msgstr ""
 
-#: src/app.c:388
-msgid "Un lugar _nuevo…"
+#: src/app.c:420
+msgid "_Bitácora de observación"
 msgstr ""
 
-#: src/app.c:388
-msgid "Agregar un lugar (N)"
+#: src/app.c:420
+msgid "Tus sesiones de observación (5)"
 msgstr ""
 
-#: src/app.c:389
-msgid "_Editar el lugar…"
+#: src/app.c:421
+msgid "_Listas de objetos"
 msgstr ""
 
-#: src/app.c:389
-msgid "Editar el lugar elegido (E)"
+#: src/app.c:421
+msgid "Messier, Caldwell, Lunar 100 y dobles: lo que ya viste (6)"
 msgstr ""
 
-#: src/app.c:390
-msgid "Pedir el pronóstico de todos los lugares (R)"
+#: src/app.c:422
+msgid "Una bitácora _nueva…"
 msgstr ""
 
-#: src/app.c:391
-msgid "Observador y _equipo…"
+#: src/app.c:422
+msgid "Empezar una bitácora (B)"
 msgstr ""
 
-#: src/app.c:391
-msgid "El observador y su equipo (Q)"
+#: src/app.c:423
+msgid "Los _datos de la bitácora…"
 msgstr ""
 
-#: src/app.c:392
-msgid "_Preferencias…"
+#: src/app.c:424
+msgid "Agregar una _observación…"
 msgstr ""
 
-#: src/app.c:393
-msgid "Comprobar el _reloj de la PC"
-msgstr ""
-
-#: src/app.c:393
-msgid "El reloj de la PC contra UTC, por NTP (H)"
-msgstr ""
-
-#: src/app.c:394
-msgid "Poner en _hora la PC…"
-msgstr ""
-
-#: src/app.c:395
-msgid "_Teclas"
-msgstr ""
-
-#: src/app.c:396
-msgid "_Acerca de Observatorium"
-msgstr ""
-
-#: src/app.c:398
-msgid "Visión _nocturna"
-msgstr ""
-
-#: src/app.c:398
-msgid "Visión nocturna (V)"
-msgstr ""
-
-#: src/app.c:399
-msgid "Pantalla _completa"
-msgstr ""
-
-#: src/app.c:425 src/views.c:647 src/views.c:696
-msgid "Esta noche"
+#: src/app.c:425
+msgid "Agregar las _condiciones…"
 msgstr ""
 
 #: src/app.c:426
-msgid "Pronóstico"
+msgid "Agregar un star _test…"
 msgstr ""
 
 #: src/app.c:427
-msgid "Mapa"
+msgid "Agregar un cambio de _equipo…"
 msgstr ""
 
 #: src/app.c:428
+msgid "Agregar una no_ta…"
+msgstr ""
+
+#: src/app.c:429
+msgid "Agregar _fotos…"
+msgstr ""
+
+#: src/app.c:430
+msgid "Agregar un a_rchivo o resultado…"
+msgstr ""
+
+#: src/app.c:431
+msgid "Terminar y _sellar…"
+msgstr ""
+
+#: src/app.c:432
+msgid "_Borrar la bitácora…"
+msgstr ""
+
+#: src/app.c:433
+msgid "E_xportar esta bitácora…"
+msgstr ""
+
+#: src/app.c:434
+msgid "Exportar to_das…"
+msgstr ""
+
+#: src/app.c:434
+msgid "Un respaldo ZIP, el mismo de Observing Log para Android"
+msgstr ""
+
+#: src/app.c:435 src/logpage.c:859
+msgid "_Importar un respaldo…"
+msgstr ""
+
+#: src/app.c:435
+msgid "De Observing Log para Android o de otra PC"
+msgstr ""
+
+#: src/app.c:436
+msgid "Un lugar _nuevo…"
+msgstr ""
+
+#: src/app.c:436
+msgid "Agregar un lugar (N)"
+msgstr ""
+
+#: src/app.c:437
+msgid "_Editar el lugar…"
+msgstr ""
+
+#: src/app.c:437
+msgid "Editar el lugar elegido (E)"
+msgstr ""
+
+#: src/app.c:438
+msgid "Pedir el pronóstico de todos los lugares (R)"
+msgstr ""
+
+#: src/app.c:439
+msgid "Observador y _equipo…"
+msgstr ""
+
+#: src/app.c:439
+msgid "El observador y su equipo (Q)"
+msgstr ""
+
+#: src/app.c:440
+msgid "_Preferencias…"
+msgstr ""
+
+#: src/app.c:441
+msgid "Comprobar el _reloj de la PC"
+msgstr ""
+
+#: src/app.c:441
+msgid "El reloj de la PC contra UTC, por NTP (H)"
+msgstr ""
+
+#: src/app.c:442
+msgid "Poner en _hora la PC…"
+msgstr ""
+
+#: src/app.c:443
+msgid "_Teclas"
+msgstr ""
+
+#: src/app.c:444
+msgid "_Acerca de Observatorium"
+msgstr ""
+
+#: src/app.c:446
+msgid "Visión _nocturna"
+msgstr ""
+
+#: src/app.c:446
+msgid "Visión nocturna (V)"
+msgstr ""
+
+#: src/app.c:447
+msgid "Pantalla _completa"
+msgstr ""
+
+#: src/app.c:473 src/views.c:660 src/views.c:713
+msgid "Esta noche"
+msgstr ""
+
+#: src/app.c:474
+msgid "Pronóstico"
+msgstr ""
+
+#: src/app.c:475
+msgid "Mapa"
+msgstr ""
+
+#: src/app.c:476
 msgid "Historial"
 msgstr ""
 
-#: src/app.c:454
+#: src/app.c:477 src/logpage.c:563
+msgid "Bitácora"
+msgstr ""
+
+#: src/app.c:478
+msgid "Listas"
+msgstr ""
+
+#: src/app.c:504
 msgid ""
 "No hay pantalla para abrir la ventana. Sin ventana: observatorium --help"
 msgstr ""
 
-#: src/app.c:469
+#: src/app.c:522
 msgid "Armando la ventana…"
 msgstr ""
 
-#: src/app.c:472
+#: src/app.c:525
 msgid "Leyendo tus lugares…"
 msgstr ""
 
-#: src/app.c:477
+#: src/app.c:528
+msgid "Leyendo la bitácora…"
+msgstr ""
+
+#: src/app.c:532
 #, c-format
 msgid "Observatorium %s — F1 muestra las teclas"
 msgstr ""
@@ -441,42 +1053,47 @@ msgid ""
 "  --update             pide el pronóstico de todos los lugares y lo guarda\n"
 "  --clock              la hora y el desvío del reloj de la PC contra UTC, "
 "por NTP\n"
+"  --log                las sesiones de la bitácora\n"
+"  --log-export ARCHIVO todas las sesiones en un ZIP, el respaldo de "
+"Observing Log\n"
+"  --log-import ARCHIVO suma las sesiones y adendas nuevas de un ZIP; no "
+"reemplaza ninguna\n"
 "  --version, --help\n"
 msgstr ""
 
-#: src/cli.c:46 src/cli.c:67
+#: src/cli.c:49 src/cli.c:70
 msgid "No hay lugares en el perfil: agregá uno desde la ventana."
 msgstr ""
 
-#: src/cli.c:52
+#: src/cli.c:55
 msgid "El servidor del pronóstico no respondió."
 msgstr ""
 
-#: src/cli.c:55
+#: src/cli.c:58
 #, c-format
 msgid "%d pronóstico nuevo guardado\n"
 msgid_plural "%d pronósticos nuevos guardados\n"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/cli.c:65
+#: src/cli.c:68
 #, c-format
 msgid "No hay ningún lugar «%s» en el perfil.\n"
 msgstr ""
 
-#: src/cli.c:72
+#: src/cli.c:75
 #, c-format
 msgid "Todavía no hay pronóstico guardado de %s: observatorium --update\n"
 msgstr ""
 
-#: src/cli.c:78
+#: src/cli.c:81
 #, c-format
 msgid ""
 "%s · pronóstico con los datos de las %s UTC\n"
 "%s\n"
 msgstr ""
 
-#: src/cli.c:83
+#: src/cli.c:86
 #, c-format
 msgid ""
 "\n"
@@ -484,21 +1101,60 @@ msgid ""
 "%s\n"
 msgstr ""
 
-#: src/cli.c:98 src/clock.c:66 src/clock.c:108
+#: src/cli.c:101 src/clock.c:66 src/clock.c:108
 msgid ""
 "No contestó ningún servidor de hora: no hay conexión, o la red bloquea NTP "
 "(UDP 123)."
 msgstr ""
 
-#: src/cli.c:100
+#: src/cli.c:103
 #, c-format
 msgid "El reloj de la PC %s, por NTP (%s)\n"
 msgstr ""
 
-#: src/cli.c:104 src/clock.c:106
+#: src/cli.c:107 src/clock.c:106
 msgid ""
 "El reloj de la PC está a más de medio segundo de UTC: conviene ponerlo en "
 "hora antes de medir."
+msgstr ""
+
+#: src/cli.c:118 src/logpage.c:779
+msgid "sellada"
+msgstr ""
+
+#: src/cli.c:118 src/logpage.c:779
+msgid "abierta"
+msgstr ""
+
+#: src/cli.c:120
+msgid "Todavía no hay sesiones en la bitácora."
+msgstr ""
+
+#: src/cli.c:129
+#, c-format
+msgid "«%s» no es un respaldo de bitácoras, o está dañado.\n"
+msgstr ""
+
+#: src/cli.c:136
+#, c-format
+msgid ""
+"«%s» está abierta acá y es distinta: importala desde la ventana para "
+"elegir.\n"
+msgstr ""
+
+#: src/cli.c:142
+#, c-format
+msgid "Importado: %d bitácoras y %d adendas. Sin cambios: %d.\n"
+msgstr ""
+
+#: src/cli.c:143
+#, c-format
+msgid "No se pudo guardar en %s.\n"
+msgstr ""
+
+#: src/cli.c:158
+#, c-format
+msgid "No se pudo escribir «%s».\n"
 msgstr ""
 
 #: src/clock.c:32
@@ -623,218 +1279,210 @@ msgstr ""
 msgid "Después, «Comprobar» otra vez."
 msgstr ""
 
-#: src/dialogs.c:147 src/dialogs.c:530
+#: src/dialogs.c:148 src/dialogs.c:532
 msgid "Un lugar nuevo"
 msgstr ""
 
-#: src/dialogs.c:147 src/dialogs.c:531
+#: src/dialogs.c:148 src/dialogs.c:533
 msgid "Editar el lugar"
 msgstr ""
 
-#: src/dialogs.c:158 src/dialogs.c:300
+#: src/dialogs.c:159 src/dialogs.c:301 src/logdlg.c:965
 msgid "Nombre:"
 msgstr ""
 
-#: src/dialogs.c:159
+#: src/dialogs.c:160
 msgid "Latitud (°, sur negativa):"
 msgstr ""
 
-#: src/dialogs.c:160
+#: src/dialogs.c:161
 msgid "Longitud (°, oeste negativa):"
 msgstr ""
 
-#: src/dialogs.c:161
+#: src/dialogs.c:162
 msgid "Altura (m):"
 msgstr ""
 
-#: src/dialogs.c:162
+#: src/dialogs.c:163
 msgid ""
 "Sirve para elegir el punto de grilla del pronóstico, sobre todo en zonas con "
 "relieve"
 msgstr ""
 
-#: src/dialogs.c:163
+#: src/dialogs.c:164
 msgid "Huso horario:"
 msgstr ""
 
-#: src/dialogs.c:164
+#: src/dialogs.c:165
 msgid ""
 "America/Montevideo, Europe/Madrid… o la diferencia con UTC (-3). Vacío: la "
 "hora del sistema"
 msgstr ""
 
-#: src/dialogs.c:165
+#: src/dialogs.c:166
 msgid "Clase de Bortle:"
 msgstr ""
 
-#: src/dialogs.c:166
+#: src/dialogs.c:167 src/logdlg.c:726
 msgid "SQM (mag/arcsec²):"
 msgstr ""
 
-#: src/dialogs.c:167
+#: src/dialogs.c:168 src/logdlg.c:724
 msgid "Magnitud límite a ojo:"
 msgstr ""
 
-#: src/dialogs.c:169
+#: src/dialogs.c:170
 msgid "Lo que mediste o estimaste vos. Puede quedar vacío"
 msgstr ""
 
-#: src/dialogs.c:170
+#: src/dialogs.c:171
 msgid "El lugar por _defecto"
 msgstr ""
 
-#: src/dialogs.c:192
+#: src/dialogs.c:193
 msgid ""
 "Elegí la ubicación: un clic en el mapa, o la latitud (−90 a 90) y la "
 "longitud (−180 a 180)."
 msgstr ""
 
-#: src/dialogs.c:196
+#: src/dialogs.c:197
 msgid "Revisá la altura, en metros."
 msgstr ""
 
-#: src/dialogs.c:199
+#: src/dialogs.c:200
 msgid ""
 "No reconozco ese huso horario. Se escribe como America/Montevideo, o la "
 "diferencia con UTC: -3."
 msgstr ""
 
-#: src/dialogs.c:203
+#: src/dialogs.c:204
 msgid ""
 "Revisá el cielo: Bortle de 1 a 9, SQM de 10 a 23 y magnitud límite de 0,1 a "
 "9."
 msgstr ""
 
-#: src/dialogs.c:217
+#: src/dialogs.c:218
 #, c-format
 msgid "Ya hay un lugar que se llama «%s»."
 msgstr ""
 
-#: src/dialogs.c:231
+#: src/dialogs.c:232
 msgid "Telescopio"
 msgstr ""
 
-#: src/dialogs.c:231
+#: src/dialogs.c:232
 msgid "Ocular"
 msgstr ""
 
-#: src/dialogs.c:231
+#: src/dialogs.c:232
 msgid "Barlow o reductor"
 msgstr ""
 
-#: src/dialogs.c:232
+#: src/dialogs.c:233
 msgid "Filtro"
 msgstr ""
 
-#: src/dialogs.c:232
+#: src/dialogs.c:233
 msgid "Cámara"
 msgstr ""
 
-#: src/dialogs.c:232
+#: src/dialogs.c:233
 msgid "Montura"
 msgstr ""
 
-#: src/dialogs.c:233
-msgid "Binoculares"
-msgstr ""
-
-#: src/dialogs.c:233
-msgid "Otro"
-msgstr ""
-
-#: src/dialogs.c:291
+#: src/dialogs.c:292
 msgid "Agregar equipo"
 msgstr ""
 
-#: src/dialogs.c:291
+#: src/dialogs.c:292
 msgid "Editar el equipo"
 msgstr ""
 
-#: src/dialogs.c:298
+#: src/dialogs.c:299 src/logdlg.c:445 src/logdlg.c:449
 msgid "Tipo:"
 msgstr ""
 
-#: src/dialogs.c:302
+#: src/dialogs.c:303
 msgid "Abertura (mm):"
 msgstr ""
 
-#: src/dialogs.c:302
+#: src/dialogs.c:303
 msgid "Distancia focal (mm):"
 msgstr ""
 
-#: src/dialogs.c:302
+#: src/dialogs.c:303
 msgid "Campo (°):"
 msgstr ""
 
-#: src/dialogs.c:302
+#: src/dialogs.c:303
 msgid "Factor (×):"
 msgstr ""
 
-#: src/dialogs.c:302
+#: src/dialogs.c:303
 msgid "Aumento (×):"
 msgstr ""
 
-#: src/dialogs.c:313
+#: src/dialogs.c:314
 msgid "De un ocular, el campo aparente; de unos binoculares, el real"
 msgstr ""
 
-#: src/dialogs.c:327
+#: src/dialogs.c:328
 msgid "Hace falta un nombre, y los números tienen que ser positivos."
 msgstr ""
 
-#: src/dialogs.c:363
+#: src/dialogs.c:364
 #, c-format
 msgid "¿Quitar «%s» del equipo? Lo comparten todas las apps de la suite."
 msgstr ""
 
-#: src/dialogs.c:378 src/dialogs.c:531
+#: src/dialogs.c:379 src/dialogs.c:533
 msgid "Observador y equipo"
 msgstr ""
 
-#: src/dialogs.c:383
+#: src/dialogs.c:384
 msgid "Observador:"
 msgstr ""
 
-#: src/dialogs.c:387
+#: src/dialogs.c:388 src/logpage.c:563
 msgid "Tipo"
 msgstr ""
 
-#: src/dialogs.c:387
+#: src/dialogs.c:388
 msgid "Nombre"
 msgstr ""
 
-#: src/dialogs.c:387
+#: src/dialogs.c:388
 msgid "Datos"
 msgstr ""
 
-#: src/dialogs.c:430
+#: src/dialogs.c:431
 msgid "Exportar el perfil"
-msgstr ""
-
-#: src/dialogs.c:433
-#, c-format
-msgid "Perfil exportado: %s"
 msgstr ""
 
 #: src/dialogs.c:434
 #, c-format
+msgid "Perfil exportado: %s"
+msgstr ""
+
+#: src/dialogs.c:435 src/logpage.c:731
+#, c-format
 msgid "No se pudo escribir «%s»."
 msgstr ""
 
-#: src/dialogs.c:441
+#: src/dialogs.c:442
 msgid "Importar un perfil"
 msgstr ""
 
-#: src/dialogs.c:444
+#: src/dialogs.c:445
 #, c-format
 msgid "«%s» no es un perfil de Sculptor Astro Soft."
 msgstr ""
 
-#: src/dialogs.c:445
+#: src/dialogs.c:446 src/logpage.c:777
 msgid "Reemplazar"
 msgstr ""
 
-#: src/dialogs.c:445
+#: src/dialogs.c:446
 #, c-format
 msgid ""
 "Ese perfil tiene %d lugares y %d equipos (observador: %s).\n"
@@ -844,119 +1492,131 @@ msgid ""
 "anterior."
 msgstr ""
 
-#: src/dialogs.c:457
+#: src/dialogs.c:458
 #, c-format
 msgid "Perfil importado: %d lugares y %d equipos"
 msgstr ""
 
-#: src/dialogs.c:464
+#: src/dialogs.c:465
 msgid ""
 "Se piden a sculptor-astro.net el último ciclo y, por cada lugar, el mosaico "
 "de 1° (unos 100 km) donde está. No van ni las coordenadas exactas ni ningún "
 "identificador."
 msgstr ""
 
-#: src/dialogs.c:470
+#: src/dialogs.c:471
 msgid "¿Pedir el pronóstico de tus lugares?"
 msgstr ""
 
-#: src/dialogs.c:472
+#: src/dialogs.c:473
 msgid ""
 "Cada pronóstico queda guardado en esta computadora, para compararlo después "
 "con lo que midas."
 msgstr ""
 
-#: src/dialogs.c:473
+#: src/dialogs.c:474
 msgid "_Recordar la respuesta"
 msgstr ""
 
-#: src/dialogs.c:476
+#: src/dialogs.c:477
 msgid "Ahora no"
 msgstr ""
 
-#: src/dialogs.c:476
+#: src/dialogs.c:477
 msgid "Pedirlo"
 msgstr ""
 
-#: src/dialogs.c:489 src/dialogs.c:532
+#: src/dialogs.c:490 src/dialogs.c:534
 msgid "Preferencias"
 msgstr ""
 
-#: src/dialogs.c:494
+#: src/dialogs.c:495
 msgid "El pronóstico, al abrir:"
 msgstr ""
 
-#: src/dialogs.c:495
+#: src/dialogs.c:496
 msgid "No pedirlo (solo con el botón)"
 msgstr ""
 
-#: src/dialogs.c:496
+#: src/dialogs.c:497
 msgid "Preguntar"
 msgstr ""
 
-#: src/dialogs.c:497
+#: src/dialogs.c:498
 msgid "Pedirlo sin preguntar"
 msgstr ""
 
-#: src/dialogs.c:503
+#: src/dialogs.c:504
 msgid "Comprobar el reloj de la PC al abrir"
 msgstr ""
 
-#: src/dialogs.c:505
+#: src/dialogs.c:506
 msgid ""
 "Se le pregunta la hora a servidores NTP públicos (Google, Cloudflare, pool."
 "ntp.org, Microsoft), que ven la dirección de Internet de la PC, como con "
 "cualquier consulta."
 msgstr ""
 
-#: src/dialogs.c:509 src/i18n.c:134
+#: src/dialogs.c:510 src/i18n.c:134
 msgid "Idioma:"
 msgstr ""
 
-#: src/dialogs.c:510
+#: src/dialogs.c:511
 msgid "Tema «Clásico Unix» (Motif / NeXT)"
 msgstr ""
 
-#: src/dialogs.c:511
+#: src/dialogs.c:512
 msgid "Mostrar la presentación al iniciar"
 msgstr ""
 
-#: src/dialogs.c:530
+#: src/dialogs.c:531
 msgid "Esta noche, pronóstico, mapa e historial"
 msgstr ""
 
-#: src/dialogs.c:530
+#: src/dialogs.c:531
+msgid "Bitácora y listas"
+msgstr ""
+
+#: src/dialogs.c:531 src/logdlg.c:959
+msgid "Una bitácora nueva"
+msgstr ""
+
+#: src/dialogs.c:532
+msgid "En la bitácora: observación, condiciones, star test, nota"
+msgstr ""
+
+#: src/dialogs.c:532
 msgid "Pedir el pronóstico"
 msgstr ""
 
-#: src/dialogs.c:531
+#: src/dialogs.c:533
 msgid "Comprobar el reloj de la PC"
 msgstr ""
 
-#: src/dialogs.c:531
+#: src/dialogs.c:533
 msgid "Visión nocturna"
 msgstr ""
 
-#: src/dialogs.c:532
+#: src/dialogs.c:534
 msgid "Pantalla completa"
 msgstr ""
 
-#: src/dialogs.c:532
+#: src/dialogs.c:534
 msgid "Salir"
 msgstr ""
 
-#: src/dialogs.c:532
+#: src/dialogs.c:534
 msgid "Esta lista"
 msgstr ""
 
-#: src/dialogs.c:533
+#: src/dialogs.c:535
 msgid "Teclas"
 msgstr ""
 
-#: src/dialogs.c:550
+#: src/dialogs.c:552
 msgid ""
-"Lugares de observación, pronóstico del seeing y del tiempo, brillo de cielo "
-"y las apps de la suite, en un solo lugar.\n"
+"Lugares de observación, pronóstico del seeing y del tiempo, brillo de cielo, "
+"bitácora y las apps de la suite, en un solo lugar.\n"
 "\n"
 "Pronóstico: seeing-model, con datos de NOAA GFS, ECMWF (CC BY 4.0) y DWD "
 "ICON (CC BY 4.0), modificados; método de Ye 2011 y Trinquet y Vernin 2006. "
@@ -1067,11 +1727,746 @@ msgstr ""
 msgid "Instalar"
 msgstr ""
 
-#: src/mapview.c:626
+#: src/logdlg.c:206
+#, c-format
+msgid " · campo %.2f°"
+msgstr ""
+
+#: src/logdlg.c:207
+#, c-format
+msgid " · más que el aumento útil (%.0f×)"
+msgstr ""
+
+#: src/logdlg.c:245
+msgid "Instrumento:"
+msgstr ""
+
+#: src/logdlg.c:246
+msgid "Ocular:"
+msgstr ""
+
+#: src/logdlg.c:247
+msgid "Barlow:"
+msgstr ""
+
+#: src/logdlg.c:248
+msgid "Filtro:"
+msgstr ""
+
+#: src/logdlg.c:286
+#, c-format
+msgid "Revisá «%s»: tiene que ser un número entre %g y %g."
+msgstr ""
+
+#: src/logdlg.c:344
+msgid ""
+"La bitácora está sellada: esto se agrega como adenda, con la fecha de hoy."
+msgstr ""
+
+#: src/logdlg.c:347
+msgid "Hora local:"
+msgstr ""
+
+#: src/logdlg.c:349
+msgid "AAAA-MM-DD HH:MM, en la hora del lugar de la sesión"
+msgstr ""
+
+#: src/logdlg.c:369
+msgid ""
+"Revisá la hora: se escribe 2026-12-24 21:35, tiene que ser de esta sesión y "
+"no puede ser futura."
+msgstr ""
+
+#: src/logdlg.c:450 src/logdlg.c:722
+msgid "Seeing (Antoniadi):"
+msgstr ""
+
+#: src/logdlg.c:451
+msgid "Método:"
+msgstr ""
+
+#: src/logdlg.c:451
+msgid "Grupos de manchas:"
+msgstr ""
+
+#: src/logdlg.c:452
+msgid "Cómo se separó:"
+msgstr ""
+
+#: src/logdlg.c:452
+msgid "Colores:"
+msgstr ""
+
+#: src/logdlg.c:453
+msgid "Color:"
+msgstr ""
+
+#: src/logdlg.c:454
+msgid "Magnitud estimada:"
+msgstr ""
+
+#: src/logdlg.c:455
+msgid "Resuelto en estrellas:"
+msgstr ""
+
+#: src/logdlg.c:463
+msgid "Qué anotás:"
+msgstr ""
+
+#: src/logdlg.c:464
+msgid "Lluvia:"
+msgstr ""
+
+#: src/logdlg.c:465
+msgid "Un meteoro, su brillo:"
+msgstr ""
+
+#: src/logdlg.c:466
+msgid "Un conteo, minutos mirando:"
+msgstr ""
+
+#: src/logdlg.c:467
+msgid "Magnitud límite:"
+msgstr ""
+
+#: src/logdlg.c:468
+msgid "Meteoros en total:"
+msgstr ""
+
+#: src/logdlg.c:469
+msgid "De la lluvia:"
+msgstr ""
+
+#: src/logdlg.c:470
+msgid "Brillantes:"
+msgstr ""
+
+#: src/logdlg.c:471
+msgid "Bólidos:"
+msgstr ""
+
+#: src/logdlg.c:473
+msgid "Satélite:"
+msgstr ""
+
+#: src/logdlg.c:473
+msgid "Brillo:"
+msgstr ""
+
+#: src/logdlg.c:474
+msgid "Qué se vio:"
+msgstr ""
+
+#: src/logdlg.c:528
+msgid "Corregir la observación"
+msgstr ""
+
+#: src/logdlg.c:528
+msgid "Una observación"
+msgstr ""
+
+#: src/logdlg.c:541
+msgid "Qué es:"
+msgstr ""
+
+#: src/logdlg.c:547
+msgid "Objeto:"
+msgstr ""
+
+#: src/logdlg.c:548
+msgid ""
+"El nombre o el número de catálogo: Júpiter, NGC 4755, M 42, Alfa Centauri, "
+"Copérnico…"
+msgstr ""
+
+#: src/logdlg.c:553
+msgid "Cómo lo viste:"
+msgstr ""
+
+#: src/logdlg.c:554
+msgid "Tiempo en el ocular:"
+msgstr ""
+
+#: src/logdlg.c:555
+msgid "Cómo la registraste:"
+msgstr ""
+
+#: src/logdlg.c:556
+msgid "Archivo de la captura:"
+msgstr ""
+
+#: src/logdlg.c:556
+msgid "Si sacaste fotos o video: cómo se llama el archivo"
+msgstr ""
+
+#: src/logdlg.c:557 src/logdlg.c:734 src/logdlg.c:807 src/logdlg.c:847
+msgid "Notas:"
+msgstr ""
+
+#: src/logdlg.c:566
+msgid "Falta el objeto que observaste."
+msgstr ""
+
+#: src/logdlg.c:691
+msgid "Traer de Telescopium:"
+msgstr ""
+
+#: src/logdlg.c:692
+msgid "— (cargarlo a mano)"
+msgstr ""
+
+#: src/logdlg.c:716
+msgid "Corregir las condiciones"
+msgstr ""
+
+#: src/logdlg.c:716
+msgid "Las condiciones del cielo"
+msgstr ""
+
+#: src/logdlg.c:718
+msgid "Seeing medido (″):"
+msgstr ""
+
+#: src/logdlg.c:718
+msgid "Medido con imágenes o video: Telescopium, Photometria, Seeing Analyzer…"
+msgstr ""
+
+#: src/logdlg.c:719
+msgid "Seeing (Pickering, 1 a 10):"
+msgstr ""
+
+#: src/logdlg.c:720
+msgid ""
+"1–2: la estrella hierve, sin anillos\n"
+"3–4: disco y anillos apenas visibles\n"
+"5–6: disco visible, anillos cortados\n"
+"7–8: disco nítido, anillos casi completos, en movimiento\n"
+"9–10: la figura de difracción, inmóvil"
+msgstr ""
+
+#: src/logdlg.c:723
+msgid "Transparencia:"
+msgstr ""
+
+#: src/logdlg.c:725
+msgid "Magnitud límite en imágenes:"
+msgstr ""
+
+#: src/logdlg.c:727
+msgid "Temperatura (°C):"
+msgstr ""
+
+#: src/logdlg.c:728
+msgid "Humedad (%):"
+msgstr ""
+
+#: src/logdlg.c:733
+msgid "¿Rocío en la óptica?"
+msgstr ""
+
+#: src/logdlg.c:740
+msgid "Anotá al menos una de las condiciones."
+msgstr ""
+
+#: src/logdlg.c:749
+#, c-format
+msgid "Seeing medido: %s″ (en el cenit, a 500 nm)"
+msgstr ""
+
+#: src/logdlg.c:749
+#, c-format
+msgid "Seeing medido: %s″"
+msgstr ""
+
+#: src/logdlg.c:751
+#, c-format
+msgid "%sMagnitud límite en imágenes: %s"
+msgstr ""
+
+#: src/logdlg.c:778
+#, c-format
+msgid "No se pudo copiar «%s» a la bitácora."
+msgstr ""
+
+#: src/logdlg.c:796
+msgid "Corregir el star test"
+msgstr ""
+
+#: src/logdlg.c:796
+msgid "Un star test"
+msgstr ""
+
+#: src/logdlg.c:800
+msgid "Telescopio:"
+msgstr ""
+
+#: src/logdlg.c:801
+msgid "Strehl (0 a 1):"
+msgstr ""
+
+#: src/logdlg.c:802
+msgid "Error RMS (ondas):"
+msgstr ""
+
+#: src/logdlg.c:803
+msgid "Error P-V (ondas):"
+msgstr ""
+
+#: src/logdlg.c:804
+msgid "Longitud de onda (nm):"
+msgstr ""
+
+#: src/logdlg.c:805
+msgid "Informe o imagen:"
+msgstr ""
+
+#: src/logdlg.c:805
+msgid "El informe o la imagen del star test"
+msgstr ""
+
+#: src/logdlg.c:806
+msgid "Puede quedar vacío. Se guarda una copia en la bitácora"
+msgstr ""
+
+#: src/logdlg.c:813
+msgid ""
+"Anotá el resultado: el Strehl, el error, una nota o el archivo del informe."
+msgstr ""
+
+#: src/logdlg.c:824 src/logpage.c:253
+msgid "Star test"
+msgstr ""
+
+#: src/logdlg.c:841
+msgid "Corregir el cambio de equipo"
+msgstr ""
+
+#: src/logdlg.c:841
+msgid "Un cambio de equipo"
+msgstr ""
+
+#: src/logdlg.c:851
+msgid ""
+"Elegí el equipo o escribí una nota. El equipo se carga en Preferencias → "
+"Observador y equipo."
+msgstr ""
+
+#: src/logdlg.c:860
+msgid "Corregir la nota"
+msgstr ""
+
+#: src/logdlg.c:860
+msgid "Una nota"
+msgstr ""
+
+#: src/logdlg.c:861
+msgid "Nota:"
+msgstr ""
+
+#: src/logdlg.c:864
+msgid "La nota está vacía."
+msgstr ""
+
+#: src/logdlg.c:872
+msgid "Corregir la descripción"
+msgstr ""
+
+#: src/logdlg.c:873 src/logdlg.c:909
+msgid "Qué muestra:"
+msgstr ""
+
+#: src/logdlg.c:874 src/logdlg.c:910
+msgid "Descripción:"
+msgstr ""
+
+#: src/logdlg.c:905
+msgid "Agregar fotos a la bitácora"
+msgstr ""
+
+#: src/logdlg.c:905
+msgid "Agregar un resultado de otra app o un archivo"
+msgstr ""
+
+#: src/logdlg.c:909
+msgid "De qué app:"
+msgstr ""
+
+#: src/logdlg.c:920
+msgid "Fotos (JPEG, PNG, GIF, WebP, BMP)"
+msgstr ""
+
+#: src/logdlg.c:959
+msgid "Los datos de la bitácora"
+msgstr ""
+
+#: src/logdlg.c:968
+msgid "Lugar:"
+msgstr ""
+
+#: src/logdlg.c:971
+msgid "Uno de tus lugares, o el nombre de otro (sin coordenadas)"
+msgstr ""
+
+#: src/logdlg.c:972
+msgid "Empezó (hora local):"
+msgstr ""
+
+#: src/logdlg.c:976
+msgid "AAAA-MM-DD HH:MM. Se puede pasar en limpio una noche anterior"
+msgstr ""
+
+#: src/logdlg.c:985
+msgid "Telescopios:"
+msgstr ""
+
+#: src/logdlg.c:987
+msgid "Palabras clave:"
+msgstr ""
+
+#: src/logdlg.c:992
+msgid "Separadas por comas"
+msgstr ""
+
+#: src/logdlg.c:1010
+msgid ""
+"Revisá la hora de comienzo: se escribe 2026-12-24 21:00, no puede ser futura "
+"y lo anotado tiene que caber en esa noche."
+msgstr ""
+
+#: src/logdlg.c:1016
+msgid "Sesión de observación"
+msgstr ""
+
+#: src/logpage.c:176
+#, c-format
+msgid "%d observación"
+msgid_plural "%d observaciones"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/logpage.c:212
+msgid "Condiciones"
+msgstr ""
+
+#: src/logpage.c:217
+#, c-format
+msgid "transparencia %s/5"
+msgstr ""
+
+#: src/logpage.c:218
+#, c-format
+msgid "magnitud límite a ojo %s"
+msgstr ""
+
+#: src/logpage.c:222 src/logpage.c:243
+#, c-format
+msgid "humedad %s %%"
+msgstr ""
+
+#: src/logpage.c:223
+msgid "rocío en la óptica"
+msgstr ""
+
+#: src/logpage.c:232
+msgid "Foto"
+msgstr ""
+
+#: src/logpage.c:237
+msgid "Nota de voz"
+msgstr ""
+
+#: src/logpage.c:240
+msgid "El tiempo"
+msgstr ""
+
+#: src/logpage.c:244
+#, c-format
+msgid "punto de rocío %s °C"
+msgstr ""
+
+#: src/logpage.c:245
+#, c-format
+msgid "cielo cubierto %s %%"
+msgstr ""
+
+#: src/logpage.c:246
+#, c-format
+msgid "viento %s km/h"
+msgstr ""
+
+#: src/logpage.c:261
+msgid "Nota"
+msgstr ""
+
+#: src/logpage.c:282
+#, c-format
+msgid "¿Quitar esta entrada de la bitácora?%s"
+msgstr ""
+
+#: src/logpage.c:282
+msgid " Su archivo también se borra."
+msgstr ""
+
+#: src/logpage.c:345
+#, c-format
+msgid "El reloj de la PC estaba a %s s de UTC (±%s s)"
+msgstr ""
+
+#: src/logpage.c:367
+msgid "Abrirla"
+msgstr ""
+
+#: src/logpage.c:371
+msgid "Escuchar"
+msgstr ""
+
+#: src/logpage.c:371
+msgid "Abrir el archivo"
+msgstr ""
+
+#: src/logpage.c:376
+msgid "Corregir"
+msgstr ""
+
+#: src/logpage.c:377
+msgid "Quitar"
+msgstr ""
+
+#: src/logpage.c:397
+#, c-format
+msgid ""
+"\n"
+"Noche cerrada de %s a %s · Luna %s, %.0f %% iluminada"
+msgstr ""
+
+#: src/logpage.c:397 src/views.c:629
+msgid "creciente"
+msgstr ""
+
+#: src/logpage.c:397 src/views.c:629
+msgid "menguante"
+msgstr ""
+
+#: src/logpage.c:409
+#, c-format
+msgid "Sellada el %s: lo escrito ya no cambia. Lo que agregues va como adenda."
+msgstr ""
+
+#: src/logpage.c:443
+msgid "Tu bitácora de observación"
+msgstr ""
+
+#: src/logpage.c:444
+msgid ""
+"Cada noche es una sesión: observaciones, condiciones del cielo, star tests, "
+"notas, fotos y resultados de otras apps, con su hora. Al terminar se sella, "
+"y desde ahí solo se le suman adendas. Es el mismo formato que Observing Log "
+"de Android: el respaldo ZIP va y vuelve entre los dos."
+msgstr ""
+
+#: src/logpage.c:458
+msgid "Adendas"
+msgstr ""
+
+#: src/logpage.c:468
+msgid ""
+"Todavía no hay nada anotado: empezá con una observación (O) o con las "
+"condiciones del cielo (C)."
+msgstr ""
+
+#: src/logpage.c:496
+msgid "marcado a mano"
+msgstr ""
+
+#: src/logpage.c:505
+#, c-format
+msgid "%d de %d"
+msgstr ""
+
+#: src/logpage.c:527
+msgid "Quitar la marca"
+msgstr ""
+
+#: src/logpage.c:527 src/logpage.c:571
+msgid "Marcar como visto"
+msgstr ""
+
+#: src/logpage.c:536
+#, c-format
+msgid "No se pudo guardar en %s."
+msgstr ""
+
+#: src/logpage.c:563
+msgid "Objeto"
+msgstr ""
+
+#: src/logpage.c:563
+msgid "Visto"
+msgstr ""
+
+#: src/logpage.c:591
+msgid ""
+"Se marcan solas: cada observación se reconoce por su objeto («M 42», «NGC "
+"1976», «Alfa Centauri», «Copérnico»). Lo que no se reconoce o viste antes de "
+"tener la bitácora se marca a mano. Doble clic: la sesión donde lo viste."
+msgstr ""
+
+#: src/logpage.c:620 src/logpage.c:652
+#, c-format
+msgid "No se pudo guardar la bitácora en %s."
+msgstr ""
+
+#: src/logpage.c:637
+#, c-format
+msgid "Noche del %s"
+msgstr ""
+
+#: src/logpage.c:674
+msgid "La bitácora está sellada: sus datos ya no cambian."
+msgstr ""
+
+#: src/logpage.c:682
+msgid "Sellarla"
+msgstr ""
+
+#: src/logpage.c:682
+#, c-format
+msgid ""
+"¿Terminar y sellar «%s»?\n"
+"\n"
+"Lo escrito no se va a poder cambiar ni quitar, como en un cuaderno de campo. "
+"Después solo se le suman adendas, cada una con su fecha. No se puede "
+"deshacer."
+msgstr ""
+
+#: src/logpage.c:685
+msgid "Bitácora sellada."
+msgstr ""
+
+#: src/logpage.c:691
+#, c-format
+msgid ""
+"¿Borrar «%s» entera, con sus %d entradas y sus fotos?\n"
+"\n"
+"No se puede deshacer. Si querés guardar una copia, exportala antes."
+msgstr ""
+
+#: src/logpage.c:693
+msgid "No se pudo borrar la bitácora."
+msgstr ""
+
+#: src/logpage.c:719
+msgid "No hay ninguna bitácora para exportar."
+msgstr ""
+
+#: src/logpage.c:724
+msgid "Exportar todas las bitácoras"
+msgstr ""
+
+#: src/logpage.c:724
+msgid "Exportar la bitácora"
+msgstr ""
+
+#: src/logpage.c:730
+#, c-format
+msgid "Exportado: %s. Se abre con Observing Log de Android o en otra PC."
+msgstr ""
+
+#: src/logpage.c:765
+msgid "Importar un respaldo de Observing Log o de otra PC"
+msgstr ""
+
+#: src/logpage.c:769
+#, c-format
+msgid "«%s» no es un respaldo de bitácoras, o está dañado."
+msgstr ""
+
+#: src/logpage.c:777
+#, c-format
+msgid ""
+"«%s» está abierta en esta PC y la del respaldo es distinta (%s, con %d "
+"entradas).\n"
+"\n"
+"¿Reemplazar la de esta PC? %d de sus entradas no están en el respaldo y se "
+"perderían. Con Cancelar queda la de acá."
+msgstr ""
+
+#: src/logpage.c:794
+#, c-format
+msgid ""
+"No se pudieron guardar %d de las bitácoras: revisá el espacio libre en %s."
+msgstr ""
+
+#: src/logpage.c:795
+#, c-format
+msgid "Importado: %d bitácoras, %d adendas y %d equipos. Sin cambios: %d."
+msgstr ""
+
+#: src/logpage.c:822 src/logpage.c:856
+msgid "Una _bitácora nueva…"
+msgstr ""
+
+#: src/logpage.c:847
+msgid "_Observación…"
+msgstr ""
+
+#: src/logpage.c:847
+msgid "Un objeto y cómo lo viste (O)"
+msgstr ""
+
+#: src/logpage.c:848
+msgid "_Condiciones…"
+msgstr ""
+
+#: src/logpage.c:848
+msgid "Seeing, transparencia, magnitud límite, SQM… (C)"
+msgstr ""
+
+#: src/logpage.c:849
+msgid "Star _test…"
+msgstr ""
+
+#: src/logpage.c:849
+msgid "Strehl y error del frente de onda; también los de Telescopium (T)"
+msgstr ""
+
+#: src/logpage.c:850
+msgid "_Nota…"
+msgstr ""
+
+#: src/logpage.c:850
+msgid "Un texto libre (A)"
+msgstr ""
+
+#: src/logpage.c:851
+msgid "_Fotos…"
+msgstr ""
+
+#: src/logpage.c:851
+msgid "Una o varias fotos o dibujos"
+msgstr ""
+
+#: src/logpage.c:852
+msgid "A_rchivo…"
+msgstr ""
+
+#: src/logpage.c:852
+msgid "El resultado de otra app o cualquier archivo"
+msgstr ""
+
+#: src/logpage.c:871
+msgid "_Sellar…"
+msgstr ""
+
+#: src/logpage.c:872
+msgid "Terminar la sesión: lo escrito ya no cambia"
+msgstr ""
+
+#: src/mapview.c:627
 msgid "Rueda o + y −: zoom · arrastrar: mover · clic: poner el pin"
 msgstr ""
 
-#: src/mapview.c:700
+#: src/mapview.c:701
 #, c-format
 msgid "cerca de %s"
 msgstr ""
@@ -1182,12 +2577,12 @@ msgstr ""
 
 #: src/views.c:42
 #, c-format
-msgid "Nubes: %s%.0f %%%s de media en la noche\n"
+msgid "Probabilidad de nublado: %s%.0f %%%s\n"
 msgstr ""
 
 #: src/views.c:43
 #, c-format
-msgid "%.0f %% de probabilidad de cielo despejado\n"
+msgid "Cielo cubierto por nubes: %s%.0f %%%s, en promedio\n"
 msgstr ""
 
 #: src/views.c:45
@@ -1287,7 +2682,7 @@ msgid "noche"
 msgstr ""
 
 #: src/views.c:305
-msgid "nubes"
+msgid "cubierto"
 msgstr ""
 
 #: src/views.c:317
@@ -1311,14 +2706,14 @@ msgstr ""
 msgid " · seeing %.1f″"
 msgstr ""
 
-#: src/views.c:331
+#: src/views.c:331 src/views.c:678
 #, c-format
-msgid " · despejado %.0f %%"
+msgid " · prob. de nublado %.0f %%"
 msgstr ""
 
 #: src/views.c:332
 #, c-format
-msgid " · nubes bajas %d, medias %d, altas %d %%"
+msgid " · cubierto %d %% (bajas %d, medias %d, altas %d)"
 msgstr ""
 
 #: src/views.c:333
@@ -1330,96 +2725,106 @@ msgstr ""
 msgid " · riesgo de rocío"
 msgstr ""
 
-#: src/views.c:427
+#: src/views.c:431
 msgid "Agregar un _lugar…"
 msgstr ""
 
-#: src/views.c:450
+#: src/views.c:441
+msgid "La _bitácora de esta noche"
+msgstr ""
+
+#: src/views.c:442
+msgid "Abre la que está en curso o empieza una nueva"
+msgstr ""
+
+#: src/views.c:459
 msgid "Hora"
 msgstr ""
 
-#: src/views.c:450 src/views.c:554
+#: src/views.c:459 src/views.c:567
 msgid "Seeing"
 msgstr ""
 
-#: src/views.c:450 src/views.c:554
-msgid "Despejado"
+#: src/views.c:459 src/views.c:567
+msgid "Prob. nublado"
 msgstr ""
 
-#: src/views.c:450
-msgid "Nubes B/M/A"
+#: src/views.c:459 src/views.c:567
+msgid "Cielo cubierto"
 msgstr ""
 
-#: src/views.c:450
+#: src/views.c:459
 msgid "Transp."
 msgstr ""
 
-#: src/views.c:450
+#: src/views.c:459
 msgid "Viento"
 msgstr ""
 
-#: src/views.c:451
+#: src/views.c:460
 msgid "Jet"
 msgstr ""
 
-#: src/views.c:451
+#: src/views.c:460
 msgid "Temp."
 msgstr ""
 
-#: src/views.c:451
+#: src/views.c:460
 msgid "Humedad"
 msgstr ""
 
-#: src/views.c:451
+#: src/views.c:460
 msgid "T − rocío"
 msgstr ""
 
-#: src/views.c:451
+#: src/views.c:460
 msgid "Lluvia"
 msgstr ""
 
-#: src/views.c:491
+#: src/views.c:500
 msgid "civil"
 msgstr ""
 
-#: src/views.c:491
+#: src/views.c:500
 msgid "náutico"
 msgstr ""
 
-#: src/views.c:491
+#: src/views.c:500
 msgid "astronómico"
 msgstr ""
 
-#: src/views.c:535
+#. TRANSLATORS: nubes bajas, medias y altas
+#: src/views.c:514
+#, c-format
+msgid " <small>B %d M %d A %d</small>"
+msgstr ""
+
+#: src/views.c:548
 #, c-format
 msgid "<b>Noche del %s</b>"
 msgstr ""
 
-#: src/views.c:535
+#: src/views.c:548
 #, c-format
 msgid "<i>Día, %s</i>"
 msgstr ""
 
-#: src/views.c:554
+#: src/views.c:567
 msgid "Fecha y hora (UTC)"
 msgstr ""
 
-#: src/views.c:554
+#: src/views.c:567
 msgid "Noche"
 msgstr ""
 
-#: src/views.c:554
-msgid "Nubes"
-msgstr ""
-
-#: src/views.c:599
+#: src/views.c:612
 #, c-format
 msgid ""
 "%s: %d pronósticos guardados (se ven los últimos %d). Cada fila, la primera "
 "noche de ese pronóstico."
 msgstr ""
 
-#: src/views.c:600
+#: src/views.c:613
 #, c-format
 msgid ""
 "%s: %d pronóstico guardado. Cada fila, la primera noche de ese pronóstico."
@@ -1428,7 +2833,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/views.c:614
+#: src/views.c:627
 #, c-format
 msgid ""
 "El Sol se pone %s · fin del crepúsculo civil %s, náutico %s · noche cerrada "
@@ -1437,84 +2842,81 @@ msgid ""
 "La Luna %s, %.0f %% iluminada: sale %s, se pone %s"
 msgstr ""
 
-#: src/views.c:616
-msgid "creciente"
-msgstr ""
-
-#: src/views.c:616
-msgid "menguante"
-msgstr ""
-
-#: src/views.c:637
+#: src/views.c:650
 msgid "Tu observatorio"
 msgstr ""
 
-#: src/views.c:638
+#: src/views.c:651
 msgid ""
 "Agregá un lugar de observación para ver la noche: el Sol, la Luna, el seeing "
 "y las nubes."
 msgstr ""
 
-#: src/views.c:639
+#: src/views.c:652
 msgid "Agregá un lugar para ver su pronóstico."
 msgstr ""
 
-#: src/views.c:640
+#: src/views.c:653
 msgid "Agregá un lugar para empezar a guardar sus pronósticos."
 msgstr ""
 
-#: src/views.c:642
+#: src/views.c:655
 msgid ""
 "<b>Esta noche</b>\n"
 "<small>Sin lugares todavía</small>"
 msgstr ""
 
-#: src/views.c:650
+#: src/views.c:663
 msgid "Todavía no hay ningún pronóstico guardado de este lugar."
 msgstr ""
 
-#: src/views.c:654
+#: src/views.c:667
 msgid "El pronóstico guardado ya terminó: pedí uno nuevo."
 msgstr ""
 
-#: src/views.c:664
+#: src/views.c:677
 #, c-format
 msgid " seeing %.1f″"
 msgstr ""
 
-#: src/views.c:665
+#: src/views.c:679
 #, c-format
-msgid ", nubes %.0f %%"
+msgid " · cubierto %.0f %%"
 msgstr ""
 
-#: src/views.c:671
+#: src/views.c:685
 msgid ""
 "Datos: NOAA GFS, ECMWF, DWD ICON (modificados) y NASA VIIRS · seeing-model, "
 "Sculptor Astro Soft"
 msgstr ""
 
-#: src/views.c:677
+#: src/views.c:691
 #, c-format
 msgid ""
 "Punto de grilla a %.0f km%s. Seeing en el cenit a 500 nm con su barra ±1σ. "
-"Transparencia de 1 (la mejor) a 8. «Civil», «náutico» y «astronómico» son "
-"los crepúsculos. Los promedios de la noche son con el Sol a menos de −12°.%s"
-msgstr ""
-
-#: src/views.c:678
-msgid ", en el mar: el seeing del suelo no representa este lugar"
-msgstr ""
-
-#: src/views.c:679
-msgid " * Probabilidad sin calibrar."
-msgstr ""
-
-#: src/views.c:694
-#, c-format
-msgid "seeing %.1f″ · nubes %.0f %% · Luna %.0f %%"
+"Transparencia de 1 (la mejor) a 8.\n"
+"Prob. nublado: la probabilidad de que las nubes tapen más del 30 %% del "
+"cielo, calibrada con observaciones meteorológicas.\n"
+"Cielo cubierto: qué parte del cielo taparían las nubes según los modelos, y "
+"cuánto las bajas (B), medias (M) y altas (A). Se superponen: no se suman.\n"
+"«Civil», «náutico» y «astronómico» son los crepúsculos. Los promedios de la "
+"noche son con el Sol a menos de −12°.%s"
 msgstr ""
 
 #: src/views.c:695
+msgid ", en el mar: el seeing del suelo no representa este lugar"
+msgstr ""
+
+#: src/views.c:696
+msgid " * Probabilidad sin calibrar."
+msgstr ""
+
+#: src/views.c:711
+#, c-format
+msgid "%.1f″ · prob. nublado %.0f %% · Luna %.0f %%"
+msgstr ""
+
+#: src/views.c:712
 #, c-format
 msgid "sin pronóstico · Luna %.0f %%"
 msgstr ""

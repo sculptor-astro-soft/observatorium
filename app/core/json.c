@@ -4,7 +4,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct { const char *s; } P;
+#define MAX_DEPTH 200     /* más anidado que esto no es un archivo de las apps */
+
+typedef struct { const char *s; int depth; } P;
 
 static void ws(P *p) { while (*p->s == ' ' || *p->s == '\n' || *p->s == '\r' || *p->s == '\t') p->s++; }
 
@@ -24,8 +26,20 @@ static void utf8(char **o, unsigned c) {
     char *d = *o;
     if (c < 0x80) *d++ = (char)c;
     else if (c < 0x800) { *d++ = (char)(0xC0 | (c >> 6)); *d++ = (char)(0x80 | (c & 0x3F)); }
-    else { *d++ = (char)(0xE0 | (c >> 12)); *d++ = (char)(0x80 | ((c >> 6) & 0x3F)); *d++ = (char)(0x80 | (c & 0x3F)); }
+    else if (c < 0x10000) { *d++ = (char)(0xE0 | (c >> 12)); *d++ = (char)(0x80 | ((c >> 6) & 0x3F)); *d++ = (char)(0x80 | (c & 0x3F)); }
+    else { *d++ = (char)(0xF0 | (c >> 18)); *d++ = (char)(0x80 | ((c >> 12) & 0x3F)); *d++ = (char)(0x80 | ((c >> 6) & 0x3F)); *d++ = (char)(0x80 | (c & 0x3F)); }
     *o = d;
+}
+
+/* Los cuatro dígitos después de \u; −1 si no lo son. */
+static int hex4(const char *s) {
+    int c = 0;
+    for (int i = 0; i < 4; i++) {
+        int h = s[i] >= '0' && s[i] <= '9' ? s[i] - '0' : (s[i] | 32) >= 'a' && (s[i] | 32) <= 'f' ? (s[i] | 32) - 'a' + 10 : -1;
+        if (h < 0) return -1;
+        c = c * 16 + h;
+    }
+    return c;
 }
 
 static char *pstr(P *p) {
@@ -45,18 +59,20 @@ static char *pstr(P *p) {
             case 'b': *o++ = '\b'; break;
             case 'f': *o++ = '\f'; break;
             case 'u': {
-                unsigned c = 0;
-                for (int i = 1; i <= 4 && p->s[i]; i++) {
-                    char h = p->s[i];
-                    c = c * 16 + (unsigned)(h <= '9' ? h - '0' : (h | 32) - 'a' + 10);
-                }
+                int c = hex4(p->s + 1), lo;
+                if (c < 0) break;
                 p->s += 4;
-                utf8(&o, c);
+                /* fuera del plano básico van en dos mitades (un emoji); una mitad suelta no es un carácter */
+                if (c >= 0xD800 && c < 0xDC00 && p->s[1] == '\\' && p->s[2] == 'u' && (lo = hex4(p->s + 3)) >= 0xDC00 && lo < 0xE000) {
+                    c = 0x10000 + ((c - 0xD800) << 10) + (lo - 0xDC00);
+                    p->s += 6;
+                } else if (c >= 0xD800 && c < 0xE000) c = 0xFFFD;
+                if (c) utf8(&o, (unsigned)c);
                 break;
             }
             default: *o++ = *p->s;
             }
-            p->s++;
+            if (*p->s) p->s++;
         } else *o++ = *p->s++;
     }
     *o = 0;
@@ -64,7 +80,17 @@ static char *pstr(P *p) {
     return out;
 }
 
+static JVal *pval1(P *p);
+
 static JVal *pval(P *p) {
+    if (p->depth >= MAX_DEPTH) { p->s += strlen(p->s); return mk(J_NULL); }
+    p->depth++;
+    JVal *v = pval1(p);
+    p->depth--;
+    return v;
+}
+
+static JVal *pval1(P *p) {
     ws(p);
     char c = *p->s;
     if (c == '{') {
@@ -104,11 +130,11 @@ static JVal *pval(P *p) {
     char *end;
     JVal *v = mk(J_NUM);
     v->num = strtod(p->s, &end);
-    if (end == p->s) p->s++; else p->s = end;
+    if (end != p->s) p->s = end; else if (*p->s) p->s++;
     return v;
 }
 
-JVal *json_parse(const char *text) { P p = { text }; return pval(&p); }
+JVal *json_parse(const char *text) { P p = { text, 0 }; return pval(&p); }
 
 JVal *json_load(const char *path) {
     FILE *f = fopen(path, "rb");

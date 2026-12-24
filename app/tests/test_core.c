@@ -1,9 +1,13 @@
 /* Observatorium — pruebas del núcleo, sin GTK ni red.
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "../core/forecast.h"
+#include "../core/lists.h"
+#include "../core/logbook.h"
+#include "../core/obs.h"
 #include "../core/sastime.h"
 #include "../core/skynight.h"
 #include "../core/sntp.h"
+#include "../core/zip.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -206,6 +210,231 @@ static void test_clock(void)
     sas_rmtree(dir);
 }
 
+
+/* ------------------------------------------------------------------ la bitácora */
+static LogEntry obs(const char *cat, const char *object, long long t)
+{
+    LogEntry e;
+    log_entry_init(&e, "obs", t);
+    log_set(&e, "category", cat);
+    log_set(&e, "object", object);
+    return e;
+}
+
+static void spit(const char *p, const void *b, size_t n) { FILE *f = fopen(p, "wb"); fwrite(b, 1, n, f); fclose(f); }
+
+static void test_logbook(const char *root)
+{
+    char a[600], b[600], zip[600], p[1400], name[80], buf[8192];
+    snprintf(a, sizeof a, "%s/pc", root);
+    snprintf(b, sizeof b, "%s/tel", root);
+    snprintf(zip, sizeof zip, "%s/respaldo.zip", root);
+    const long long T0 = 1798074000000LL;           /* 2026-12-24 01:00 UTC */
+    LogSession s, r;
+    log_session_init(&s, "Noche de «prueba» \\ \"ñandú\"", T0);
+    s.lat = -34.8;
+    s.lon = -55.9;
+    log_strings_set(&s.scope, &s.nscope, (char *[]){ (char *)"Refractor 80/1200", (char *)"" }, 2);
+    LogEntry e = obs("nebula", "M 42", T0 + 3600000), late = obs("planet", "Júpiter", T0 + 1800000);
+    log_set(&e, "text", "línea 1\nlínea 2\ttab");
+    log_set(&e, "vacía", "");
+    log_add(&s, &e);
+    log_add(&s, &late);
+    ok("abierta: cada entrada en su lugar por la hora", s.ne == 2 && !strcmp(log_get(&s.e[0], "object"), "Júpiter") && !s.e[0].addendum);
+    log_set(&late, "object", "Saturno");
+    late.time = T0 + 7200000;
+    ok("abierta: una entrada se corrige", log_replace(&s, &late) && s.ne == 2 && !strcmp(log_get(&s.e[1], "object"), "Saturno"));
+    ok("se guarda", log_save(&s, a));
+    snprintf(p, sizeof p, "%s", log_dir(a, s.id, buf, sizeof buf));
+    strcat(p, "/session.json");
+    ok("y se lee igual", log_load(&r, p) && !strcmp(r.name, s.name) && r.started == T0 && r.ne == 2 && r.nscope == 1 && !r.finished &&
+       !strcmp(log_get(&r.e[0], "text"), "línea 1\nlínea 2\ttab") && r.e[0].nf == 3 && r.lat == -34.8);
+    log_session_free(&r);
+
+    log_seal(&s, T0 + 9000000);
+    log_seal(&s, T0 + 9999999);
+    ok("se sella una sola vez", s.finished == T0 + 9000000);
+    ok("sellada: no se corrige ni se quita", !log_replace(&s, &late) && !log_remove(&s, late.id) && s.ne == 2);
+    LogEntry n;
+    log_entry_init(&n, "note", T0);                 /* aunque su hora sea vieja, va al final y como adenda */
+    log_set(&n, "text", "adenda");
+    log_add(&s, &n);
+    ok("sellada: lo nuevo es una adenda", s.ne == 3 && s.e[2].addendum && log_can_change(&s, &s.e[2]) && !log_can_change(&s, &s.e[0]));
+    ok("y se puede quitar", log_remove(&s, n.id) && s.ne == 2);
+
+    /* una foto, el respaldo y volver a leerlo en otra parte */
+    static unsigned char big[200000];
+    for (size_t i = 0; i < sizeof big; i++) big[i] = (unsigned char)(i * i >> 3 ^ i);
+    snprintf(p, sizeof p, "%s/Foto.JPG", root);
+    spit(p, big, sizeof big);
+    ok("copia una foto", log_attach(a, &s, p, T0, name, sizeof name) && !strcmp(name + strlen(name) - 4, ".jpg"));
+    ok("y otra de la misma hora", log_attach(a, &s, p, T0, buf, sizeof buf) && strcmp(buf, name));
+    LogEntry ph;
+    log_entry_init(&ph, "photo", T0 + 100);
+    log_set(&ph, "kind", "sky");
+    ph.file = strdup(name);
+    log_add(&s, &ph);
+    log_save(&s, a);
+    lists_mark(a, LS_MESSIER, 7, T0);
+    LogGear g = { "telescope", "Refractor 80/1200", 80, 1200, NAN, NAN };
+    ok("exporta", log_export(a, zip, NULL, 0, &g, 1));
+    LogImport im;
+    ok("lo reconoce", log_import_open(&im, b, zip) && im.n == 1 && im.it[0].kind == LI_NEW && im.ngear == 1 && im.gear[0].focal == 1200 &&
+       isnan(im.gear[0].afov) && im.marks);
+    ok("importa", log_import_apply(&im, b, 0, 0) == 1);
+    log_import_close(&im);
+    LogSession *l;
+    int k = log_list(b, &l);
+    ok("quedó la sesión con su foto", k == 1 && l[0].ne == 3 && l[0].finished == s.finished && log_cover(&l[0]) && !strcmp(log_cover(&l[0]), name));
+    static unsigned char back[200001];
+    log_media(b, &l[0], name, p, sizeof p);
+    FILE *f = fopen(p, "rb");
+    ok("la foto, idéntica", f && fread(back, 1, sizeof back, f) == sizeof big && !memcmp(big, back, sizeof big));
+    if (f) fclose(f);
+    log_list_free(l, k);
+
+    ok("importar dos veces no cambia nada", log_import_open(&im, b, zip) && im.it[0].kind == LI_SAME && log_import_apply(&im, b, 0, 1) == 0);
+    log_import_close(&im);
+    log_add(&s, &n);
+    log_save(&s, a);
+    log_export(a, zip, (char *[]){ s.id }, 1, NULL, 0);
+    ok("una sellada recibe las adendas nuevas", log_import_open(&im, b, zip) && im.it[0].kind == LI_ADDENDA && im.it[0].fresh == 1 && log_import_apply(&im, b, 0, 0) == 1);
+    log_import_close(&im);
+    k = log_list(b, &l);
+    ok("y nada más", k == 1 && l[0].ne == 4 && !strcmp(log_get(&l[0].e[3], "text"), "adenda"));
+    /* abierta acá, distinta en el ZIP: decide el usuario; sellada acá y abierta en el ZIP: no se toca */
+    l[0].finished = 0;
+    LogEntry extra = obs("moon", "Copérnico", T0 + 50);
+    log_add(&l[0], &extra);
+    log_save(&l[0], b);
+    log_import_open(&im, b, zip);
+    ok("la abierta pregunta", im.it[0].kind == LI_ASK && im.it[0].fresh == 1 && log_import_apply(&im, b, 0, 0) == 0);
+    log_export(b, zip, NULL, 0, NULL, 0);
+    ok("y se reemplaza entera", log_import_apply(&im, b, 0, 1) == 1);
+    log_import_close(&im);
+    ok("a la sellada no la pisa una abierta", log_import_open(&im, b, zip) && im.it[0].kind == LI_KEEP && log_import_apply(&im, b, 0, 1) == 0);
+    log_import_close(&im);
+    log_list_free(l, k);
+    /* lo que no es un respaldo */
+    spit(zip, big, sizeof big);
+    ok("un archivo cualquiera no", !log_import_open(&im, b, zip));
+    ZipW *z = zipw_open(zip);
+    zipw_mem(z, "bitacora.json", "{}", 2);
+    zipw_mem(z, "sessions/../../fuera.txt", "x", 1);
+    zipw_mem(z, "sessions/../session.json", "x", 1);
+    zipw_mem(z, "/tmp/fuera.txt", "x", 1);
+    zipw_close(z);
+    snprintf(p, sizeof p, "%s/fuera.txt", root);
+    ok("nada sale de su carpeta", log_import_open(&im, b, zip) && im.n == 0 && access(p, F_OK));
+    log_import_close(&im);
+    ok("se borra", log_delete(a, s.id) && log_list(a, &l) == 0);
+    LogEntry *all[] = { &e, &late, &n, &ph, &extra };
+    for (int i = 0; i < 5; i++) log_entry_free(all[i]);
+    log_session_free(&s);
+}
+
+static int hits(const char *o, const char *cat, int list, int num)
+{
+    ListHit h[16];
+    int k = lists_match(o, cat, h, 16);
+    for (int i = 0; i < k; i++) if (h[i].list == list && h[i].num == num) return k;
+    return 0;
+}
+
+/* Los casos de ListsTest.kt */
+static void test_lists(const char *root)
+{
+    char b[200];
+    int in = lists_load("data/lists");
+#ifdef _WIN32
+    char top[400], dl[500];                         /* en el zip de Windows los datos están en share\\ */
+    if (!in && sas_prog_dir(top, sizeof top)) { snprintf(dl, sizeof dl, "%s/share/observatorium/lists", top); in = lists_load(dl); }
+#endif
+    ok("las cinco listas", in);
+    ok("sus tamaños", lists_get(LS_MESSIER)->n == 110 && lists_get(LS_CALDWELL)->n == 109 && lists_get(LS_LUNAR)->n == 100 &&
+       lists_get(LS_SOUTH)->n == 44 && lists_get(LS_NORTH)->n == 32);
+    ok("normaliza", !strcmp(lists_norm("  α Cen — Nebulosa de ORIÓN, ñ Ü", b, sizeof b), "alpha cen nebulosa de orion n u") &&
+       !strcmp(lists_norm("Alfa Centauri", b, sizeof b), "alpha centauri") && !strcmp(lists_norm("ΒCru", b, sizeof b), "beta cru"));
+    ok("M 42 de cuatro maneras", hits("M42", "nebula", LS_MESSIER, 42) && hits("Messier 42", "nebula", LS_MESSIER, 42) &&
+       hits("ngc1976", "nebula", LS_MESSIER, 42) && hits("Gran Nebulosa de Orión", "nebula", LS_MESSIER, 42));
+    ok("M 4 no es M 42", !hits("M 42", "cluster", LS_MESSIER, 4) && !hits("M 4", "cluster", LS_MESSIER, 42) && hits("M 4", "cluster", LS_MESSIER, 4));
+    ok("Kappa Crucis", hits("Kappa Crucis (NGC 4755)", "cluster", LS_CALDWELL, 94) && !strcmp(lists_type("NGC 4755", "cluster"), "open"));
+    ok("dobles", hits("α Cen", "double", LS_SOUTH, 1) && hits("Alfa Centauri", "double", LS_SOUTH, 1) && hits("Albireo", "double", LS_NORTH, 0) == 0);
+    ok("la Luna: el cráter y la Luna misma", hits("Copérnico", "moon", LS_LUNAR, 5) == 2 && hits("", "moon", LS_LUNAR, 1) == 1 && hits("L 5", "moon", LS_LUNAR, 5));
+    ok("un planeta no es de ninguna", !hits("M 42", "planet", LS_MESSIER, 42) && lists_match("Saturno", "planet", (ListHit[4]){ { 0, 0 } }, 4) == 0);
+    ok("rótulos", !strcmp(lists_label(LS_CALDWELL, 1, 0, b, sizeof b), "C 1 · NGC 188") && !strcmp(lists_label(LS_MESSIER, 1, 1, b, sizeof b), "M 1 · Nebulosa del Cangrejo"));
+
+    LogSession s[2];
+    log_session_init(&s[0], "b", 2000000);
+    log_session_init(&s[1], "a", 1000000);
+    LogEntry x = obs("nebula", "M 42", 2000001), y = obs("nebula", "NGC 1976", 1000001), w = obs("cluster", "M 45", 1000002);
+    log_add(&s[0], &x);
+    log_add(&s[1], &y);
+    log_add(&s[1], &w);
+    ListProgress p;
+    lists_mark(root, LS_MESSIER, 45, 500);
+    lists_mark(root, LS_CALDWELL, 80, 600);
+    lists_mark(root, LS_CALDWELL, 80, 700);
+    lists_progress(s, 2, root, &p);
+    const ListMark *m = lists_seen(&p, LS_MESSIER, 42);
+    ok("el avance: la primera vez", p.count[LS_MESSIER] == 2 && m && m->time == 1000001 && !strcmp(m->entry, y.id) && m->count == 2);
+    m = lists_seen(&p, LS_MESSIER, 45);
+    ok("la marca a mano, si es anterior", m && m->time == 500 && !m->entry[0] && lists_seen(&p, LS_CALDWELL, 80)->time == 600);
+    lists_progress_free(&p);
+    ok("y se quita", lists_mark(root, LS_MESSIER, 45, 0));
+    lists_progress(s, 2, root, &p);
+    ok("vuelve a ser la observada", lists_seen(&p, LS_MESSIER, 45)->time == 1000002 && p.count[LS_CALDWELL] == 1);
+    lists_progress_free(&p);
+    log_entry_free(&x); log_entry_free(&y); log_entry_free(&w);
+    log_session_free(&s[0]); log_session_free(&s[1]);
+}
+
+static void test_obs(void)
+{
+    char b[400];
+    const char *sh[13];
+    LogEntry e = obs("planet", "Júpiter", 0);
+    log_set(&e, "quality", "3");
+    log_set(&e, "minutes", "15");
+    log_set(&e, "details", "bands moons");
+    log_set(&e, "with", "visual sketch");
+    ok("el resumen de una observación", !strcmp(obs_summary(&e, b, sizeof b), "Bien · 15–30 min · Bandas, Lunas · Dibujo"));
+    log_set(&e, "telescope", "Refractor 80/1200");
+    log_set(&e, "eyepiece", "10 mm");
+    log_set(&e, "mag", "120");
+    ok("el equipo", !strcmp(obs_setup(&e, b, sizeof b), "Refractor 80/1200 · 10 mm · 120×"));
+    ok("códigos separados por espacios", log_has(&e, "details", "moons") && !log_has(&e, "details", "moon") && !log_has(&e, "nada", "x"));
+    ok("un texto largo se corta sin pasarse", strlen(obs_summary(&e, b, 12)) < 12);
+    log_entry_free(&e);
+    static const char *const G[][2] = { { "Júpiter", "planet" }, { "M 42", "nebula" }, { "NGC 4755", "cluster" }, { "M 31", "galaxy" }, { "Alfa Centauri", "double" },
+        { "Copérnico", "moon" }, { "la nada", "" }, { "Luna", "moon" }, { "", "" } };
+    for (int i = 0; i < 9; i++) ok(G[i][0], !strcmp(obs_guess(G[i][0]), G[i][1]));
+    int k = obs_showers(sas_jd(2026, 12, 14, 3, 0, 0), sh, 13);
+    ok("las Gemínidas en su máximo", k >= 1 && !strcmp(sh[0], "GEM"));
+    ok("las Cuadrántidas, cambiando de año", obs_showers(sas_jd(2026, 12, 30, 0, 0, 0), sh, 13) == 1 && !strcmp(sh[0], "QUA"));
+    /* el radiante de las Gemínidas en el meridiano de Montevideo: h = 90 − (33 + 34,9) = 22,1° */
+    double jd = sas_jd(2026, 12, 14, 0, 0, 0), best = 1e9;
+    for (int i = 0; i < 1440; i++) best = fmin(best, obs_zhr("GEM", 20, 60, 6.5, jd + i / 1440.0, -34.9, -56.2));
+    near("la THZ en la culminación", best, 20 / sin(22.1 * M_PI / 180), 0.05);
+    ok("con el radiante bajo, nada", isnan(obs_zhr("PER", 20, 60, 6.5, jd, -34.9, -56.2)));
+}
+
+static void test_json(void)
+{
+    JVal *v = json_parse("{\"a\":\"\\u00f1 \\ud83d\\ude00 \\ud83d x\",\"b\":\"\\u12\",\"c\":1}");
+    ok("un emoji en dos mitades", !strcmp(json_str(json_get(v, "a"), ""), "ñ 😀 \xEF\xBF\xBD x") && json_num(json_get(v, "c"), 0) == 1);
+    json_free(v);
+    char *deep = malloc(100001);
+    memset(deep, '[', 100000);
+    deep[100000] = 0;
+    v = json_parse(deep);
+    ok("un archivo absurdo no tumba el programa", v != NULL);
+    json_free(v);
+    v = json_parse("\"\\");
+    json_free(v);
+    free(deep);
+}
+
 int main(void)
 {
     test_urls();
@@ -213,6 +442,14 @@ int main(void)
     test_bortle();
     test_night();
     test_clock();
+    char tmpd[400], dir[500];
+    snprintf(dir, sizeof dir, "%s/ob-bitacora-%d", sas_tmp_dir(tmpd, sizeof tmpd), (int)getpid());
+    mkdir(dir, 0755);
+    test_json();
+    test_logbook(dir);
+    test_lists(dir);
+    test_obs();
+    sas_rmtree(dir);
     printf("%d comprobaciones, %d fallas\n", n, bad);
     return bad != 0;
 }
