@@ -29,8 +29,9 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
 - **Lo que no está calibrado se dice**: la barra provisoria, el asterisco de la probabilidad, el mapa provisorio, un
   solo modelo.
 - **7Timer! y Meteoblue no están en la app**: son referencias de control del servicio.
-- **Medallón**: la cúpula abierta con el refractor y el libro de observación, en el aro de astrolabio.
-  `tools/medallion.py` lo dibuja.
+- **Medallón** (elegido el 24-dic-2026): la cúpula dorada con el edificio crema, bajo los trazos de las estrellas alrededor
+  del polo, sin estrella en el centro. La abertura es una franja de bordes paralelos y no asoma ningún telescopio: en una
+  cúpula de verdad queda adentro. `tools/medallion.py` lo dibuja.
 
 ## Módulos
 
