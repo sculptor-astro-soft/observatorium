@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""The Observatorium splash medallion: an open dome with its telescope under the stars and the observing book in front,
-inside the gold astrolabe ring of the Sculptor Astro Soft family.  tools/medallion.py art/splash/observatorium.svg"""
+"""The Observatorium splash medallion: a golden dome with its slit open under the star trails around the celestial pole,
+inside the gold astrolabe ring of the Sculptor Astro Soft family.  tools/medallion.py art/splash/observatorium.svg
+
+The slit is a real one: two parallel planes cutting the sphere, from the base to beyond the zenith."""
 import math, random, sys
 C = 168.0
-G = '#d9b054'
+G = '#d9b054'                                       # the gold of the family
+CREAM, NAVY, LINE = '#f1e6c8', '#0b1220', '#5b3d10'
+X, Y, R = 168, 206, 80                              # the dome: centre of its base and radius
+TURN, HALF, TOP = math.radians(-30), 12, math.radians(108)      # the slit: azimuth, half width, how far it reaches
 
 
 def ring():
@@ -21,51 +26,64 @@ def ring():
     return s
 
 
-def stars():
-    random.seed(11); s = []
-    while len(s) < 60:
-        r = 132 * math.sqrt(random.random()); a = random.random() * 2 * math.pi
-        x, y = C + r * math.cos(a), C + r * math.sin(a)
-        if y > 205 or (x - 168) ** 2 + (y - 205) ** 2 < 84 ** 2: continue
-        s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{random.choice([0.6, 0.6, 0.8, 1.1, 1.4])}" fill="#f1e6c8"/>')
+def path(d, fill='none', stroke=G, w=1.6, extra=''):
+    return f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round" {extra}/>'
+
+
+def line(pts, close):
+    return 'M' + ' L'.join(f'{x:.1f},{y:.1f}' for x, y in pts) + (' Z' if close else '')
+
+
+def trails():
+    # no star at the pole itself: only the arcs around it
+    random.seed(4); s = []; px, py = 168, 88
+    for i in range(34):
+        r = 14 + i * 5.6; a = random.uniform(0, 360); long = random.uniform(35, 80)
+        for half in (0, 170):
+            q0, q1 = math.radians(a + half), math.radians(a + half + long)
+            s.append(f'<path d="M{px+r*math.cos(q0):.1f},{py+r*math.sin(q0):.1f} A{r:.1f},{r:.1f} 0 0 1 {px+r*math.cos(q1):.1f},{py+r*math.sin(q1):.1f}" '
+                     f'fill="none" stroke="{random.choice([CREAM, CREAM, "#a9c0ea", "#e8c98a"])}" stroke-width="{random.choice([0.8, 1.1, 1.6])}" '
+                     'stroke-opacity="0.8" stroke-linecap="round"/>')
     return s
 
 
-def dome():
-    cx, cy, r = 168, 196, 72
-    s = [f'<path d="M{cx-r},{cy} A{r},{r} 0 0 1 {cx+r},{cy} Z" fill="url(#dome)" stroke="{G}" stroke-width="2.2"/>']
-    for k in (-0.72, -0.4, 0.62, 0.86):                      # the ribs of the dome
-        s.append(f'<path d="M{cx},{cy-r} Q{cx+k*r*1.28:.1f},{cy-r*0.72:.1f} {cx+k*r:.1f},{cy}" fill="none" stroke="{G}" stroke-width="0.8" stroke-opacity="0.55"/>')
-    # the slit, open to the sky, up and to the right
-    s.append(f'<path d="M{cx+2},{cy-r-2} Q{cx+34},{cy-r+6} {cx+42},{cy-8} L{cx+14},{cy-8} Q{cx+12},{cy-r+22} {cx-14},{cy-r+1} Z" fill="#0b1220" stroke="{G}" stroke-width="1.6"/>')
-    # the refractor looking out through the slit
-    s.append(f'<g transform="translate({cx+10},{cy-22}) rotate(-58)"><rect x="-16" y="-5" width="74" height="10" rx="1.5" fill="#f1e6c8" stroke="{G}" stroke-width="1"/>'
-             f'<rect x="56" y="-7" width="15" height="14" rx="1.5" fill="{G}"/><rect x="-25" y="-3" width="10" height="6" fill="{G}"/></g>')
-    # the building
-    s.append(f'<rect x="{cx-r-5}" y="{cy}" width="{2*r+10}" height="9" fill="#0b1220" stroke="{G}" stroke-width="1.8"/>')
-    s.append(f'<rect x="{cx-r+3}" y="{cy+9}" width="{2*r-6}" height="46" fill="#16233b" stroke="{G}" stroke-width="1.6"/>')
-    return s
+def slit(w):
+    rho = math.sqrt(R * R - w * w); edges = []
+    for u in (-w, w):
+        e = []
+        for k in range(101):
+            t = TOP * k / 100; v, z = rho * math.cos(t), rho * math.sin(t)
+            if -u * math.sin(TURN) + v * math.cos(TURN) >= -1e-6:       # the side we see
+                e.append((X + u * math.cos(TURN) + v * math.sin(TURN), Y - z))
+        edges.append(e)
+    # the top end follows the outline of the dome
+    (ax, ay), (bx, by) = edges[0][-1], edges[1][-1]
+    a0, a1, r0, r1 = math.atan2(Y - ay, ax - X), math.atan2(Y - by, bx - X), math.hypot(ax - X, Y - ay), math.hypot(bx - X, Y - by)
+    top = [(X + (r0 + (r1 - r0) * k / 20) * math.cos(a0 + (a1 - a0) * k / 20), Y - (r0 + (r1 - r0) * k / 20) * math.sin(a0 + (a1 - a0) * k / 20)) for k in range(1, 20)]
+    return line(edges[0] + top + edges[1][::-1], True)
 
 
-def book():
-    # the observing book, open, in front
-    s = ['<path d="M168,246 C150,233 118,232 96,239 L96,276 C118,269 150,270 168,283 C186,270 218,269 240,276 L240,239 C218,232 186,233 168,246 Z" '
-         f'fill="#f4ead0" stroke="{G}" stroke-width="2"/>', '<path d="M168,246 L168,283" stroke="#9b7a30" stroke-width="1.4"/>']
-    for i in range(4):
-        y = 247 + i * 6.5
-        s.append(f'<path d="M106,{y:.1f} C124,{y-4:.1f} 144,{y-2:.1f} 158,{y+5:.1f}" fill="none" stroke="#6b5a34" stroke-width="1.1" stroke-opacity="0.75"/>')
-    # on the other page, a field drawn at the eyepiece
-    s.append('<circle cx="205" cy="256" r="14" fill="#0b1220" stroke="#9b7a30" stroke-width="1"/>')
-    for x, y, r in ((201, 252, 1.7), (209, 258, 1.2), (204, 262, 0.9), (211, 250, 0.8)):
-        s.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#f1e6c8"/>')
-    return s
+def observatory():
+    s = [path(f'M{X-R},{Y} A{R},{R} 0 0 1 {X+R},{Y} Z', 'url(#dome)', LINE)]
+    for d in range(-90, 91, 30):                    # the ribs
+        q = math.radians(d) + TURN
+        if abs(math.sin(q)) > 0.97 or d == 0: continue
+        s.append(path(line([(X + R * math.sin(q) * math.cos(math.radians(t)), Y - R * math.sin(math.radians(t))) for t in range(0, 88, 4)], False),
+                      stroke=LINE, w=1, extra='stroke-opacity="0.45"'))
+    s += [path(slit(HALF + 5), '#f7e3a4', LINE, 1.2), path(slit(HALF), NAVY, LINE, 1.2)]        # its frame and the opening
+    s.append(f'<rect x="{X-R+3}" y="{Y+9}" width="{2*R-6}" height="52" fill="url(#wall)" stroke="{LINE}" stroke-width="1.4"/>')
+    s.append(f'<rect x="{X-R-6}" y="{Y}" width="{2*R+12}" height="10" rx="1" fill="#c5963b" stroke="{LINE}" stroke-width="1.4"/>')
+    s.append(path(f'M{X-10},{Y+61} V{Y+34} A10,10 0 0 1 {X+10},{Y+34} V{Y+61} Z', NAVY, LINE, 1.4))
+    y = Y + 58
+    return s + [path(f'M20,{y} Q100,{y-14} 168,{y-3} T316,{y-6} V320 H20 Z', NAVY, w=1.4)]
 
 
 out = ['''<svg xmlns="http://www.w3.org/2000/svg" width="336" height="336" viewBox="0 0 336 336">
 <defs>
  <radialGradient id="sky" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#16233b"/><stop offset="1" stop-color="#0b1220"/></radialGradient>
- <linearGradient id="dome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#40557d"/><stop offset="1" stop-color="#1c2a44"/></linearGradient>
+ <linearGradient id="dome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7a6"/><stop offset="0.5" stop-color="#e3bd63"/><stop offset="1" stop-color="#b5862f"/></linearGradient>
+ <linearGradient id="wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f7edd2"/><stop offset="1" stop-color="#d8c79c"/></linearGradient>
  <clipPath id="inside"><circle cx="168" cy="168" r="132"/></clipPath>
 </defs>
-<circle cx="168" cy="168" r="150" fill="url(#sky)"/>''', '<g clip-path="url(#inside)">'] + stars() + dome() + book() + ['</g>'] + ring() + ['</svg>']
-open(sys.argv[1] if len(sys.argv) > 1 else 'observatorium.svg', 'w').write('\n'.join(out))
+<circle cx="168" cy="168" r="150" fill="url(#sky)"/>''', '<g clip-path="url(#inside)">'] + trails() + observatory() + ['</g>'] + ring() + ['</svg>']
+open(sys.argv[1] if len(sys.argv) > 1 else 'observatorium.svg', 'w').write('\n'.join(out) + '\n')
