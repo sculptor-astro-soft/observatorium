@@ -551,7 +551,7 @@ void keys_dialog(App *a)
 {
     static const char *const K[][2] = {
         { "1  2  3  4", N_("Esta noche, pronóstico, mapa e historial") }, { "5  6", N_("Bitácora y listas") }, { "B", N_("Una bitácora nueva") },
-        { "O  C  T  A", N_("En la bitácora: observación, condiciones, star test, nota") }, { "+", N_("Agregar a la noche: todas las opciones") }, { "R", N_("Pedir el pronóstico") }, { "N", N_("Un lugar nuevo") },
+        { "O  C  T  A", N_("En la bitácora: observación, condiciones, star test, nota") }, { "P", N_("El plan de esta noche") }, { "+", N_("Agregar a la noche: todas las opciones") }, { "R", N_("Pedir el pronóstico") }, { "N", N_("Un lugar nuevo") },
         { "E", N_("Editar el lugar") }, { "Q", N_("Observador y equipo") }, { "H", N_("Comprobar el reloj de la PC") }, { "V, F12", N_("Visión nocturna") },
         { "F11", N_("Pantalla completa") }, { "Ctrl+P", N_("Preferencias") }, { "Ctrl+Q", N_("Salir") }, { "F1", N_("Esta lista") } };
     GtkWidget *d = gtk_dialog_new_with_buttons(_("Teclas"), GTK_WINDOW(a->win), GTK_DIALOG_MODAL, GTK_STOCK_CLOSE, GTK_RESPONSE_CLOSE, NULL);

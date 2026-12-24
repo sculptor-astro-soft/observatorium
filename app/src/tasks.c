@@ -159,7 +159,7 @@ static void on_keep(GtkToggleButton *b, EventForm *f) { f->touched = 1; }
 static void on_all(GtkToggleButton *b, EventForm *f) { gtk_widget_set_sensitive(f->box, !gtk_toggle_button_get_active(b)); }
 
 /* id NULL: uno nuevo a esa hora; timer: recordatorio o tarea. */
-void task_dialog(App *a, const char *id, long long time, int timer)
+static void dialog(App *a, const char *id, long long time, int timer, const char *text)
 {
     const Task *t = id ? tasks_find(&a->tasks, id) : NULL;
     if (id && !t) return;
@@ -180,7 +180,7 @@ void task_dialog(App *a, const char *id, long long time, int timer)
     gtk_box_pack_start(GTK_BOX(GTK_DIALOG(d)->vbox), tb, TRUE, TRUE, 0);
     GtkWidget *e = ob_row(tb, 0, _("Qué hay que hacer:"), gtk_entry_new());
     gtk_widget_set_size_request(e, 300, -1);
-    if (t) gtk_entry_set_text(GTK_ENTRY(e), t->text);
+    if (t || text) gtk_entry_set_text(GTK_ENTRY(e), t ? t->text : text);
     GtkWidget *when = ob_row(tb, 1, _("Hora local:"), gtk_entry_new());
     hm(a, time, h, sizeof h);
     gtk_entry_set_text(GTK_ENTRY(when), h);
@@ -240,6 +240,9 @@ void task_dialog(App *a, const char *id, long long time, int timer)
     }
     gtk_widget_destroy(d);
 }
+
+void task_dialog(App *a, const char *id, long long time, int timer) { dialog(a, id, time, timer, NULL); }
+void task_dialog_text(App *a, const char *text, long long time) { dialog(a, NULL, time, 1, text); }
 
 /* Desde un botón: a la hora que viene, redondeada. */
 void task_new(App *a, int timer)
@@ -333,6 +336,7 @@ static gboolean on_row_press(GtkWidget *w, GdkEventButton *e, App *a)
 }
 
 static void on_add_log(GtkButton *b, App *a) { log_add_ask(a); }
+static void on_see_log(GtkButton *b, App *a) { log_tonight(a); }
 static void on_close(GtkButton *b, App *a) { night_close(a, NULL); }
 
 /* Cuándo sale el Sol en la noche de una sesión (ms). */
@@ -430,9 +434,9 @@ static gboolean fill_now(gpointer d)
     for (GList *k = l; k; k = k->next) gtk_widget_destroy(k->data);
     g_list_free(l);
     int n = 0;
-    for (int i = 0; i < a->tasks.n; i++) {
-        const Task *t = &a->tasks.t[i];
-        if (!task_shown(t)) continue;
+    for (int i = 0; i < 2 * a->tasks.n; i++) {              /* primero lo que falta; después, lo hecho */
+        const Task *t = &a->tasks.t[i % a->tasks.n];
+        if (!task_shown(t) || (t->done != 0) != (i >= a->tasks.n)) continue;
         GtkWidget *b = gtk_check_button_new(), *x = gtk_label_new("");
         gtk_misc_set_alignment(GTK_MISC(x), 0, 0.5);
         gtk_label_set_ellipsize(GTK_LABEL(x), PANGO_ELLIPSIZE_END);
@@ -446,6 +450,28 @@ static gboolean fill_now(gpointer d)
         g_signal_connect(b, "toggled", G_CALLBACK(on_check), a);
         g_signal_connect(b, "button-press-event", G_CALLBACK(on_row_press), a);
         row_text(a, x, t);
+        gtk_box_pack_start(GTK_BOX(a->tasks_box), b, FALSE, FALSE, 0);
+        n++;
+    }
+    /* lo que se envió desde el plan, lo último primero: es de la bitácora, acá solo se ve */
+    const LogSession *s = log_open_now(a) >= 0 ? &a->log[log_open_now(a)] : NULL;
+    for (int i = s ? s->ne - 1 : -1; i >= 0; i--) {
+        const LogEntry *e = &s->e[i];
+        if (!*log_get(e, "plan_objeto")) continue;
+        GtkWidget *b = gtk_button_new(), *x = gtk_label_new(NULL);
+        char h[16], *l = scope_label(log_scope(e));
+        hm(a, e->time, h, sizeof h);
+        char *m = g_markup_printf_escaped("✓ <s>%s</s>\n<small>%s · %s%s%s</small>", *log_get(e, "object") ? log_get(e, "object") : _("Observación"), h, _("del plan"), *l ? " · " : "", l);
+        gtk_label_set_markup(GTK_LABEL(x), m);
+        g_free(m);
+        g_free(l);
+        gtk_misc_set_alignment(GTK_MISC(x), 0, 0.5);
+        gtk_label_set_ellipsize(GTK_LABEL(x), PANGO_ELLIPSIZE_END);
+        gtk_widget_set_size_request(x, 184, -1);
+        gtk_container_add(GTK_CONTAINER(b), x);
+        gtk_button_set_relief(GTK_BUTTON(b), GTK_RELIEF_NONE);
+        gtk_widget_set_tooltip_text(b, _("Observado, desde el plan. Un clic lo muestra en la bitácora"));
+        g_signal_connect(b, "clicked", G_CALLBACK(on_see_log), a);
         gtk_box_pack_start(GTK_BOX(a->tasks_box), b, FALSE, FALSE, 0);
         n++;
     }
@@ -473,7 +499,7 @@ static gboolean fill_now(gpointer d)
     gtk_widget_show_all(a->tasks_box);
     GtkRequisition r;
     gtk_widget_size_request(a->tasks_box, &r);
-    gtk_widget_set_size_request(a->tasks_sw, -1, MIN(r.height + 2, 136));       /* hasta tres y pico; después, con barra */
+    gtk_widget_set_size_request(a->tasks_sw, -1, MIN(r.height + 2, MAX(136, a->win->allocation.height / 4)));     /* un cuarto de la ventana; después, con barra */
     return FALSE;
 }
 
@@ -579,6 +605,8 @@ static gboolean tick(gpointer d)
     log_events_tick(a);
     /* con un diálogo abierto los avisos esperan */
     if (gtk_grab_get_current()) return TRUE;
+    static long long shown = -1;
+    if (now / 60000 != shown) { shown = now / 60000; plan_refresh(a); }
     for (int i = 0; i < a->tasks.n && !fired; i++) {
         Task *t = &a->tasks.t[i];
         if (t->told || t->done || t->time > now) continue;

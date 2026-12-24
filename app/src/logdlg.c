@@ -786,10 +786,10 @@ static const LogEntry *last_like(const App *a, const LogSession *s, const char *
     return NULL;
 }
 
-static void observation(App *a, const LogEntry *e, const char *te)
+static int observation(App *a, const LogEntry *e, const char *te, const NpObject *pl, const char *plan)
 {
     Form f;
-    if (!form_open(&f, a, e, "obs", e ? _("Corregir la observación") : _("Una observación"))) return;
+    if (!form_open(&f, a, e, "obs", e ? _("Corregir la observación") : _("Una observación"))) return 0;
     const LogSession *s = log_current(a);
     if (!e) {
         /* como la anterior: el mismo equipo y los mismos datos de la toma */
@@ -804,7 +804,13 @@ static void observation(App *a, const LogEntry *e, const char *te)
         log_set(&f.e, "tecnica", te);
         log_set(&f.e, "category", cam && strcmp(te, "planetary") ? "nebula" : "planet");
     }
-    f.chosen = e != NULL;
+    if (pl) {
+        log_set(&f.e, "category", np_log_category(pl));
+        log_set(&f.e, "object", pl->object[0] ? pl->object : pl->name);
+        if (np_col(pl) == NP_EVENTS) log_set(&f.e, "text", pl->name);       /* qué fenómeno era */
+        if (!*log_get(&f.e, "telescope") && !*log_get(&f.e, "instrument")) log_set(&f.e, "telescope", pl->scope);
+    }
+    f.chosen = e || pl;
     ObsOpts t = obs_opts(OS_TECHNIQUE), c = obs_opts(OS_CATEGORY);
     f.tech = add_row(&f, _("Cómo observaste:"), gtk_combo_box_new_text());
     for (int i = 0; i < t.n; i++) gtk_combo_box_append_text(GTK_COMBO_BOX(f.tech), _(t.o[i].label));
@@ -864,6 +870,10 @@ static void observation(App *a, const LogEntry *e, const char *te)
         int cam = strcmp(te, "visual") != 0;
         log_set(x, "category", cat);
         log_set(x, "tecnica", te);
+        if (pl && !strcmp(log_get(x, "object"), pl->object[0] ? pl->object : pl->name)) {      /* si se cambió el objeto, ya no es el del plan */
+            log_set(x, "plan_objeto", pl->id);
+            log_set(x, "plan", plan);
+        }
         if (!cam && (!strcmp(cat, "meteor") || !strcmp(cat, "satellite"))) {     /* a ojo no llevan instrumento */
             static const char *const K[] = { "telescope", "eyepiece", "barlow", "filter", "instrument" };
             for (int i = 0; i < 5; i++) log_set(x, K[i], "");
@@ -894,12 +904,13 @@ static void observation(App *a, const LogEntry *e, const char *te)
         }
     }
     form_close(&f, ok);
+    return ok;
 }
 
-void log_observation_with(App *a, const char *technique) { observation(a, NULL, technique); }
+void log_observation_with(App *a, const char *technique) { observation(a, NULL, technique, NULL, NULL); }
 
 /* Una nueva sigue como la última: si se estaba con la cámara, con la cámara. */
-void log_observation(App *a, const LogEntry *e)
+static int as_before(App *a, const LogEntry *e, const NpObject *pl, const char *plan)
 {
     const LogSession *s = log_current(a);
     char te[12] = "visual";
@@ -908,8 +919,11 @@ void log_observation(App *a, const LogEntry *e)
             if (*log_get(&s->e[i], "tecnica")) snprintf(te, sizeof te, "%s", log_get(&s->e[i], "tecnica"));
             break;
         }
-    observation(a, e, te);
+    return observation(a, e, te, pl, plan);
 }
+
+void log_observation(App *a, const LogEntry *e) { as_before(a, e, NULL, NULL); }
+int  log_observation_plan(App *a, const NpObject *o, const char *plan) { return as_before(a, NULL, o, plan); }
 
 /* ------------------------------------------------------------------ los estudios de Telescopium */
 typedef struct { char id[40], name[128], date[24], scope[96]; double strehl, rms, pv, lambda, seeing, start; int pickering, antoniadi; } Study;

@@ -9,6 +9,7 @@
 #include "../core/skynight.h"
 #include "../core/sntp.h"
 #include "../core/tasks.h"
+#include "../core/nightplan.h"
 #include "../core/zip.h"
 
 #include <math.h>
@@ -501,6 +502,56 @@ static void test_cameras(const char *dir)
     sas_profile_free(&b);
 }
 
+static void put_plan(const char *dir, const char *date, const char *id, const char *name, const char *objects)
+{
+    char d[700], p[900];
+    np_dir(dir, date, 1, d, sizeof d);
+    snprintf(p, sizeof p, "%s/%s.json", d, id);
+    FILE *f = fopen(p, "wb");
+    fprintf(f, "{\"format\": \"sculptor-night-plan\", \"version\": 1, \"id\": \"%s\", \"name\": \"%s\", \"date\": \"2026-12-24\", \"place\": \"El Pinar\", \"lat\": -34.8, \"lon\": -55.9,"
+               "\"from\": 1000, \"to\": 9000, \"instruments\": [{\"kind\": \"eye\", \"name\": \"\", \"label\": \"A simple vista\"}, {\"kind\": \"telescope\", \"name\": \"R80\", \"label\": \"R80 80 mm\"}],"
+               "\"objects\": [%s]}", id, name, objects);
+    fclose(f);
+}
+
+static void test_plans(const char *dir)
+{
+    const char *D = "2026-12-24";
+#define OB(id, cat, obj, a, b, w) "{\"id\": \"" id "\", \"category\": \"" cat "\", \"object\": \"" obj "\", \"name\": \"" obj "\", \"from\": " a ", \"to\": " b ", \"best\": " a ", \"difficulty\": 1, \"instruments\": [" w "]}"
+    put_plan(dir, D, "p1", "B", OB("M 42", "nebula", "M 42", "2000", "5000", "1") "," OB("jupiter", "planet", "Júpiter", "4000", "8000", "0, 1"));
+    put_plan(dir, D, "p2", "A", OB("M 42", "nebula", "M 42", "3000", "7000", "0") "," OB("event:jupiter:1:0:5", "event", "Júpiter", "4500", "4500", "1") "," OB("", "open", "sin id", "1", "2", "1"));
+    NightPlan *p;
+    NpObject *o;
+    int n = np_list(dir, D, &p);
+    ok("los planes de la noche, por nombre", n == 2 && !strcmp(p[0].name, "A") && p[0].n == 2 && p[1].n == 2 && !strcmp(p[1].file, "p1.json"));
+    ok("de otra noche no hay", np_list(dir, "2026-12-02", &(NightPlan *){ NULL }) == 0);
+    int k = np_merge(p, n, 3, &o);
+    ok("uno que está en dos planes sale una vez, con toda su ventana", k == 3 && !strcmp(o[0].id, "M 42") && o[0].from == 2000 && o[0].to == 7000 && o[0].plans == 3);
+    ok("y con todo lo que lo muestra", !strcmp(o[0].with, "A simple vista\nR80 80 mm") && !strcmp(o[0].scope, "R80"));
+    const NpObject *q[3] = { &o[0], &o[1], &o[2] };
+    int lane[3];
+    ok("los que se superponen van en carriles distintos", np_lanes(q, 3, 100, lane) == 3 && lane[0] == 0 && lane[1] == 1 && lane[2] == 2);
+    LogSession s;
+    LogEntry e;
+    log_session_init(&s, "x", 1500);
+    log_entry_init(&e, "obs", 4600);
+    log_set(&e, "object", "jupiter");
+    log_add(&s, &e);
+    ok("lo anotado a mano también cuenta, sin tildes", np_seen(&o[1], &s, 1, 1000, 9000) != NULL && !np_seen(&o[0], &s, 1, 1000, 9000));
+    ok("pero mirar Júpiter no es ver el tránsito", !strcmp(o[2].category, "event") && !np_seen(&o[2], &s, 1, 1000, 9000));
+    ok("ni cuenta lo de otra noche", !np_seen(&o[1], &s, 1, 5000, 9000));
+    log_set(&s.e[0], "plan_objeto", "event:jupiter:1:0:5");
+    ok("salvo que se haya enviado desde el plan", np_seen(&o[2], &s, 1, 1000, 9000) != NULL);
+    ok("los nombres", np_same_name("M42", "m 42") && np_same_name("Júpiter", "JUPITER") && !np_same_name("M 4", "M 42") && !np_same_name("", ""));
+    ok("marcar sin anotar", np_mark(dir, D, "M 42", 1) && np_mark(dir, D, "M 4", 1) && np_marked(dir, D, "M 42") && !np_marked(dir, D, "M"));
+    ok("y desmarcar", np_mark(dir, D, "M 42", 0) && !np_marked(dir, D, "M 42") && np_marked(dir, D, "M 4"));
+    ok("la categoría de la bitácora", !strcmp(np_log_category(&o[0]), "nebula") && !strcmp(np_log_category(&o[2]), "planet"));
+    log_entry_free(&e);
+    log_session_free(&s);
+    free(o);
+    np_list_free(p, n);
+}
+
 static void test_curve(void)
 {
     const double x[7] = { 0, 3, 6, 9, 12, 15, 18 }, y[7] = { 1.2, 1.1, 1.5, 1.5, 0.8, NAN, 2 };
@@ -549,6 +600,7 @@ int main(void)
     test_lists(dir);
     test_obs();
     test_tasks(dir);
+    test_plans(dir);
     test_scopes();
     test_cameras(dir);
     sas_rmtree(dir);

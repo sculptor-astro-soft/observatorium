@@ -49,6 +49,11 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
   `text_auto`, y `with` = `photo` y `filter` quedan en sus claves.
 - **La cámara del perfil** suma `camera_type` (los mismos códigos) y `pixel_um`. Android y las otras apps de escritorio las conservan.
 - **La app no toma imágenes**: de los datos solo anota la carpeta.
+- **Ephemerides es el antes; Observatorium, el durante y el después** (24-dic-2026). La pestaña «Plan» muestra planes de Ephemerides y no los
+  edita ni los calcula: `plan.json` guarda solo lo elegido, y la lista de objetos la da `ephemerides --plan … --json` (su `src/planjson.h`).
+- **Solo planes de esta noche** (pedido del usuario): se compara la fecha de la tarde. Varios a la vez se unen por `id`, que no depende del idioma.
+- **Lo hecho sale de la bitácora** (`plan_objeto`, o el mismo nombre), no de una marca aparte; lo marcado sin anotar va en `hechos.txt`. Un
+  fenómeno solo queda hecho si se envió desde el plan.
 - **Cerrar la noche es sellar**, con un repaso antes. La app lo ofrece a la salida del Sol; nunca sella sola.
 - **«Esta noche» muestra una sola noche**; las demás, en Pronóstico.
 - **No se dice «corrida»**: es la jerga de los modelos. Se dice «pronóstico», con su fecha y hora.
@@ -78,6 +83,7 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
 | `core/logbook`, `core/zip` | las sesiones, el sellado y el respaldo ZIP |
 | `core/lists`, `core/obs` | las listas y el reconocimiento (Lists.kt); los datos de cada tipo de objeto y la THZ (ObsDetails.kt) |
 | `src/logpage`, `src/logdlg` | la página de la bitácora y las listas; los diálogos de lo que se agrega |
+| `core/nightplan`, `src/planpage` | los planes de Ephemerides para esta noche |
 | `core/tasks`, `src/tasks` | los recordatorios y las tareas, sus avisos y el cierre |
 | `core/curve` | la curva suave de los gráficos |
 | `src/net` | curl o wget, de a uno; el pedido del pronóstico |

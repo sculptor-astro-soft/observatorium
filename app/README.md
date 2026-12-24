@@ -21,6 +21,8 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
 
 ![La bitácora: una noche en curso, con una pestaña por instrumento y lo pendiente entre lo ya anotado (datos de prueba)](docs/captura-bitacora.png)
 
+![El plan de Ephemerides, con lo ya observado en gris](docs/captura-plan.png)
+
 ![El mapa de lugares con la capa del brillo de cielo (datos de prueba)](docs/captura-mapa.png)
 
 ## Qué hace (versión 0.2, en desarrollo)
@@ -34,6 +36,8 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
   la noche**, a la izquierda, y sobre el gráfico se lee el próximo evento y cuánto falta. [Más abajo](#los-recordatorios-las-tareas-y-el-cierre-de-la-noche).
 - **Agregar a la noche** (el botón de la izquierda, o la tecla +): una observación visual, con cámara planetaria, con cámara
   CCD o fotográfica; las condiciones, una nota, fotos, un recordatorio o una tarea.
+- **Plan**: lo que **Ephemerides** calculó para esta noche, objeto por objeto y hora por hora. Desde ahí se manda cada uno a
+  la bitácora y queda en gris. [Más abajo](#el-plan-de-ephemerides).
 - **Pronóstico hora por hora**: todas las noches del pronóstico, con un resumen de cada una, el gráfico completo y la tabla: seeing, probabilidad
   de nublado, cielo cubierto (total y nubes bajas, medias y altas), transparencia, viento, jet stream, temperatura, humedad, separación con el punto de
   rocío y lluvia. La noche va de la puesta a la salida del Sol, y cada hora de crepúsculo dice cuál es; los promedios
@@ -92,6 +96,18 @@ Cada sesión se guarda en el mismo formato que **Observing Log** de Android. El 
   desvío que tenía.
 - Las notas de voz de Android se escuchan con el reproductor del sistema; la PC no las graba. Tampoco pide el tiempo a
   Open-Meteo ni tiene la medida de magnitud límite por conteo de estrellas, que son de Android; si una sesión los trae, se ven.
+
+### El plan de Ephemerides
+
+- **Se importan uno o varios planes**, con «Importar planes…»: los guardados en Ephemerides, o archivos `.starplan` y `.json`.
+  Tienen que ser **para esta noche**; si uno es de otra fecha, la app lo dice y no lo importa.
+- **Se ven juntos o de a uno**: un objeto que está en dos planes sale una sola vez, con toda su ventana.
+- **Clic derecho en un objeto → Enviar a la bitácora** (o doble clic): abre la observación con el objeto ya puesto, para completar el
+  telescopio y lo demás. En el plan queda gris con una tilde, y se suma a «Progreso de la noche». También se le puede poner un
+  recordatorio, o marcarlo como hecho sin anotarlo. Lo que se anota a mano con el mismo nombre también se marca.
+- **Acá no se edita**: para cambiar el plan, se cambia en Ephemerides y se importa de nuevo. Lo calcula Ephemerides, así que
+  tiene que estar instalada, y ser una versión que tenga `--plan … --json`. No usa la red.
+- Después de salir el Sol, y con la bitácora cerrada, «esta noche» pasa a ser la que viene.
 
 ### Los recordatorios, las tareas y el cierre de la noche
 
@@ -306,6 +322,7 @@ observatorium --clock              # la hora y el desvío del reloj; termina en 
 ~/.local/share/observatorium/pronosticos/    los pronósticos: <lugar>/<AAAAMM>/<fecha y hora>.json
 ~/.local/share/observatorium/sessions/       la bitácora: una carpeta por sesión, con session.json y sus archivos
 ~/.local/share/observatorium/lists_manual.json   lo marcado a mano en las listas
+~/.local/share/observatorium/planes/          los planes importados, por noche, y lo marcado como hecho
 ~/.local/share/observatorium/tareas.json     los recordatorios y las tareas (se olvidan a los 60 días)
 ~/.local/share/observatorium/reloj.csv       las comprobaciones del reloj: hora_utc, desvio_s, error_s, servidor
 ~/.cache/observatorium/                      los mosaicos del último pronóstico

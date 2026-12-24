@@ -10,10 +10,11 @@
 #include "../core/logbook.h"
 #include "../core/sntp.h"
 #include "../core/tasks.h"
+#include "../core/nightplan.h"
 #include "mapview.h"
 #include "settings.h"
 
-enum { PAGE_HOME, PAGE_FORECAST, PAGE_MAP, PAGE_ARCHIVE, PAGE_LOG, PAGE_LISTS };
+enum { PAGE_HOME, PAGE_PLAN, PAGE_FORECAST, PAGE_MAP, PAGE_ARCHIVE, PAGE_LOG, PAGE_LISTS };
 #define MAX_NIGHTS 12
 
 typedef struct {
@@ -82,6 +83,11 @@ GtkWidget *page_new(GtkWidget *page);           /* una página desplazable, con 
 GtkWidget *label_new(int wrap);                 /* wrap: cuánto más angosta que la página (1 = lo mismo); 0, en un renglón */
 void  fmt_local(const SasSite *s, double jd, const char *what, char *out, size_t n);  /* what: "hm", "day", "dayhm" */
 
+/* planpage.c: el plan de la noche, calculado por Ephemerides */
+GtkWidget *plan_build(App *a);
+void plan_refresh(App *a);                      /* qué está hecho y qué noche es */
+void plan_import_ask(App *a);
+
 /* skymap.c: el mapa de lugares con la capa de brillo */
 GtkWidget *skymap_build(App *a);
 void skymap_places_changed(App *a);
@@ -130,6 +136,7 @@ void tasks_fill(App *a);
 int  task_shown(const Task *t);
 void tasks_menu(App *a, const char *id, long long time, GdkEventButton *e);
 void task_dialog(App *a, const char *id, long long time, int timer);
+void task_dialog_text(App *a, const char *text, long long time);      /* un recordatorio con el texto ya puesto */
 void task_new(App *a, int timer);              /* desde un botón: a la hora que viene */
 void task_done(App *a, const char *id, int done);
 void task_drop(App *a, const char *id);
@@ -142,6 +149,8 @@ void night_dont_ask(const char *id);
 /* logdlg.c: lo que se agrega a una bitácora. e NULL: una entrada nueva; si no, se corrige esa. */
 int  log_session_dialog(App *a, LogSession *s, int is_new);
 void log_observation(App *a, const LogEntry *e);
+/* Una desde el plan, con el objeto ya puesto; plan: de cuáles viene. 1 si se guardó. */
+int  log_observation_plan(App *a, const NpObject *o, const char *plan);
 void log_observation_with(App *a, const char *technique);       /* una nueva: "visual", "planetary", "ccd" o "photo" */
 void log_conditions(App *a, const LogEntry *e);
 void log_startest(App *a, const LogEntry *e);

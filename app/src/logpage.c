@@ -823,6 +823,7 @@ void log_reload(App *a, const char *id)
     timeline_fill(a);
     list_rows_fill(a);
     tasks_fill(a);
+    plan_refresh(a);
 }
 
 int log_commit(App *a)

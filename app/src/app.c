@@ -196,6 +196,8 @@ static gboolean at_start(gpointer d)
 /* ------------------------------------------------------------------ acciones */
 static void show_page(App *a, int page) { gtk_notebook_set_current_page(GTK_NOTEBOOK(a->center), page); }
 static void act_home(GtkAction *x, App *a) { show_page(a, PAGE_HOME); }
+static void act_plan(GtkAction *x, App *a) { show_page(a, PAGE_PLAN); }
+static void act_plan_import(GtkAction *x, App *a) { show_page(a, PAGE_PLAN); plan_import_ask(a); }
 static void act_forecast(GtkAction *x, App *a) { show_page(a, PAGE_FORECAST); }
 static void act_map(GtkAction *x, App *a) { show_page(a, PAGE_MAP); skymap_focus(a); }
 static void act_archive(GtkAction *x, App *a) { show_page(a, PAGE_ARCHIVE); }
@@ -307,7 +309,7 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, App *a)
 {
     if (e->state & (GDK_CONTROL_MASK | GDK_MOD1_MASK) || GTK_IS_ENTRY(gtk_window_get_focus(GTK_WINDOW(w)))) return FALSE;
     static const struct { guint k; const char *act; } K[] = { { '1', "Home" }, { '2', "Forecast" }, { '3', "Map" }, { '4', "Archive" },
-        { '5', "Log" }, { '6', "Lists" }, { 'b', "NewLog" }, { '+', "AddAny" }, { GDK_KP_Add, "AddAny" }, { 'o', "AddObs" }, { 'c', "AddCond" }, { 't', "AddStar" }, { 'a', "AddNote" },
+        { '5', "Log" }, { '6', "Lists" }, { 'p', "Plan" }, { 'b', "NewLog" }, { '+', "AddAny" }, { GDK_KP_Add, "AddAny" }, { 'o', "AddObs" }, { 'c', "AddCond" }, { 't', "AddStar" }, { 'a', "AddNote" },
         { 'r', "Update" }, { 'n', "NewPlace" }, { 'e', "EditPlace" }, { 'q', "Gear" }, { 'h', "Clock" }, { 'v', "Night" }, { GDK_F12, "Night" } };
     guint k = gdk_keyval_to_lower(e->keyval);
     for (guint i = 0; i < G_N_ELEMENTS(K); i++)
@@ -318,12 +320,12 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, App *a)
 /* ------------------------------------------------------------------ armar la ventana */
 static const char UI[] =
     "<ui><menubar name='M'>"
-    "<menu action='FileMenu'><menuitem action='Import'/><menuitem action='Export'/><separator/><menuitem action='Clock'/><separator/><menuitem action='Quit'/></menu>"
+    "<menu action='FileMenu'><menuitem action='ImportPlan'/><separator/><menuitem action='Import'/><menuitem action='Export'/><separator/><menuitem action='Clock'/><separator/><menuitem action='Quit'/></menu>"
     "<menu action='PlaceMenu'><menuitem action='NewPlace'/><menuitem action='EditPlace'/><separator/><menuitem action='Update'/></menu>"
     "<menu action='LogMenu'><menuitem action='NewLog'/><menuitem action='EditLog'/><separator/><menuitem action='AddAny'/><menuitem action='AddObs'/><menuitem action='AddCond'/>"
     "<menuitem action='AddStar'/><menuitem action='AddEquip'/><menuitem action='AddNote'/><menuitem action='AddPhoto'/><menuitem action='AddFile'/><separator/>"
     "<menuitem action='SealLog'/><menuitem action='DeleteLog'/><separator/><menuitem action='ExportLog'/><menuitem action='ExportLogs'/><menuitem action='ImportLogs'/></menu>"
-    "<menu action='ViewMenu'><menuitem action='Home'/><menuitem action='Forecast'/><menuitem action='Map'/><menuitem action='Archive'/>"
+    "<menu action='ViewMenu'><menuitem action='Home'/><menuitem action='Plan'/><menuitem action='Forecast'/><menuitem action='Map'/><menuitem action='Archive'/>"
     "<menuitem action='Log'/><menuitem action='Lists'/>"
     "<separator/><menuitem action='Night'/><menuitem action='Full'/></menu>"
     "<menu action='PrefMenu'><menuitem action='Gear'/><menuitem action='Prefs'/></menu>"
@@ -418,6 +420,8 @@ static void build(App *a)
         { "Export", GTK_STOCK_SAVE_AS, N_("_Exportar el perfil…"), "", N_("En el formato de las apps Android"), G_CALLBACK(act_export) },
         { "Quit", GTK_STOCK_QUIT, N_("_Salir"), "<control>Q", NULL, G_CALLBACK(act_quit) },
         { "Home", GTK_STOCK_HOME, N_("Esta _noche"), NULL, N_("La noche que viene en tu lugar (1)"), G_CALLBACK(act_home) },
+        { "Plan", GTK_STOCK_JUSTIFY_FILL, N_("El _plan de esta noche"), NULL, N_("Lo que Ephemerides calculó para esta noche (P)"), G_CALLBACK(act_plan) },
+        { "ImportPlan", GTK_STOCK_OPEN, N_("Importar p_lanes de Ephemerides…"), "", N_("Uno o varios, de esta noche"), G_CALLBACK(act_plan_import) },
         { "Forecast", "ob-forecast", N_("P_ronóstico hora por hora"), NULL, N_("El pronóstico hora por hora (2)"), G_CALLBACK(act_forecast) },
         { "Map", "ob-map", N_("_Mapa"), NULL, N_("El mapa de lugares y el brillo de cielo (3)"), G_CALLBACK(act_map) },
         { "Archive", GTK_STOCK_FILE, N_("_Historial de pronósticos"), NULL, N_("Los pronósticos guardados (4)"), G_CALLBACK(act_archive) },
@@ -476,6 +480,7 @@ static void build(App *a)
     gtk_paned_pack2(GTK_PANED(hp), h2, TRUE, FALSE);
     a->center = gtk_notebook_new();
     gtk_notebook_append_page(GTK_NOTEBOOK(a->center), home_build(a), gtk_label_new(_("Esta noche")));
+    gtk_notebook_append_page(GTK_NOTEBOOK(a->center), plan_build(a), gtk_label_new(_("Plan")));
     gtk_notebook_append_page(GTK_NOTEBOOK(a->center), forecast_build(a), gtk_label_new(_("Pronóstico")));
     gtk_notebook_append_page(GTK_NOTEBOOK(a->center), skymap_build(a), gtk_label_new(_("Mapa")));
     gtk_notebook_append_page(GTK_NOTEBOOK(a->center), archive_build(a), gtk_label_new(_("Historial")));
