@@ -21,4 +21,4 @@ selenographia    0.1-dev   e7c7739ab49661dc1f312a3e6e4c28db15a16258
 planetographia   0.1-dev   c725978d5dac558f25d701aad3b4b3c076861ba0
 telescopium      0.1-dev   fc30e4817111f4fe156bfde5889ac9b6e018b1ce
 mechanica        0.1-dev   54d953e39ef9f91bd51c28c9e2b4ea022494f95f
-ephemerides      0.1-dev   e97f50c8144c75fa664f9173bb0b1d4307dcdb62
+ephemerides      0.1-dev   6076b51ea93d1acde0ae6c06e15e4bef6da79f95
