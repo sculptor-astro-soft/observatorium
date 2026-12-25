@@ -45,8 +45,8 @@ static double num_or_nan(const JVal *o, const char *key)
 /* Lo que este módulo lee y escribe, en el archivo, en cada equipo y en cada lugar (con los nombres de la versión 1, que
  * no se vuelven a escribir); lo demás se conserva. */
 static const char *KNOWN[] = { "format", "version", "updated", "source", "observer", "gear", "places", "sites", "site", NULL };
-static const char *KNOWN_GEAR[] = { "id", "kind", "name", "aperture", "focal", "afov", "factor", "magnification", NULL };
-static const char *KNOWN_BINO[] = { "id", "kind", "name", "aperture", "focal", "afov", "factor", "magnification", "tfov", NULL };
+static const char *KNOWN_GEAR[] = { "id", "kind", "name", "aperture", "focal", "afov", "factor", "magnification", "camera_type", "pixel_um", NULL };
+static const char *KNOWN_BINO[] = { "id", "kind", "name", "aperture", "focal", "afov", "factor", "magnification", "tfov", "camera_type", "pixel_um", NULL };
 static const char *KNOWN_PLACE[] = { "id", "name", "lat", "lon", "elev", "height", "tz", "default", "bortle", "sqm", "nelm", NULL };
 
 static int in_list(const char *const *list, const char *key)
@@ -148,6 +148,8 @@ int sas_profile_load(SasProfile *p, const char *path)
         e->focal = num_or_nan(o, "focal");
         e->afov = num_or_nan(o, "afov");
         e->factor = num_or_nan(o, "factor");
+        e->pixel = num_or_nan(o, "pixel_um");
+        snprintf(e->camera, sizeof e->camera, "%s", json_str(json_get(o, "camera_type"), ""));
         e->magnification = num_or_nan(o, "magnification");
         if (!strcmp(e->kind, "binocular")) copy(e->kind, sizeof e->kind, "binoculars");
         if (!strcmp(e->kind, "binoculars") && json_is(json_get(o, "tfov"), J_NUM)) e->afov = num_or_nan(o, "tfov");
@@ -312,6 +314,8 @@ int sas_profile_save(SasProfile *p, const char *path, const char *app)
         put_field(f, &first, "focal", g->focal);
         put_field(f, &first, bino ? "tfov" : "afov", g->afov);
         put_field(f, &first, "factor", g->factor);
+        put_field(f, &first, "pixel_um", g->pixel);
+        if (g->camera[0]) { fputs(first ? "\"camera_type\": " : ", \"camera_type\": ", f); first = 0; put_str(f, g->camera); }
         put_field(f, &first, "magnification", g->magnification);
         put_unknown(f, original(p, "gear", g->id, g->name, 0), bino ? KNOWN_BINO : KNOWN_GEAR);
         fputc('}', f);

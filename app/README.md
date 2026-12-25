@@ -19,7 +19,9 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
 
 ![Observatorium 0.2: la noche que viene en el lugar elegido (datos de prueba)](docs/captura.png)
 
-![La bitácora: una sesión sellada con su línea de tiempo (datos de prueba)](docs/captura-bitacora.png)
+![La bitácora: una noche en curso, con una pestaña por instrumento y lo pendiente entre lo ya anotado (datos de prueba)](docs/captura-bitacora.png)
+
+![El plan de Ephemerides, con lo ya observado en gris](docs/captura-plan.png)
 
 ![El mapa de lugares con la capa del brillo de cielo (datos de prueba)](docs/captura-mapa.png)
 
@@ -27,10 +29,19 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
 
 - **Esta noche**: la noche que viene en el lugar elegido. La puesta y la salida del Sol, los crepúsculos civil y náutico
   (para los flats), la noche cerrada (el Sol a −18°) y la Luna; la mediana del seeing con su barra, la probabilidad de
-  nublado, cuánto cielo taparían las nubes, la transparencia y los avisos (atmósfera inestable, un solo modelo); el gráfico de las
-  próximas 48 horas, con el fondo del color del cielo (día, crepúsculos y noche), y el resumen de las dos noches
-  siguientes. El Sol y la Luna se calculan sin conexión.
-- **Pronóstico hora por hora**: todas las noches del pronóstico, con el gráfico completo y la tabla: seeing, probabilidad
+  nublado, cuánto cielo taparían las nubes, la transparencia y los avisos (atmósfera inestable, un solo modelo); el gráfico de la noche, de antes de la puesta a
+  después de la salida del Sol: la curva del seeing sobre el color del cielo, la puesta, la salida y los tres crepúsculos
+  con su hora escrita en la propia raya, la altura de la Luna con su salida y su puesta, y las nubes capa por capa, de oscuro sin nubes a blanco todo tapado. El Sol y la Luna se calculan sin conexión.
+- **El pronóstico de esta noche**, a la derecha en todas las páginas, en una tabla como la de Ephemerides: el cielo, cuánto
+  estaría cubierto y por qué capas, temperatura, viento, seeing, transparencia y riesgo de rocío. Un renglón por dato, uno
+  cada tres horas. Al pasar el puntero por el gráfico se marca su renglón, y al revés.
+- **Recordatorios y tareas**: con el clic derecho en ese gráfico, a la hora elegida. Se ven en el gráfico y en **Progreso de
+  la noche**, a la izquierda, y sobre el gráfico se lee el próximo evento y cuánto falta. [Más abajo](#los-recordatorios-las-tareas-y-el-cierre-de-la-noche).
+- **Agregar a la noche** (el botón de la izquierda, o la tecla +): una observación visual, con cámara planetaria, con cámara
+  CCD o fotográfica; las condiciones, una nota, fotos, un recordatorio o una tarea.
+- **Plan**: lo que **Ephemerides** calculó para esta noche, objeto por objeto y hora por hora. Desde ahí se manda cada uno a
+  la bitácora y queda en gris. [Más abajo](#el-plan-de-ephemerides).
+- **Pronóstico hora por hora**: todas las noches del pronóstico, con un resumen de cada una, el gráfico completo y la tabla: seeing, probabilidad
   de nublado, cielo cubierto (total y nubes bajas, medias y altas), transparencia, viento, jet stream, temperatura, humedad, separación con el punto de
   rocío y lluvia. La noche va de la puesta a la salida del Sol, y cada hora de crepúsculo dice cuál es; los promedios
   de la noche son con el Sol a menos de −12°.
@@ -65,6 +76,14 @@ guardados (0.3); los PDF (0.4).
 Cada sesión se guarda en el mismo formato que **Observing Log** de Android. El respaldo ZIP va y vuelve entre los dos
 (menú Bitácora → Exportar e Importar) y también sirve para pasar las sesiones a otra PC.
 
+- **Una pestaña por instrumento**, con lo suyo y las condiciones del cielo, y otra con toda la noche; «+» suma otro
+  instrumento. Lo que se agrega en la pestaña de uno queda a su nombre, con el último equipo que usó. Es una sola sesión:
+  en Observing Log se ve como siempre.
+- **Observaciones con cámara**: cámara, Barlow, filtros, exposición, tomas, ganancia o ISO, binning y temperatura, según sea
+  planetaria, CCD o de fotos. Con el píxel de la cámara en el perfil, calcula la relación focal y la escala en ″ por píxel.
+- **La carpeta de las imágenes**: se busca y queda anotada, con un botón para abrirla. La app no toma imágenes, ni las copia
+  ni las toca. La ruta viaja en el respaldo ZIP.
+- **El equipo sale del perfil**: lo que falte se agrega con el «+» al lado de cada lista, sin salir del formulario.
 - **Se anota durante la noche o después.** Cada entrada lleva su hora, que se puede corregir mientras la sesión está
   abierta; se puede empezar una sesión con fecha de una noche anterior.
 - **El objeto se reconoce por su nombre**: al escribir «M 42», «Alfa Centauri» o «Copérnico» la app propone qué es, toma
@@ -80,6 +99,34 @@ Cada sesión se guarda en el mismo formato que **Observing Log** de Android. El 
   desvío que tenía.
 - Las notas de voz de Android se escuchan con el reproductor del sistema; la PC no las graba. Tampoco pide el tiempo a
   Open-Meteo ni tiene la medida de magnitud límite por conteo de estrellas, que son de Android; si una sesión los trae, se ven.
+
+### El plan de Ephemerides
+
+- **Se importan uno o varios planes**, con «Importar planes…»: los guardados en Ephemerides, o archivos `.starplan` y `.json`.
+  Tienen que ser **para esta noche**; si uno es de otra fecha, la app lo dice y no lo importa.
+- **Se ven juntos o de a uno**: un objeto que está en dos planes sale una sola vez, con toda su ventana.
+- **Clic derecho en un objeto → Enviar a la bitácora** (o doble clic): abre la observación con el objeto ya puesto, para completar el
+  telescopio y lo demás. En el plan queda gris con una tilde, y se suma a «Progreso de la noche». También se le puede poner un
+  recordatorio, o marcarlo como hecho sin anotarlo. Lo que se anota a mano con el mismo nombre también se marca.
+- **Acá no se edita**: para cambiar el plan, se cambia en Ephemerides y se importa de nuevo. Lo calcula Ephemerides, así que
+  tiene que estar instalada, y ser una versión que tenga `--plan … --json`. No usa la red.
+- Después de salir el Sol, y con la bitácora cerrada, «esta noche» pasa a ser la que viene.
+
+### Los recordatorios, las tareas y el cierre de la noche
+
+- **Un recordatorio** es algo de la observación que hay que hacer a una hora, como los flats: lleva cuenta regresiva y a la
+  hora sale un aviso para marcarlo o posponerlo diez minutos. **Una tarea** es lo demás, como pedir pizza: tiene su hora,
+  sin cronómetro, y no interrumpe.
+- **Se guardan en la bitácora solo si lo pedís**, con un casillero al agregarlos: viene marcado en los recordatorios y sin
+  marcar en las tareas. Al hacerlos entran como una nota con la hora en que se hicieron.
+- **Pueden ser de todos los instrumentos o de algunos**, y se ven en las pestañas que correspondan.
+- **Hasta que se hacen**, se ven en la bitácora en curso entre lo ya anotado, por orden de hora y con otro aspecto. Los
+  que se hacen antes de empezarla, como los flats del atardecer, entran al crearla.
+- La app tiene que estar abierta: no hay ninguna alarma en segundo plano. La hora es la de la PC.
+- **Cerrar la noche** muestra lo que se hizo con cada instrumento, pregunta por cada pendiente (se hizo, no se hizo, pasarlo a la
+  próxima noche o quitarlo), deja escribir una nota final y sella la bitácora. Lo que no se hizo queda anotado, salvo lo que no iba a la bitácora.
+- Cuando sale el Sol y la bitácora sigue abierta, la app ofrece cerrarla. Si estaba cerrada a esa hora, lo ofrece la
+  próxima vez que se abre. Nunca la sella sola.
 
 ### El reloj de la PC
 
@@ -109,6 +156,8 @@ que se guardó.
   la diferencia de altura (10 m de desnivel pesan como 1 km) y sin tomar los de mar si hay uno de tierra.
 - El seeing es en el cenit y a 500 nm. Su barra es ±1σ y es provisoria mientras el servicio no la calibre con
   mediciones; la app dice cuándo.
+- El pronóstico tiene un dato cada tres horas (los puntos del gráfico). La curva los une con un interpolador monótono:
+  suaviza, pero entre dos datos nunca pasa de sus valores.
 - **Dos números para las nubes**, que no son lo mismo. La **probabilidad de nublado** es la de que las nubes tapen más del
   30 % del cielo, calibrada con observaciones meteorológicas. El **cielo cubierto** es qué parte taparían según los
   modelos: el total y las capas baja, media y alta, que se superponen y por eso no se suman.
@@ -276,6 +325,8 @@ observatorium --clock              # la hora y el desvío del reloj; termina en 
 ~/.local/share/observatorium/pronosticos/    los pronósticos: <lugar>/<AAAAMM>/<fecha y hora>.json
 ~/.local/share/observatorium/sessions/       la bitácora: una carpeta por sesión, con session.json y sus archivos
 ~/.local/share/observatorium/lists_manual.json   lo marcado a mano en las listas
+~/.local/share/observatorium/planes/          los planes importados, por noche, y lo marcado como hecho
+~/.local/share/observatorium/tareas.json     los recordatorios y las tareas (se olvidan a los 60 días)
 ~/.local/share/observatorium/reloj.csv       las comprobaciones del reloj: hora_utc, desvio_s, error_s, servidor
 ~/.cache/observatorium/                      los mosaicos del último pronóstico
 ```
@@ -300,6 +351,7 @@ El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.co
 - La bitácora, las listas y sus datos: Observing Log, Sculptor Astro Soft. Lluvias de meteoros y THZ: lista de trabajo y
   fórmula de la International Meteor Organization.
 - El reloj: SNTP, D. Mills, RFC 4330 (2006), como en Ephem Calc.
+- La curva de los gráficos: Fritsch y Butland, *SIAM J. Sci. Stat. Comput.* 5, 300 (1984).
 - El mapa: Natural Earth (dominio público).
 - Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, ver `data/fonts`).
 - Módulos comunes de la familia: `src/splash`, `src/i18n`, `src/app_icon`, `src/sculptor_icons`, `src/about`,

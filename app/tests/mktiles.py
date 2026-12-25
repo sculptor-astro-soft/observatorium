@@ -23,11 +23,13 @@ def node(la, lo, cycle, steps):
     for h in steps:
         t = cycle + datetime.timedelta(hours=h); lt = (t.hour + lo / 15) % 24
         night = lt > 20.6 or lt < 5.4
-        see = base + (0.25 * math.sin(h / 9) if night else 0.9) + random.gauss(0, 0.05)
-        c = max(0, min(100, 35 + 45 * math.sin(h / 17 + 1)))
+        see = base + 0.45 * math.sin(h / 7) + (0 if night else 0.35) + random.gauss(0, 0.08)
+        # cada capa por su lado; el total es la mayor, como en el servicio
+        lo_c, mi_c, hi_c = (max(0, min(100, 30 + a * math.sin(h / b + d))) for a, b, d in ((60, 5, 4.2), (75, 8, 0.5), (90, 6, 2)))
+        c = max(lo_c, mi_c, hi_c)
         rows = dict(dia=0 if night else 1, seeing=round(see, 2), seeing_barra_baja=round(see * 0.82, 2), seeing_barra_alta=round(see * 1.22, 2),
-                    seeing_barra_calibrada='false', transp=round(0.25 + c / 400, 2), transp_cat=min(8, 2 + int(c // 20)), despejado_prob=round(0.9 - c / 130, 2),
-                    calibrada='true', nubes_baja=round(c * 0.4), nubes_media=round(c * 0.5), nubes_alta=round(c), nubes_total=round(c),
+                    seeing_barra_calibrada='false', transp=round(0.25 + c / 400, 2), transp_cat=min(8, 2 + int(c // 20)), despejado_prob=round(0.93 - c / 115, 2),
+                    calibrada='true', nubes_baja=round(lo_c), nubes_media=round(mi_c), nubes_alta=round(hi_c), nubes_total=round(c),
                     temp2m=round(294 + 6 * math.sin((lt - 9) / 24 * 2 * math.pi), 1), hr2m=round(70 - 15 * math.sin((lt - 9) / 24 * 2 * math.pi)),
                     rocio_dif=round(4 + 3 * math.sin((lt - 9) / 24 * 2 * math.pi), 1), viento10=round(3 + 2 * random.random(), 1), viento10_dir=random.randrange(360),
                     jet=round(35 + 10 * math.sin(h / 20), 1), lluvia=0.0, lftx4=round(1.5 - 4 * math.sin(h / 30), 1), cape=round(max(0, 900 * math.sin(h / 25))),

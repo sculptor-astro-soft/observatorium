@@ -19,7 +19,8 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
 - **La ventana**: a la izquierda «Esta noche», los lugares y las apps; en el centro Esta noche, Pronóstico, Mapa, Historial, Bitácora y Listas;
   a la derecha el lugar, su cielo y el observador. No se muestran pestañas de lo que todavía no está.
 - **La noche va de la puesta a la salida del Sol**, crepúsculos incluidos: ahí se toman los flats. Los gráficos llevan de
-  fondo el color del cielo según la altura del Sol, y la tabla lo dice hora por hora. Los promedios (seeing, nubes)
+  fondo el color del cielo según la altura del Sol (celeste de día, casi negro de noche, un tono por cada
+  crepúsculo, sin degradé: cada cambio cae en su raya), y la tabla lo dice hora por hora. Los promedios (seeing, nubes)
   siguen siendo con el Sol a menos de −12°, el criterio del servicio (`dia` = 0).
 - **Nubes: dos números que no se mezclan** (pedido el 24-dic-2026). «Probabilidad de nublado» = 1 − `despejado_prob`, la de
   más de 30 % de nubes; «cielo cubierto» = `nubes_total`, con las capas al lado. No se dice «despejado» ni «nubes» a secas.
@@ -29,6 +30,38 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
   `text_auto` guarda ese renglón para separarlo de las notas al corregir. Un star test es un `res` con `source` =
   `startest`; un seeing medido es una entrada `cond`. No se inventan tipos de entrada.
 - **Los estudios de Telescopium se leen, no se tocan** (`~/.local/share/telescopium/estudios`).
+- **El gráfico** (24-dic-2026): nubes en tres filas (altas, medias, bajas), blanco = nubes y oscuro = cielo limpio, un bloque
+  por dato y seis tonos, con su escala; el Sol en el horizonte y los tres crepúsculos en verticales, rotulados en su raya; altura de la Luna con su eje a la derecha; el seeing con una
+  curva monótona (`core/curve`), nunca un spline que se pase de los datos, y con los datos marcados.
+- **Los rótulos del Sol y de la Luna van verticales**, en su propia raya (pedido del usuario, 24-dic-2026): en horizontal tapaban el gráfico. La
+  salida y la puesta de la Luna no tienen raya; si caen cerca de otra, se corren al costado.
+- **Las nubes, abajo, en tres franjas altas** con el símbolo de una nube y el nombre de la capa. Se probaron como barras detrás del seeing
+  (por altura, lado a lado y apiladas) y el usuario prefirió las franjas.
+- **El recuadro de la derecha** es la tabla de Ephemerides con los datos del servicio propio: un renglón por dato (cada tres horas), sin
+  interpolar. La columna es el cielo cubierto, no la probabilidad de nublado.
+- **El título de la ventana es «Observatorium»**, sin «Sculptor» (pedido del usuario): con el prefijo se confunde con la suite.
+- **Una sesión, varios instrumentos** (24-dic-2026): no hay una bitácora por telescopio. Cada entrada lleva el suyo en `telescope` o
+  `instrument` (las claves de Observing Log; en fotos y notas Android las conserva) y las pestañas filtran. Las condiciones y el
+  tiempo son de todos.
+- **Las pestañas están siempre**, aun con un solo instrumento, y «+» suma otro (pedido del usuario, 24-dic-2026).
+- **Dos clases de eventos** (24-dic-2026): *recordatorio*, de la observación, con cuenta regresiva y aviso; *tarea*, aparte de ella
+  (pedir pizza), sin cronómetro. El clic derecho no trae opciones armadas: el usuario escribe la suya.
+- **Son de la PC** (`tareas.json`: `kind`, `log`, `instruments`), no de la bitácora, que registra lo que pasó y no lo planeado. Al hacerse,
+  los que tienen `log` entran como nota con `tarea` = `hecha`, `tarea_tipo`, `tarea_prevista` y su instrumento, `instrumentos` (varios) o
+  ninguno (transversal). Los pendientes se muestran intercalados, sin ser entradas. Lo que no se hizo entra al cerrar la noche, en
+  una sola nota (`tarea` = `pendiente`).
+- **Cómo se observó** va en `tecnica` (`visual`, `planetary`, `ccd`, `photo`). Los datos de la toma (`camera`, `filtros`, `exposicion_ms` o
+  `exposicion_s`, `tomas`, `ganancia`, `iso`, `binning`, `temp_sensor_c`, `carpeta`, `escala_arcsec_px`) no los conoce Observing Log: van además escritos en
+  `text_auto`, y `with` = `photo` y `filter` quedan en sus claves.
+- **La cámara del perfil** suma `camera_type` (los mismos códigos) y `pixel_um`. Android y las otras apps de escritorio las conservan.
+- **La app no toma imágenes**: de los datos solo anota la carpeta.
+- **Ephemerides es el antes; Observatorium, el durante y el después** (24-dic-2026). La pestaña «Plan» muestra planes de Ephemerides y no los
+  edita ni los calcula: `plan.json` guarda solo lo elegido, y la lista de objetos la da `ephemerides --plan … --json` (su `src/planjson.h`).
+- **Solo planes de esta noche** (pedido del usuario): se compara la fecha de la tarde. Varios a la vez se unen por `id`, que no depende del idioma.
+- **Lo hecho sale de la bitácora** (`plan_objeto`, o el mismo nombre), no de una marca aparte; lo marcado sin anotar va en `hechos.txt`. Un
+  fenómeno solo queda hecho si se envió desde el plan.
+- **Cerrar la noche es sellar**, con un repaso antes. La app lo ofrece a la salida del Sol; nunca sella sola.
+- **«Esta noche» muestra una sola noche**; las demás, en Pronóstico.
 - **No se dice «corrida»**: es la jerga de los modelos. Se dice «pronóstico», con su fecha y hora.
 - **La noche lleva la fecha del atardecer**, aunque su primera hora de pronóstico caiga después de medianoche.
 - **El punto de grilla** se elige como en Observatory y con la altura (`eleccion_de_nodo` del mosaico).
@@ -56,6 +89,9 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
 | `core/logbook`, `core/zip` | las sesiones, el sellado y el respaldo ZIP |
 | `core/lists`, `core/obs` | las listas y el reconocimiento (Lists.kt); los datos de cada tipo de objeto y la THZ (ObsDetails.kt) |
 | `src/logpage`, `src/logdlg` | la página de la bitácora y las listas; los diálogos de lo que se agrega |
+| `core/nightplan`, `src/planpage` | los planes de Ephemerides para esta noche |
+| `core/tasks`, `src/tasks` | los recordatorios y las tareas, sus avisos y el cierre |
+| `core/curve` | la curva suave de los gráficos |
 | `src/net` | curl o wget, de a uno; el pedido del pronóstico |
 | `src/{app,views,skymap,launcher,dialogs}` | la ventana, las páginas, el mapa, las apps y los diálogos |
 | `src/clock` | la hora junto al menú y cómo poner en hora la PC |

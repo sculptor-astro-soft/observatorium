@@ -196,6 +196,8 @@ static gboolean at_start(gpointer d)
 /* ------------------------------------------------------------------ acciones */
 static void show_page(App *a, int page) { gtk_notebook_set_current_page(GTK_NOTEBOOK(a->center), page); }
 static void act_home(GtkAction *x, App *a) { show_page(a, PAGE_HOME); }
+static void act_plan(GtkAction *x, App *a) { show_page(a, PAGE_PLAN); }
+static void act_plan_import(GtkAction *x, App *a) { show_page(a, PAGE_PLAN); plan_import_ask(a); }
 static void act_forecast(GtkAction *x, App *a) { show_page(a, PAGE_FORECAST); }
 static void act_map(GtkAction *x, App *a) { show_page(a, PAGE_MAP); skymap_focus(a); }
 static void act_archive(GtkAction *x, App *a) { show_page(a, PAGE_ARCHIVE); }
@@ -203,11 +205,13 @@ static void act_log(GtkAction *x, App *a) { show_page(a, PAGE_LOG); gtk_notebook
 static void act_lists(GtkAction *x, App *a) { show_page(a, PAGE_LISTS); }
 static void act_log_new(GtkAction *x, App *a) { log_new(a); }
 static void act_log_edit(GtkAction *x, App *a) { act_log(x, a); log_edit(a); }
-static void act_log_seal(GtkAction *x, App *a) { act_log(x, a); log_seal_ask(a); }
+static void act_log_seal(GtkAction *x, App *a) { act_log(x, a); { const LogSession *s = log_current(a); night_close(a, s ? s->id : NULL); } }
 static void act_log_delete(GtkAction *x, App *a) { act_log(x, a); log_delete_ask(a); }
 static void act_log_one(GtkAction *x, App *a) { log_export_ask(a, 0); }
 static void act_log_all(GtkAction *x, App *a) { log_export_ask(a, 1); }
 static void act_log_import(GtkAction *x, App *a) { log_import_ask(a); }
+
+static void act_add_any(GtkAction *x, App *a) { log_add_ask(a); }
 
 /* Lo que se agrega a la bitácora elegida; sin ninguna, se ofrece la de esta noche. */
 static void act_add(GtkAction *x, App *a)
@@ -244,6 +248,7 @@ static void act_night(GtkToggleAction *x, App *a)
     places_fill(a);
     app_select(a, a->cur);
     log_reload(a, NULL);
+    tasks_fill(a);
 }
 
 static void act_full(GtkToggleAction *x, App *a)
@@ -304,7 +309,7 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, App *a)
 {
     if (e->state & (GDK_CONTROL_MASK | GDK_MOD1_MASK) || GTK_IS_ENTRY(gtk_window_get_focus(GTK_WINDOW(w)))) return FALSE;
     static const struct { guint k; const char *act; } K[] = { { '1', "Home" }, { '2', "Forecast" }, { '3', "Map" }, { '4', "Archive" },
-        { '5', "Log" }, { '6', "Lists" }, { 'b', "NewLog" }, { 'o', "AddObs" }, { 'c', "AddCond" }, { 't', "AddStar" }, { 'a', "AddNote" },
+        { '5', "Log" }, { '6', "Lists" }, { 'p', "Plan" }, { 'b', "NewLog" }, { '+', "AddAny" }, { GDK_KP_Add, "AddAny" }, { 'o', "AddObs" }, { 'c', "AddCond" }, { 't', "AddStar" }, { 'a', "AddNote" },
         { 'r', "Update" }, { 'n', "NewPlace" }, { 'e', "EditPlace" }, { 'q', "Gear" }, { 'h', "Clock" }, { 'v', "Night" }, { GDK_F12, "Night" } };
     guint k = gdk_keyval_to_lower(e->keyval);
     for (guint i = 0; i < G_N_ELEMENTS(K); i++)
@@ -315,12 +320,12 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, App *a)
 /* ------------------------------------------------------------------ armar la ventana */
 static const char UI[] =
     "<ui><menubar name='M'>"
-    "<menu action='FileMenu'><menuitem action='Import'/><menuitem action='Export'/><separator/><menuitem action='Clock'/><separator/><menuitem action='Quit'/></menu>"
+    "<menu action='FileMenu'><menuitem action='ImportPlan'/><separator/><menuitem action='Import'/><menuitem action='Export'/><separator/><menuitem action='Clock'/><separator/><menuitem action='Quit'/></menu>"
     "<menu action='PlaceMenu'><menuitem action='NewPlace'/><menuitem action='EditPlace'/><separator/><menuitem action='Update'/></menu>"
-    "<menu action='LogMenu'><menuitem action='NewLog'/><menuitem action='EditLog'/><separator/><menuitem action='AddObs'/><menuitem action='AddCond'/>"
+    "<menu action='LogMenu'><menuitem action='NewLog'/><menuitem action='EditLog'/><separator/><menuitem action='AddAny'/><menuitem action='AddObs'/><menuitem action='AddCond'/>"
     "<menuitem action='AddStar'/><menuitem action='AddEquip'/><menuitem action='AddNote'/><menuitem action='AddPhoto'/><menuitem action='AddFile'/><separator/>"
     "<menuitem action='SealLog'/><menuitem action='DeleteLog'/><separator/><menuitem action='ExportLog'/><menuitem action='ExportLogs'/><menuitem action='ImportLogs'/></menu>"
-    "<menu action='ViewMenu'><menuitem action='Home'/><menuitem action='Forecast'/><menuitem action='Map'/><menuitem action='Archive'/>"
+    "<menu action='ViewMenu'><menuitem action='Home'/><menuitem action='Plan'/><menuitem action='Forecast'/><menuitem action='Map'/><menuitem action='Archive'/>"
     "<menuitem action='Log'/><menuitem action='Lists'/>"
     "<separator/><menuitem action='Night'/><menuitem action='Full'/></menu>"
     "<menu action='PrefMenu'><menuitem action='Gear'/><menuitem action='Prefs'/></menu>"
@@ -363,6 +368,7 @@ static GtkWidget *build_left(App *a)
     gtk_container_add(GTK_CONTAINER(a->tonight), a->tonight_label);
     g_signal_connect(a->tonight, "clicked", G_CALLBACK(on_tonight), a);
     gtk_box_pack_start(GTK_BOX(v), a->tonight, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(v), tasks_build(a), FALSE, FALSE, 0);
     a->places = gtk_list_store_new(P_COLS, GDK_TYPE_PIXBUF, G_TYPE_STRING, G_TYPE_INT);
     a->places_view = gtk_tree_view_new_with_model(GTK_TREE_MODEL(a->places));
     gtk_tree_view_set_headers_visible(GTK_TREE_VIEW(a->places_view), FALSE);
@@ -398,7 +404,10 @@ static GtkWidget *build_right(App *a)
     a->btn_remove = button(a, _("_Quitar…"), G_CALLBACK(on_remove));
     gtk_box_pack_start(GTK_BOX(h), a->btn_edit, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(h), a->btn_remove, TRUE, TRUE, 0);
-    frame(v, _("El lugar"), (GtkWidget *[]){ a->place_label, a->btn_update, a->btn_default, h }, 4);
+    frame(v, _("El lugar"), (GtkWidget *[]){ a->place_label, a->btn_default, h }, 3);
+    a->fc_side_note = wrapped(216);
+    gtk_widget_set_no_show_all(a->fc_side_note, TRUE);
+    frame(v, _("El pronóstico de esta noche"), (GtkWidget *[]){ forecast_side(a), a->fc_side_note, a->btn_update }, 3);
     frame(v, _("El cielo"), &a->sky_label, 1);
     frame(v, _("El observador"), (GtkWidget *[]){ a->profile_label, button(a, _("E_quipo…"), G_CALLBACK(on_gear)) }, 2);
     return v;
@@ -414,6 +423,8 @@ static void build(App *a)
         { "Export", GTK_STOCK_SAVE_AS, N_("_Exportar el perfil…"), "", N_("En el formato de las apps Android"), G_CALLBACK(act_export) },
         { "Quit", GTK_STOCK_QUIT, N_("_Salir"), "<control>Q", NULL, G_CALLBACK(act_quit) },
         { "Home", GTK_STOCK_HOME, N_("Esta _noche"), NULL, N_("La noche que viene en tu lugar (1)"), G_CALLBACK(act_home) },
+        { "Plan", GTK_STOCK_JUSTIFY_FILL, N_("El _plan de esta noche"), NULL, N_("Lo que Ephemerides calculó para esta noche (P)"), G_CALLBACK(act_plan) },
+        { "ImportPlan", GTK_STOCK_OPEN, N_("Importar p_lanes de Ephemerides…"), "", N_("Uno o varios, de esta noche"), G_CALLBACK(act_plan_import) },
         { "Forecast", "ob-forecast", N_("P_ronóstico hora por hora"), NULL, N_("El pronóstico hora por hora (2)"), G_CALLBACK(act_forecast) },
         { "Map", "ob-map", N_("_Mapa"), NULL, N_("El mapa de lugares y el brillo de cielo (3)"), G_CALLBACK(act_map) },
         { "Archive", GTK_STOCK_FILE, N_("_Historial de pronósticos"), NULL, N_("Los pronósticos guardados (4)"), G_CALLBACK(act_archive) },
@@ -421,6 +432,7 @@ static void build(App *a)
         { "Lists", GTK_STOCK_INDEX, N_("_Listas de objetos"), NULL, N_("Messier, Caldwell, Lunar 100 y dobles: lo que ya viste (6)"), G_CALLBACK(act_lists) },
         { "NewLog", "ob-log-new", N_("Una bitácora _nueva…"), NULL, N_("Empezar una bitácora (B)"), G_CALLBACK(act_log_new) },
         { "EditLog", NULL, N_("Los _datos de la bitácora…"), NULL, NULL, G_CALLBACK(act_log_edit) },
+        { "AddAny", GTK_STOCK_ADD, N_("Agre_gar a la noche…"), NULL, N_("Una observación, las condiciones, una nota, un recordatorio… (+)"), G_CALLBACK(act_add_any) },
         { "AddObs", NULL, N_("Agregar una _observación…"), NULL, NULL, G_CALLBACK(act_add) },
         { "AddCond", NULL, N_("Agregar las _condiciones…"), NULL, NULL, G_CALLBACK(act_add) },
         { "AddStar", NULL, N_("Agregar un star _test…"), NULL, NULL, G_CALLBACK(act_add) },
@@ -428,7 +440,7 @@ static void build(App *a)
         { "AddNote", NULL, N_("Agregar una no_ta…"), NULL, NULL, G_CALLBACK(act_add) },
         { "AddPhoto", NULL, N_("Agregar _fotos…"), NULL, NULL, G_CALLBACK(act_add) },
         { "AddFile", NULL, N_("Agregar un a_rchivo o resultado…"), NULL, NULL, G_CALLBACK(act_add) },
-        { "SealLog", NULL, N_("Terminar y _sellar…"), NULL, NULL, G_CALLBACK(act_log_seal) },
+        { "SealLog", NULL, N_("_Cerrar la noche y sellar…"), NULL, NULL, G_CALLBACK(act_log_seal) },
         { "DeleteLog", NULL, N_("_Borrar la bitácora…"), NULL, NULL, G_CALLBACK(act_log_delete) },
         { "ExportLog", GTK_STOCK_SAVE_AS, N_("E_xportar esta bitácora…"), "", NULL, G_CALLBACK(act_log_one) },
         { "ExportLogs", GTK_STOCK_SAVE_AS, N_("Exportar to_das…"), "", N_("Un respaldo ZIP, el mismo de Observing Log para Android"), G_CALLBACK(act_log_all) },
@@ -446,7 +458,7 @@ static void build(App *a)
         { "Night", "ob-night", N_("Visión _nocturna"), NULL, N_("Visión nocturna (V)"), G_CALLBACK(act_night), a->st.night },
         { "Full", GTK_STOCK_FULLSCREEN, N_("Pantalla _completa"), "F11", NULL, G_CALLBACK(act_full), FALSE } };
     a->win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-    gtk_window_set_title(GTK_WINDOW(a->win), "Sculptor Observatorium");
+    gtk_window_set_title(GTK_WINDOW(a->win), "Observatorium");
     gtk_window_set_default_size(GTK_WINDOW(a->win), 1160, 740);
     g_signal_connect(a->win, "destroy", G_CALLBACK(gtk_main_quit), NULL);
     a->actions = gtk_action_group_new("main");
@@ -471,6 +483,7 @@ static void build(App *a)
     gtk_paned_pack2(GTK_PANED(hp), h2, TRUE, FALSE);
     a->center = gtk_notebook_new();
     gtk_notebook_append_page(GTK_NOTEBOOK(a->center), home_build(a), gtk_label_new(_("Esta noche")));
+    gtk_notebook_append_page(GTK_NOTEBOOK(a->center), plan_build(a), gtk_label_new(_("Plan")));
     gtk_notebook_append_page(GTK_NOTEBOOK(a->center), forecast_build(a), gtk_label_new(_("Pronóstico")));
     gtk_notebook_append_page(GTK_NOTEBOOK(a->center), skymap_build(a), gtk_label_new(_("Mapa")));
     gtk_notebook_append_page(GTK_NOTEBOOK(a->center), archive_build(a), gtk_label_new(_("Historial")));
@@ -527,6 +540,7 @@ int main(int argc, char **argv)
     app_profile_changed(a, -1);
     splash_step(0.9, _("Leyendo la bitácora…"));
     log_reload(a, NULL);
+    tasks_start(a);
     splash_step(1, "");
     splash_close();
     app_status(a, _("Observatorium %s — F1 muestra las teclas"), OB_VERSION);

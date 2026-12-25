@@ -187,6 +187,96 @@ static void side_fill(App *a)
     a->filling--;
 }
 
+/* ------------------------------------------------------------------ los instrumentos */
+char *scope_label(const char *sc) { return g_strdup(sc[0] == '@' ? obs_label(OS_INSTRUMENT, sc + 1) : sc); }
+
+static void on_scope(GtkNotebook *nb, gpointer page, guint n, App *a);
+static void timeline_fill(App *a);
+
+static void scope_tab(App *a, const char *scope, const char *text)
+{
+    GtkWidget *p = gtk_hbox_new(FALSE, 0);      /* la página está vacía: la línea de tiempo es la misma, filtrada */
+    g_object_set_data_full(G_OBJECT(p), "scope", g_strdup(scope), g_free);
+    gtk_widget_show(p);
+    int n = gtk_notebook_append_page(GTK_NOTEBOOK(a->scope_nb), p, gtk_label_new(text));
+    if (!strcmp(scope, a->scope)) gtk_notebook_set_current_page(GTK_NOTEBOOK(a->scope_nb), n);
+}
+
+/* Una pestaña con todo, otra para cada instrumento y, mientras la bitácora está abierta, «+» para sumar uno. */
+static void scopes_fill(App *a, const LogSession *s)
+{
+    const char *sc[16];
+    int n = s ? log_scopes(s, sc, 16) : 0, have = 0;
+    for (int i = 0; i < n; i++) have |= !strcmp(sc[i], a->scope);
+    if (!have) a->scope[0] = 0;
+    a->filling++;
+    while (gtk_notebook_get_n_pages(GTK_NOTEBOOK(a->scope_nb))) gtk_notebook_remove_page(GTK_NOTEBOOK(a->scope_nb), 0);
+    int on = s && (n || !s->finished);
+    gtk_widget_set_visible(a->scope_nb, on);
+    if (on) {
+        scope_tab(a, "", _("Toda la noche"));
+        for (int i = 0; i < n; i++) {
+            int k = 0;
+            for (int j = 0; j < s->ne; j++) k += log_is_of(&s->e[j], sc[i]) && strcmp(s->e[j].type, "cond") && strcmp(s->e[j].type, "weather");
+            char *l = scope_label(sc[i]), *t = g_strdup_printf("%s (%d)", l, k);
+            scope_tab(a, sc[i], t);
+            g_free(l);
+            g_free(t);
+        }
+        if (!s->finished) scope_tab(a, "+", "+");
+        GtkWidget *last = gtk_notebook_get_nth_page(GTK_NOTEBOOK(a->scope_nb), -1);
+        if (!s->finished) gtk_widget_set_tooltip_text(gtk_notebook_get_tab_label(GTK_NOTEBOOK(a->scope_nb), last), _("Sumar otro instrumento a esta noche"));
+    }
+    a->filling--;
+}
+
+static gboolean refill(gpointer d) { timeline_fill(d); return FALSE; }
+void log_refresh(App *a) { g_idle_add(refill, a); }
+
+static gboolean more_scopes(gpointer d)
+{
+    timeline_fill(d);                           /* la pestaña «+» no se queda elegida */
+    log_edit(d);
+    return FALSE;
+}
+
+static void on_scope(GtkNotebook *nb, gpointer page, guint n, App *a)
+{
+    if (a->filling) return;
+    const char *sc = g_object_get_data(G_OBJECT(gtk_notebook_get_nth_page(nb, (int)n)), "scope");
+    if (!strcmp(sc, "+")) { g_idle_add(more_scopes, a); return; }
+    g_strlcpy(a->scope, sc, sizeof a->scope);
+    g_idle_add(refill, a);                      /* después: rehace las pestañas, y esta todavía está cambiando */
+}
+
+/* La noche en unas líneas: de cuándo a cuándo, y qué se hizo con cada instrumento. */
+char *log_summary(App *a, const LogSession *s)
+{
+    SasSite pl;
+    char t0[32], t1[32];
+    long long end = s->started;
+    const char *sc[16];
+    GString *g = g_string_new(NULL);
+    log_place(a, s, &pl);
+    for (int i = 0; i < s->ne; i++) if (!s->e[i].addendum && s->e[i].time > end) end = s->e[i].time;
+    fmt_local(&pl, log_jd(s->started), "dayhm", t0, sizeof t0);
+    fmt_local(&pl, log_jd(end), "hm", t1, sizeof t1);
+    char *m = g_markup_printf_escaped(_("<b>%s</b>\n%s a %s · entradas: %d"), s->name, t0, t1, s->ne);
+    g_string_append(g, m);
+    g_free(m);
+    int n = log_scopes(s, sc, 16);
+    for (int i = 0; i < n; i++) {
+        int obs = 0, other = 0;
+        for (int j = 0; j < s->ne; j++) if (!strcmp(log_scope(&s->e[j]), sc[i])) { if (!strcmp(s->e[j].type, "obs")) obs++; else other++; }
+        char *l = scope_label(sc[i]);
+        m = obs + other ? g_markup_printf_escaped(_("\n%s: observaciones, %d; otras entradas, %d"), l, obs, other) : g_markup_printf_escaped(_("\n%s: nada anotado"), l);
+        g_string_append(g, m);
+        g_free(m);
+        g_free(l);
+    }
+    return g_string_free(g, FALSE);
+}
+
 /* ------------------------------------------------------------------ la línea de tiempo */
 static GString *entry_text(App *a, const LogSession *s, const LogEntry *e)
 {
@@ -206,7 +296,8 @@ static GString *entry_text(App *a, const LogSession *s, const LogEntry *e)
             LINE("<small>✓ %s · %s %d/%d</small>", lists_label(k->list, k->num, strcmp(i18n_lang(), "es") == 0, l, sizeof l), _(LS_NAMES[k->list]), k->count, lists_get(k->list)->n);
         }
         if (*obs_setup(e, b, sizeof b)) LINE("<span foreground=\"%s\"><small>%s</small></span>", soft(a), b);
-        if (*obs_summary(e, b, sizeof b)) LINE("%s", b);
+        /* con cámara, «Foto o video» solo no agrega nada: ya lo dice el renglón de la toma */
+        if (*obs_summary(e, b, sizeof b) && !(*log_get(e, "text_auto") && !strcmp(b, obs_label(OS_WITH, "photo")))) LINE("%s", b);
         if (*text) LINE("%s", text);
     } else if (!strcmp(e->type, "cond")) {
         HEAD(_("Condiciones"), "");
@@ -258,8 +349,22 @@ static GString *entry_text(App *a, const LogSession *s, const LogEntry *e)
         }
         if (*text) LINE("%s", text);
     } else {
-        HEAD(!strcmp(e->type, "note") ? _("Nota") : e->type, "");
+        const char *ta = log_get(e, "tarea");
+        HEAD(!strcmp(ta, "hecha") ? (!strcmp(log_get(e, "tarea_tipo"), "tarea") ? _("Tarea hecha") : _("Recordatorio cumplido")) : !strcmp(ta, "pendiente") ? _("Quedó pendiente") : !strcmp(e->type, "note") ? _("Nota") : e->type, "");
         if (*text) LINE("%s", text);
+    }
+    if (strcmp(e->type, "obs") && strcmp(e->type, "equip") && *log_scope(e) && !a->scope[0]) {
+        char *l = scope_label(log_scope(e));
+        LINE("<span foreground=\"%s\"><small>%s</small></span>", soft(a), l);
+        g_free(l);
+    }
+    if (*log_get(e, "instrumentos") && !a->scope[0]) {
+        char **p = g_strsplit(log_get(e, "instrumentos"), "\n", -1);
+        GString *c = g_string_new(NULL);
+        for (int i = 0; p[i]; i++) { char *l = scope_label(p[i]); g_string_append_printf(c, "%s%s", i ? ", " : "", l); g_free(l); }
+        LINE("<span foreground=\"%s\"><small>%s</small></span>", soft(a), c->str);
+        g_string_free(c, TRUE);
+        g_strfreev(p);
     }
 #undef HEAD
 #undef LINE
@@ -296,7 +401,19 @@ static void on_open(GtkWidget *w, App *a)
     g_free(u);
 }
 
-static GtkWidget *small_button(App *a, const char *text, GCallback cb, const LogEntry *e)
+static void on_folder(GtkWidget *w, App *a)
+{
+    const LogEntry *e = entry_of(a, w);
+    if (!e) return;
+    const char *d = log_get(e, "carpeta");
+    if (!g_file_test(d, G_FILE_TEST_IS_DIR)) { ob_message(a, GTK_MESSAGE_WARNING, _("La carpeta «%s» no está: puede haberse movido, o ser de otro disco o de otra PC."), d); return; }
+    char *u = g_filename_to_uri(d, NULL, NULL);
+    if (u) open_uri(a->win, u);
+    g_free(u);
+}
+
+/* id: el de la entrada, o el del evento. */
+static GtkWidget *id_button(App *a, const char *text, GCallback cb, const char *id)
 {
     GtkWidget *b = gtk_button_new(), *l = gtk_label_new(NULL);
     char *m = g_markup_printf_escaped("<small>%s</small>", text);
@@ -304,10 +421,12 @@ static GtkWidget *small_button(App *a, const char *text, GCallback cb, const Log
     g_free(m);
     gtk_container_add(GTK_CONTAINER(b), l);
     gtk_button_set_relief(GTK_BUTTON(b), GTK_RELIEF_NONE);
-    g_object_set_data_full(G_OBJECT(b), "entry", g_strdup(e->id), g_free);
+    g_object_set_data_full(G_OBJECT(b), "entry", g_strdup(id), g_free);
     g_signal_connect(b, "clicked", cb, a);
     return b;
 }
+
+static GtkWidget *small_button(App *a, const char *text, GCallback cb, const LogEntry *e) { return id_button(a, text, cb, e->id); }
 
 /* Las fotos ya achicadas: rehacer la página con cada entrada no las vuelve a leer del disco. */
 static GdkPixbuf *photo(App *a, const char *path)
@@ -372,11 +491,94 @@ static GtkWidget *entry_row(App *a, const LogSession *s, const LogEntry *e, cons
         gtk_container_add(GTK_CONTAINER(al), b);
         gtk_box_pack_start(GTK_BOX(v), al, FALSE, FALSE, 0);
     }
+    if (*log_get(e, "carpeta")) {
+        GtkWidget *al = gtk_alignment_new(0, 0, 0, 0);
+        gtk_container_add(GTK_CONTAINER(al), small_button(a, _("Abrir la carpeta"), G_CALLBACK(on_folder), e));
+        gtk_box_pack_start(GTK_BOX(v), al, FALSE, FALSE, 0);
+    }
     gtk_box_pack_start(GTK_BOX(h), v, TRUE, TRUE, 0);
     if (!s->finished && log_editable(e)) gtk_box_pack_start(GTK_BOX(bv), small_button(a, _("Corregir"), G_CALLBACK(on_edit), e), FALSE, FALSE, 0);
     if (log_can_change(s, e)) gtk_box_pack_start(GTK_BOX(bv), small_button(a, _("Quitar"), G_CALLBACK(on_remove), e), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(h), bv, FALSE, FALSE, 0);
     return h;
+}
+
+/* ------------------------------------------------------------------ los eventos de la noche, entre lo anotado */
+#define EVENT(w) ((const char *)g_object_get_data(G_OBJECT(w), "entry"))
+static void on_event_done(GtkWidget *w, App *a) { const Task *t = tasks_find(&a->tasks, EVENT(w)); if (t) task_done(a, EVENT(w), !t->done); }
+static void on_event_edit(GtkWidget *w, App *a) { task_dialog(a, EVENT(w), 0, 0); }
+static void on_event_drop(GtkWidget *w, App *a) { task_drop(a, EVENT(w)); }
+
+/* Los que todavía no son una entrada: los pendientes, y los hechos que no se guardan. Solo en la bitácora en curso. */
+static int event_here(const App *a, const LogSession *s, const Task *t)
+{
+    return !t->entry[0] && !s->finished && a->log_cur == log_open_now(a) && t->time > s->started - 8 * 3600000LL && t->time < s->started + 20 * 3600000LL &&
+           tasks_is_of(t, a->scope);
+}
+
+static void event_text(App *a, GtkWidget *l, const Task *t)
+{
+    char *w = task_when(a, t), *rest = strstr(w, " · ");
+    char *m = g_markup_printf_escaped(t->done ? "<span foreground=\"%s\"><i><s>%s</s></i>\n<small>%s</small></span>" : "<span foreground=\"%s\"><i>%s</i>\n<small>%s</small></span>",
+                                      soft(a), t->text, rest ? rest + strlen(" · ") : "");
+    if (strcmp(gtk_label_get_label(GTK_LABEL(l)), m)) gtk_label_set_markup(GTK_LABEL(l), m);
+    g_free(m);
+    g_free(w);
+}
+
+static GtkWidget *event_row(App *a, const Task *t, const SasSite *pl)
+{
+    GtkWidget *f = gtk_frame_new(NULL), *h = gtk_hbox_new(FALSE, 8), *l = label_new(SIDE + 90), *w = gtk_label_new(NULL), *b = gtk_hbox_new(FALSE, 0), *al = gtk_alignment_new(0, 0, 0, 0);
+    char hm[24], *m;
+    gtk_frame_set_shadow_type(GTK_FRAME(f), GTK_SHADOW_ETCHED_IN);
+    fmt_local(pl, log_jd(t->done ? t->done : t->time), "hm", hm, sizeof hm);
+    gtk_label_set_markup(GTK_LABEL(w), m = g_markup_printf_escaped("<i>%s</i>", hm));
+    g_free(m);
+    gtk_misc_set_alignment(GTK_MISC(w), 1, 0);
+    gtk_widget_set_size_request(w, 62, -1);
+    gtk_box_pack_start(GTK_BOX(h), w, FALSE, FALSE, 0);
+    event_text(a, l, t);
+    gtk_box_pack_start(GTK_BOX(h), l, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(b), id_button(a, t->done ? _("Desmarcar") : _("Hecho"), G_CALLBACK(on_event_done), t->id), FALSE, FALSE, 0);
+    if (!t->done) gtk_box_pack_start(GTK_BOX(b), id_button(a, _("Corregir"), G_CALLBACK(on_event_edit), t->id), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(b), id_button(a, _("Quitar"), G_CALLBACK(on_event_drop), t->id), FALSE, FALSE, 0);
+    gtk_container_add(GTK_CONTAINER(al), b);
+    gtk_box_pack_start(GTK_BOX(h), al, FALSE, FALSE, 0);
+    gtk_container_add(GTK_CONTAINER(f), h);
+    gtk_widget_set_tooltip_text(f, t->keep ? _("Pendiente: al hacerlo queda anotado en la bitácora") : _("Es solo de esta noche: no se guarda en la bitácora"));
+    g_object_set_data(G_OBJECT(f), "label", l);
+    g_object_set_data_full(G_OBJECT(f), "event", g_strdup(t->id), g_free);
+    return f;
+}
+
+void log_events_tick(App *a)
+{
+    GList *l = gtk_container_get_children(GTK_CONTAINER(a->log_box));
+    for (GList *k = l; k; k = k->next) {
+        const char *id = g_object_get_data(G_OBJECT(k->data), "event");
+        const Task *t = id ? tasks_find(&a->tasks, id) : NULL;
+        if (t) event_text(a, g_object_get_data(G_OBJECT(k->data), "label"), t);
+    }
+    g_list_free(l);
+}
+
+/* Los que van antes de esa hora y todavía no se mostraron. Los hechos cuentan a la hora en que se hicieron. */
+static int events_until(App *a, const LogSession *s, const SasSite *pl, long long ms, char *shown)
+{
+    int n = 0;
+    for (;;) {
+        int best = -1;
+#define AT(t) ((t)->done ? (t)->done : (t)->time)
+        for (int i = 0; i < a->tasks.n; i++) {
+            const Task *t = &a->tasks.t[i];
+            if (!shown[i] && AT(t) < ms && event_here(a, s, t) && (best < 0 || AT(t) < AT(&a->tasks.t[best]))) best = i;
+        }
+#undef AT
+        if (best < 0) return n;
+        shown[best] = 1;
+        n++;
+        gtk_box_pack_start(GTK_BOX(a->log_box), event_row(a, &a->tasks.t[best], pl), FALSE, FALSE, 0);
+    }
 }
 
 static void title_fill(App *a, const LogSession *s, const SasSite *pl)
@@ -424,14 +626,16 @@ static gboolean scroll_end(gpointer d)
 
 static void timeline_fill(App *a)
 {
-    static char shown[64];
+    static char shown[64], tab[96];
     static int rows;
     const LogSession *s = log_current(a);
+    scopes_fill(a, s);
     GtkAdjustment *adj = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(a->log_sw));
     double *to = g_new(double, 1);
     /* la misma sesión sigue donde estaba; si se le agregó algo, se ve el final */
-    *to = !s || strcmp(shown, s->id) ? 0 : s->ne > rows ? 1e9 : adj->value;
+    *to = !s || strcmp(shown, s->id) || strcmp(tab, a->scope) ? 0 : s->ne > rows ? 1e9 : adj->value;
     snprintf(shown, sizeof shown, "%s", s ? s->id : "");
+    snprintf(tab, sizeof tab, "%s", a->scope);
     rows = s ? s->ne : 0;
     g_object_set_data_full(G_OBJECT(a->log_sw), "to", to, g_free);
     GList *l = gtk_container_get_children(GTK_CONTAINER(a->log_box));
@@ -451,8 +655,12 @@ static void timeline_fill(App *a)
     log_place(a, s, &pl);
     title_fill(a, s, &pl);
     gtk_widget_set_visible(g_object_get_data(G_OBJECT(a->log_bar), "seal"), !s->finished);
-    int add = 0;
+    int add = 0, seen = 0;
+    char *ev = g_new0(char, a->tasks.n + 1);
     for (int i = 0; i < s->ne; i++) {
+        if (!log_is_of(&s->e[i], a->scope)) continue;
+        seen++;
+        events_until(a, s, &pl, s->e[i].addendum ? G_MAXINT64 : s->e[i].time, ev);
         if (s->e[i].addendum && !add++) {
             GtkWidget *t = label_new(0);
             char *m = g_strdup_printf("<span foreground=\"%s\"><b>%s</b></span>", gold(a), _("Adendas"));
@@ -463,9 +671,11 @@ static void timeline_fill(App *a)
         gtk_box_pack_start(GTK_BOX(a->log_box), entry_row(a, s, &s->e[i], &pl), FALSE, FALSE, 0);
         gtk_box_pack_start(GTK_BOX(a->log_box), gtk_hseparator_new(), FALSE, FALSE, 0);
     }
-    if (!s->ne) {
+    seen += events_until(a, s, &pl, G_MAXINT64, ev);
+    g_free(ev);
+    if (!seen) {
         GtkWidget *t = label_new(1);
-        gtk_label_set_text(GTK_LABEL(t), _("Todavía no hay nada anotado: empezá con una observación (O) o con las condiciones del cielo (C)."));
+        gtk_label_set_text(GTK_LABEL(t), _("Todavía no hay nada anotado: empezá con una observación (O) o con las condiciones del cielo (C), o elegí entre todo con «+»."));
         gtk_box_pack_start(GTK_BOX(a->log_box), t, FALSE, FALSE, 0);
     }
     gtk_widget_show_all(a->log_box);
@@ -541,7 +751,7 @@ static void on_mark(GtkButton *b, App *a)
     gtk_adjustment_set_value(v, at);
 }
 
-static void show_session(App *a, const char *id)
+void log_show(App *a, const char *id)
 {
     log_reload(a, id);
     gtk_notebook_set_current_page(GTK_NOTEBOOK(a->center), PAGE_LOG);
@@ -555,7 +765,7 @@ static void on_item_open(GtkTreeView *v, GtkTreePath *p, GtkTreeViewColumn *c, A
     char id[64];
     if (!m || !m->entry[0]) return;
     snprintf(id, sizeof id, "%s", m->session);
-    show_session(a, id);
+    log_show(a, id);
 }
 
 GtkWidget *lists_build(App *a)
@@ -606,11 +816,14 @@ void log_reload(App *a, const char *id)
     a->nlog = log_list(app_user_dir(), &a->log);
     a->log_cur = -1;
     for (int i = 0; i < a->nlog; i++) if (!strcmp(a->log[i].id, keep)) a->log_cur = i;
+    if (a->log_cur < 0) a->log_cur = log_open_now(a);      /* la de esta noche, si está en curso */
     lists_progress_free(&a->prog);
     lists_progress(a->log, a->nlog, app_user_dir(), &a->prog);
     side_fill(a);
     timeline_fill(a);
     list_rows_fill(a);
+    tasks_fill(a);
+    plan_refresh(a);
 }
 
 int log_commit(App *a)
@@ -648,7 +861,9 @@ void log_new(App *a)
     for (int i = 0; i < p->ngear; i++) if (!strcmp(p->gear[i].kind, "telescope")) { scopes++; one = p->gear[i].name; }
     if (scopes == 1) log_strings_set(&s.scope, &s.nscope, (char *[]){ (char *)one }, 1);
     if (log_session_dialog(a, &s, 1)) {
-        if (log_save(&s, app_user_dir())) show_session(a, s.id);
+        tasks_into_log(a, &s);
+        if (log_ms(now) - s.started > 10 * 3600000LL) night_dont_ask(s.id);
+        if (log_save(&s, app_user_dir())) { log_show(a, s.id); tasks_fill(a); }
         else ob_message(a, GTK_MESSAGE_ERROR, _("No se pudo guardar la bitácora en %s."), app_user_dir());
     }
     log_session_free(&s);
@@ -656,15 +871,11 @@ void log_new(App *a)
 
 void log_tonight(App *a)
 {
-    long long now = log_ms(sas_jd_now());
-    for (int i = 0; i < a->nlog; i++)
-        if (!a->log[i].finished && now - a->log[i].started < 14 * 3600000LL) {
-            char id[64];
-            snprintf(id, sizeof id, "%s", a->log[i].id);
-            show_session(a, id);
-            return;
-        }
-    log_new(a);
+    int i = log_open_now(a);
+    char id[64];
+    if (i < 0) { log_new(a); return; }
+    snprintf(id, sizeof id, "%s", a->log[i].id);
+    log_show(a, id);
 }
 
 void log_edit(App *a)
@@ -673,16 +884,6 @@ void log_edit(App *a)
     if (!s) return;
     if (s->finished) { app_status(a, _("La bitácora está sellada: sus datos ya no cambian.")); return; }
     if (log_session_dialog(a, s, 0)) log_commit(a);
-}
-
-void log_seal_ask(App *a)
-{
-    LogSession *s = log_current(a);
-    if (!s || s->finished) return;
-    if (!ob_confirm(a, _("Sellarla"), _("¿Terminar y sellar «%s»?\n\nLo escrito no se va a poder cambiar ni quitar, como en un cuaderno de campo. Después solo se le suman "
-                    "adendas, cada una con su fecha. No se puede deshacer."), s->name)) return;
-    log_seal(s, log_ms(sas_jd_now()));
-    if (log_commit(a)) app_status(a, _("Bitácora sellada."));
 }
 
 void log_delete_ask(App *a)
@@ -789,7 +990,7 @@ void log_import_ask(App *a)
     if (im.marks) lists_marks_merge(app_user_dir(), path);
     log_import_close(&im);
     if (ng) app_profile_changed(a, a->cur);
-    if (*last) show_session(a, last);
+    if (*last) log_show(a, last);
     else log_reload(a, NULL);
     if (bad) ob_message(a, GTK_MESSAGE_ERROR, _("No se pudieron guardar %d de las bitácoras: revisá el espacio libre en %s."), bad, app_user_dir());
     app_status(a, _("Importado: %d bitácoras, %d adendas y %d equipos. Sin cambios: %d."), fresh, add, ng, same);
@@ -815,7 +1016,7 @@ static void on_obs(GtkButton *b, App *a) { log_observation(a, NULL); }
 static void on_cond(GtkButton *b, App *a) { log_conditions(a, NULL); }
 static void on_star(GtkButton *b, App *a) { log_startest(a, NULL); }
 static void on_note(GtkButton *b, App *a) { log_note(a, NULL); }
-static void on_seal(GtkButton *b, App *a) { log_seal_ask(a); }
+static void on_seal(GtkButton *b, App *a) { const LogSession *s = log_current(a); if (s) night_close(a, s->id); }
 
 GtkWidget *log_build_side(App *a)
 {
@@ -868,17 +1069,26 @@ GtkWidget *log_build(App *a)
         else g_signal_connect_swapped(b, "clicked", i == 4 ? G_CALLBACK(log_photo) : G_CALLBACK(log_resource), a);
         gtk_box_pack_start(GTK_BOX(h), b, FALSE, FALSE, 0);
     }
-    b = gtk_button_new_with_mnemonic(_("_Sellar…"));
-    gtk_widget_set_tooltip_text(b, _("Terminar la sesión: lo escrito ya no cambia"));
+    b = gtk_button_new_with_mnemonic(_("Cerrar la noche…"));
+    gtk_widget_set_tooltip_text(b, _("Repasar lo pendiente, escribir una nota final y sellar"));
     g_signal_connect(b, "clicked", G_CALLBACK(on_seal), a);
     g_object_set_data(G_OBJECT(h), "seal", b);
     gtk_box_pack_end(GTK_BOX(h), b, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(v), h, FALSE, FALSE, 0);
+    a->scope_nb = gtk_notebook_new();
+    gtk_notebook_set_scrollable(GTK_NOTEBOOK(a->scope_nb), TRUE);
+    gtk_notebook_set_show_border(GTK_NOTEBOOK(a->scope_nb), FALSE);
+    gtk_widget_set_can_focus(a->scope_nb, FALSE);
+    gtk_widget_set_no_show_all(a->scope_nb, TRUE);
+    g_signal_connect_after(a->scope_nb, "switch-page", G_CALLBACK(on_scope), a);
+    gtk_box_pack_start(GTK_BOX(v), a->scope_nb, FALSE, FALSE, 0);
     a->log_box = gtk_vbox_new(FALSE, 6);
     gtk_box_pack_start(GTK_BOX(v), a->log_box, FALSE, FALSE, 0);
     gtk_widget_show_all(a->log_bar);
     gtk_widget_show_all(a->log_empty);
     gtk_widget_set_no_show_all(a->log_bar, TRUE);
     gtk_widget_set_no_show_all(a->log_empty, TRUE);
-    return a->log_sw = page_new(v);
+    a->log_sw = page_new(v);
+    g_signal_connect_swapped(a->log_sw, "map", G_CALLBACK(log_refresh), a);      /* recién ahí se sabe el ancho de los textos */
+    return a->log_sw;
 }

@@ -41,6 +41,8 @@ static const ObsOpt SUB[] = { { "open", N_("cúmulo abierto") }, { "globular", N
     { "reflection", N_("nebulosa de reflexión") }, { "planetary", N_("nebulosa planetaria") }, { "dark", N_("nebulosa oscura") }, { "snr", N_("resto de supernova") },
     { "spiral", N_("galaxia espiral") }, { "elliptical", N_("galaxia elíptica") }, { "lenticular", N_("galaxia lenticular") }, { "irregular", N_("galaxia irregular") },
     { "starcloud", N_("nube estelar") }, { "asterism", N_("asterismo") }, { "double", N_("estrella doble") } };
+/* Cómo se observó. Las tres últimas son con cámara: "planetary", "ccd" y "photo" son también los tipos de cámara del perfil. */
+static const ObsOpt TECHNIQUE[] = { { "visual", N_("Visual") }, { "planetary", N_("Cámara planetaria") }, { "ccd", N_("Cámara CCD") }, { "photo", N_("Fotográfica") } };
 static const ObsOpt TRAIN[] = { { "train", N_("Estela persistente") } }, FLARE[] = { { "flare", N_("Destello") } };
 
 static const ObsOpt D_JUPITER[] = { { "bands", N_("Bandas") }, { "grs", N_("Gran Mancha Roja") }, { "moons", N_("Lunas") }, { "shadow", N_("Sombra de una luna") } };
@@ -67,7 +69,7 @@ ObsOpts obs_opts(ObsSet s)
 {
     static const ObsOpts O[] = { OPTS(CATEGORY), OPTS(INSTRUMENT), OPTS(QUALITY), OPTS(MINUTES), OPTS(WITH), OPTS(SPLIT), OPTS(YESNO), OPTS(COLORS), OPTS(METHOD),
         OPTS(BRIGHT), { BRIGHT, 3 }, OPTS(MODE), OPTS(SATELLITE), OPTS(ANTONIADI), OPTS(TRANSPARENCY), OPTS(PHOTO), OPTS(SOURCE), OPTS(SHOWERS), OPTS(SUB),
-        OPTS(TRAIN), OPTS(FLARE) };
+        OPTS(TRAIN), OPTS(FLARE), OPTS(TECHNIQUE) };
     return O[s];
 }
 
