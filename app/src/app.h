@@ -25,7 +25,7 @@ typedef struct {
     GtkWidget *tonight, *tonight_label, *places_view, *apps_box;
     GtkListStore *places;
 
-    GtkWidget *home_title, *home_text, *home_graph, *home_close, *home_event, *fc_side, *fc_side_note, *home_foot, *home_empty, *home_full;
+    GtkWidget *home_title, *home_text, *home_graph, *home_close, *home_log, *home_event, *fc_side, *fc_side_note, *home_foot, *home_empty, *home_full;
     GtkWidget *fc_title, *fc_next, *fc_graph, *fc_view, *fc_notes;
     GtkTreeStore *fc_rows;
     MapView *map;
