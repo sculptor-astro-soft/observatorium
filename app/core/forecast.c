@@ -222,10 +222,11 @@ static const struct { double from; const char *cls, *name; } BORTLE[] = {
 int fc_bortle(double mag)
 {
     int i = 0;
-    while (i < 7 && !(mag >= BORTLE[i].from)) i++;
+    while (i < 7 && !(mag > BORTLE[i].from - 1e-4)) i++;      /* 21,3 guardado en float es apenas menos que 21,3 */
     return i;
 }
 
+double fc_bortle_from(int i) { return i < 0 || i > 6 ? NAN : BORTLE[i].from; }
 const char *fc_bortle_class(int i) { return BORTLE[i < 0 ? 0 : i > 7 ? 7 : i].cls; }
 const char *fc_bortle_name(int i) { return BORTLE[i < 0 ? 0 : i > 7 ? 7 : i].name; }
 

@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Observatorium\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/observatorium/"
 "issues\n"
-"POT-Creation-Date: 2026-12-24 23:54-0300\n"
+"POT-Creation-Date: 2026-12-28 15:42-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -51,35 +51,35 @@ msgstr ""
 msgid "cielo urbano"
 msgstr ""
 
-#: core/forecast.c:234
+#: core/forecast.c:235
 msgid "excelente"
 msgstr ""
 
-#: core/forecast.c:234
+#: core/forecast.c:235
 msgid "muy buena"
 msgstr ""
 
-#: core/forecast.c:234
+#: core/forecast.c:235
 msgid "buena"
 msgstr ""
 
-#: core/forecast.c:234
+#: core/forecast.c:235
 msgid "bastante buena"
 msgstr ""
 
-#: core/forecast.c:234
+#: core/forecast.c:235
 msgid "regular"
 msgstr ""
 
-#: core/forecast.c:235
+#: core/forecast.c:236
 msgid "floja"
 msgstr ""
 
-#: core/forecast.c:235
+#: core/forecast.c:236
 msgid "mala"
 msgstr ""
 
-#: core/forecast.c:235
+#: core/forecast.c:236
 msgid "muy mala"
 msgstr ""
 
@@ -3034,44 +3034,50 @@ msgstr ""
 msgid "_Importar planes…"
 msgstr ""
 
-#: src/skymap.c:96
+#: src/skymap.c:95
 msgid "Acercá el mapa para ver el brillo de cielo."
 msgstr ""
 
-#: src/skymap.c:100
+#: src/skymap.c:99
 msgid "Para la capa de brillo, pedí primero el pronóstico."
 msgstr ""
 
-#: src/skymap.c:103
+#: src/skymap.c:102
 msgid ""
-"Brillo del cielo en el cenit, de más oscuro (azul) a más claro (rojo). "
-"Provisorio: calibrado solo en Uruguay."
+"Clase de Bortle según el brillo del cielo en el cenit. Provisorio: calibrado "
+"solo en Uruguay."
 msgstr ""
 
-#: src/skymap.c:215
+#: src/skymap.c:300
 #, c-format
 msgid "%.3f°, %.3f° · %.1f mag/arcsec² · Bortle %s"
 msgstr ""
 
-#: src/skymap.c:218
+#: src/skymap.c:303
 #, c-format
 msgid "%.3f°, %.3f° · «Agregar acá» lo suma a tus lugares"
 msgstr ""
 
-#: src/skymap.c:225
+#: src/skymap.c:310
 msgid "Primero marcá un punto en el mapa con un clic."
 msgstr ""
 
-#: src/skymap.c:241
+#: src/skymap.c:327
 msgid "_Brillo de cielo"
 msgstr ""
 
-#: src/skymap.c:242
+#: src/skymap.c:328
 msgid "Pide al servidor los mosaicos de 1° que se ven en el mapa"
 msgstr ""
 
-#: src/skymap.c:243
+#: src/skymap.c:329
 msgid "_Agregar acá…"
+msgstr ""
+
+#: src/skymap.c:342
+msgid ""
+"Clases de Bortle y brillo del cenit desde el que vale cada una (Martínez-"
+"Ledesma et al. 2019). El triángulo es el lugar elegido."
 msgstr ""
 
 #: src/splash.c:179

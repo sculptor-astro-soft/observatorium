@@ -23,7 +23,7 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
 
 ![El plan de Ephemerides, con lo ya observado en gris](docs/captura-plan.png)
 
-![El mapa de lugares con el brillo de cielo del VIIRS de 2025 (el pronóstico es de prueba)](docs/captura-mapa.png)
+![El mapa de lugares por clase de Bortle, con el brillo de cielo del VIIRS de 2025 (el pronóstico es de prueba)](docs/captura-mapa.png)
 
 ## Qué hace (versión 0.2, en desarrollo)
 
@@ -46,8 +46,9 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
   rocío y lluvia. La noche va de la puesta a la salida del Sol, y cada hora de crepúsculo dice cuál es; los promedios
   de la noche son con el Sol a menos de −12°.
 - **Mapa** de tus lugares, sin conexión (Natural Earth), con zoom. Un clic en un punto lo marca y **Agregar acá** lo
-  suma a tus lugares. La capa **Brillo de cielo** se prende aparte y muestra el brillo del cenit en mag/arcsec² y la
-  clase de Bortle de cualquier punto.
+  suma a tus lugares. La capa **Brillo de cielo** se prende aparte y pinta el
+  mapa por clase de Bortle, con una escala doble debajo: la clase y el brillo del cenit en mag/arcsec² de cada límite. El
+  triángulo de la escala es el lugar elegido, y un clic en el mapa da el valor de ese punto.
 - **Historial**: los pronósticos guardados de cada lugar, con su fecha y hora y lo que decían de la primera noche.
 - **Bitácora**: tus noches de observación, cada una con su línea de tiempo. Observaciones con sus datos según el objeto
   (qué se vio en cada planeta, cómo se separó una doble, un conteo de meteoros con su THZ…), condiciones del cielo
