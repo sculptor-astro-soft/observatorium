@@ -11,11 +11,12 @@
 
 #define MAX_CELLS 24
 
-typedef struct { int la, lo, state; SkyGrid g; cairo_surface_t *img; } Cell;   /* 0 pedida, 1 lista, −1 no hay */
+typedef struct { int la, lo, state, night; SkyGrid g; cairo_surface_t *img; } Cell;   /* 0 pedida, 1 lista, −1 no hay */
 static GArray *cells;
 static App *A;
 static char cycle[12];
 static guint idle;
+static GtkWidget *scale;
 
 static Cell *cell_at(int la, int lo)
 {
@@ -26,24 +27,22 @@ static Cell *cell_at(int la, int lo)
     return NULL;
 }
 
-/* Del cielo más oscuro (azul noche) al de ciudad (casi blanco), con cortes suaves en la escala de Bortle. */
-static void sky_color(double mag, double *r, double *g, double *b)
+/* Un color por clase de Bortle, los del mapa de monitoreo-sqm-cure. De noche, del negro al rojo pleno: con esos
+ * colores vistos por el vidrio rojo, las clases no quedarían en orden. */
+#define NCLASS 8
+static void class_color(int i, double *r, double *g, double *b)
 {
-    static const double S[][4] = { { 22.0, 0.05, 0.08, 0.20 }, { 21.5, 0.08, 0.20, 0.45 }, { 21.0, 0.10, 0.45, 0.45 },
-        { 20.5, 0.35, 0.62, 0.25 }, { 19.8, 0.90, 0.80, 0.20 }, { 19.0, 0.95, 0.50, 0.12 }, { 18.0, 0.85, 0.20, 0.15 },
-        { 17.0, 1.00, 0.85, 0.85 } };
-    int n = (int)(sizeof S / sizeof *S), i = 0;
-    if (mag >= S[0][0]) mag = S[0][0];
-    if (mag <= S[n - 1][0]) mag = S[n - 1][0];
-    while (i < n - 2 && mag < S[i + 1][0]) i++;
-    double t = (S[i][0] - mag) / (S[i][0] - S[i + 1][0]);
-    *r = S[i][1] + t * (S[i + 1][1] - S[i][1]);
-    *g = S[i][2] + t * (S[i + 1][2] - S[i][2]);
-    *b = S[i][3] + t * (S[i + 1][3] - S[i][3]);
+    static const int C[NCLASS] = { 0x0d0d0d, 0x3c3c3c, 0x1d3fe0, 0x2fc83a, 0xf0e83a, 0xff9a1f, 0xe8262a, 0xffffff };
+    if (A->st.night) { *r = *g = *b = 0.04 + 0.96 * i / (NCLASS - 1); return; }
+    *r = (C[i] >> 16) / 255.0;
+    *g = (C[i] >> 8 & 255) / 255.0;
+    *b = (C[i] & 255) / 255.0;
 }
 
 static void make_image(Cell *c)
 {
+    if (c->img) cairo_surface_destroy(c->img);
+    c->night = A->st.night;
     c->img = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, c->g.cols, c->g.rows);
     unsigned char *d = cairo_image_surface_get_data(c->img);
     int st = cairo_image_surface_get_stride(c->img);
@@ -53,7 +52,7 @@ static void make_image(Cell *c)
             guint32 v = 0;
             if (!isnan(m)) {
                 double r, g, b;
-                sky_color(m, &r, &g, &b);
+                class_color(fc_bortle(m), &r, &g, &b);
                 v = 0xff000000u | (guint32)(255 * r) << 16 | (guint32)(255 * g) << 8 | (guint32)(255 * b);
             }
             memcpy(d + y * st + 4 * x, &v, 4);
@@ -100,7 +99,7 @@ static gboolean want_cells(gpointer d)
         map_message(_("Para la capa de brillo, pedí primero el pronóstico."));
         return FALSE;
     }
-    map_message(_("Brillo del cielo en el cenit, de más oscuro (azul) a más claro (rojo). Provisorio: calibrado solo en Uruguay."));
+    map_message(_("Clase de Bortle según el brillo del cielo en el cenit. Provisorio: calibrado solo en Uruguay."));
     for (int la = a0; la <= a1; la++)
         for (int lo = o0; lo <= o1; lo++) {
             int l = lo < -180 ? lo + 360 : lo >= 180 ? lo - 360 : lo;
@@ -147,6 +146,7 @@ static void overlay(MapView *m, cairo_t *cr, gpointer d)
         for (guint i = 0; i < cells->len; i++) {
             Cell *c = &g_array_index(cells, Cell, i);
             if (c->state != 1) continue;
+            if (c->night != A->st.night) make_image(c);
             double x0, y0, x1, y1;
             mapview_xy(m, c->g.lat + c->g.deg, c->g.lon, &x0, &y0);
             mapview_xy(m, c->g.lat, c->g.lon + c->g.deg, &x1, &y1);
@@ -162,7 +162,7 @@ static void overlay(MapView *m, cairo_t *cr, gpointer d)
             cairo_scale(cr, (x1 - x0) / c->g.cols, (y1 - y0) / c->g.rows);
             cairo_set_source_surface(cr, c->img, 0, 0);
             cairo_pattern_set_filter(cairo_get_source(cr), CAIRO_FILTER_NEAREST);
-            cairo_paint_with_alpha(cr, 0.6);
+            cairo_paint_with_alpha(cr, 0.7);
             cairo_restore(cr);
             if (A->st.night) invert(cr);
             cairo_restore(cr);
@@ -192,6 +192,91 @@ static void overlay(MapView *m, cairo_t *cr, gpointer d)
         pango_cairo_show_layout(cr, l);
         g_object_unref(l);
     }
+}
+
+/* ------------------------------------------------------------------ la escala */
+#define SCALE_H 58
+#define SCALE_TOP 22.2          /* los extremos que se dibujan: la clase 1 y la 8–9 no tienen límite de ese lado */
+#define SCALE_END 17.6
+
+/* La escala doble: arriba la clase de Bortle y abajo el brillo de cada límite. Todas las clases ocupan lo mismo (las
+ * oscuras son angostas en magnitudes); adentro de cada una es lineal. El triángulo es el lugar elegido. */
+static double scale_x(double mag, double x0, double step)
+{
+    mag = CLAMP(mag, SCALE_END, SCALE_TOP);
+    int i = fc_bortle(mag);
+    double hi = i ? fc_bortle_from(i - 1) : SCALE_TOP, lo = i < NCLASS - 1 ? fc_bortle_from(i) : SCALE_END;
+    return x0 + step * (i + CLAMP((hi - mag) / (hi - lo), 0, 1));
+}
+
+static void put(cairo_t *cr, GtkWidget *w, const char *s, double x, double y, double align)
+{
+    PangoLayout *l = gtk_widget_create_pango_layout(w, NULL);
+    char *m = g_markup_printf_escaped("<small>%s</small>", s);
+    int tw, th;
+    pango_layout_set_markup(l, m, -1);
+    pango_layout_get_pixel_size(l, &tw, &th);
+    cairo_move_to(cr, floor(x - align * tw), floor(y - th / 2.0));
+    pango_cairo_show_layout(cr, l);
+    g_object_unref(l);
+    g_free(m);
+}
+
+static int text_width(GtkWidget *w, const char *s)
+{
+    PangoLayout *l = gtk_widget_create_pango_layout(w, NULL);
+    char *m = g_markup_printf_escaped("<small>%s</small>", s);
+    int tw;
+    pango_layout_set_markup(l, m, -1);
+    pango_layout_get_pixel_size(l, &tw, NULL);
+    g_object_unref(l);
+    g_free(m);
+    return tw;
+}
+
+static gboolean draw_scale(GtkWidget *w, GdkEventExpose *e, gpointer d)
+{
+    static const char *UNIT = "mag/arcsec²";
+    cairo_t *cr = gdk_cairo_create(w->window);
+    int W = w->allocation.width, nv = A->st.night;
+    double left = MAX(text_width(w, UNIT), text_width(w, "Bortle")) + 14, step = floor((W - left - 8) / NCLASS), top = 18, bot = 36;
+    if (step > 8) {
+        GdkColor *fg = &w->style->fg[GTK_STATE_NORMAL];
+        double fr = nv ? 0.85 : fg->red / 65535.0, fgr = nv ? 0 : fg->green / 65535.0, fb = nv ? 0 : fg->blue / 65535.0;
+        cairo_set_line_width(cr, 1);
+        for (int i = 0; i < NCLASS; i++) {
+            double r, g, b, x = left + i * step;
+            class_color(i, &r, &g, &b);
+            cairo_rectangle(cr, x + 0.5, top + 0.5, step, bot - top);
+            cairo_set_source_rgb(cr, nv ? 0.75 * r : r, nv ? 0 : g, nv ? 0 : b);
+            cairo_fill_preserve(cr);
+            cairo_set_source_rgb(cr, nv ? 0.5 : 0.35, nv ? 0 : 0.35, nv ? 0 : 0.35);
+            cairo_stroke(cr);
+            cairo_set_source_rgb(cr, fr, fgr, fb);
+            put(cr, w, fc_bortle_class(i), x + step / 2, top - 9, 0.5);
+            if (i < NCLASS - 1) {
+                char t[16];
+                snprintf(t, sizeof t, "%.2f", fc_bortle_from(i));
+                put(cr, w, t, x + step, bot + 11, 0.5);
+            }
+        }
+        put(cr, w, "Bortle", left - 8, top - 9, 1);
+        put(cr, w, UNIT, left - 8, bot + 11, 1);
+        double mag = A->cur >= 0 && A->has_fc ? A->fc.sky.mag : NAN;
+        if (!isnan(mag)) {
+            double x = floor(scale_x(mag, left, step)) + 0.5;
+            cairo_move_to(cr, x, bot - 9);
+            cairo_line_to(cr, x - 6, bot + 1);
+            cairo_line_to(cr, x + 6, bot + 1);
+            cairo_close_path(cr);
+            cairo_set_source_rgb(cr, nv ? 1 : 0.85, nv ? 0.1 : 0.69, nv ? 0.1 : 0.33);
+            cairo_fill_preserve(cr);
+            cairo_set_source_rgb(cr, nv ? 0.1 : 0.1, nv ? 0 : 0.1, nv ? 0 : 0.15);
+            cairo_stroke(cr);
+        }
+    }
+    cairo_destroy(cr);
+    return TRUE;
 }
 
 /* Un clic en un lugar lo elige; en otra parte pone el alfiler para agregar uno ahí. */
@@ -227,6 +312,7 @@ static void on_add_here(GtkButton *b, App *a)
 
 static void on_layer(GtkToggleButton *b, App *a)
 {
+    g_object_set(scale, "visible", layer_on(), NULL);
     if (!layer_on()) map_message("");
     else if (!idle) idle = g_idle_add(want_cells, NULL);
     mapview_redraw(a->map);
@@ -250,6 +336,12 @@ GtkWidget *skymap_build(App *a)
     gtk_misc_set_alignment(GTK_MISC(a->map_text), 0, 0.5);
     gtk_label_set_ellipsize(GTK_LABEL(a->map_text), PANGO_ELLIPSIZE_END);
     gtk_box_pack_start(GTK_BOX(v), a->map_text, FALSE, FALSE, 0);
+    scale = gtk_drawing_area_new();
+    gtk_widget_set_size_request(scale, -1, SCALE_H);
+    gtk_widget_set_no_show_all(scale, TRUE);
+    gtk_widget_set_tooltip_text(scale, _("Clases de Bortle y brillo del cenit desde el que vale cada una (Martínez-Ledesma et al. 2019). El triángulo es el lugar elegido."));
+    g_signal_connect(scale, "expose-event", G_CALLBACK(draw_scale), NULL);
+    gtk_box_pack_start(GTK_BOX(v), scale, FALSE, FALSE, 0);
     mapview_set_overlay(a->map, overlay, NULL);
     mapview_set_picked(a->map, on_pick, NULL);
     g_signal_connect(a->map_layer, "toggled", G_CALLBACK(on_layer), a);
@@ -260,6 +352,7 @@ GtkWidget *skymap_build(App *a)
 
 void skymap_focus(App *a)
 {
+    gtk_widget_queue_draw(scale);
     if (a->cur < 0) return;
     const SasSite *s = &a->st.profile.sites[a->cur];
     mapview_show(a->map, s->lat, s->lon, 3.4);
@@ -273,4 +366,5 @@ void skymap_places_changed(App *a)
         if (g_array_index(cells, Cell, i).state < 0) g_array_remove_index(cells, i);
     mapview_set_pin(a->map, NAN, NAN);
     mapview_redraw(a->map);
+    gtk_widget_queue_draw(scale);
 }

@@ -142,6 +142,8 @@ static void test_bortle(void)
     static const struct { double m; const char *c; } T[] = { { 22.1, "1" }, { 21.9, "1" }, { 21.89, "2" }, { 21.3, "3" }, { 20.8, "4" },
         { 20.79, "4.5" }, { 20.1, "4.5" }, { 19.1, "5" }, { 18.0, "6–7" }, { 17.9, "8–9" } };
     for (size_t i = 0; i < sizeof T / sizeof *T; i++) ok("clase de Bortle", !strcmp(fc_bortle_class(fc_bortle(T[i].m)), T[i].c));
+    for (int i = 0; i < 7; i++) ok("el límite, leído de la grilla", fc_bortle((float)fc_bortle_from(i)) == i);
+    ok("la última clase no tiene límite", isnan(fc_bortle_from(7)));
 }
 
 static void test_night(void)

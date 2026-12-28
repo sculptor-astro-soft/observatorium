@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Observatorium\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/observatorium/"
 "issues\n"
-"POT-Creation-Date: 2026-12-24 23:54-0300\n"
+"POT-Creation-Date: 2026-12-28 15:39-0300\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: Portuguese\n"
@@ -47,35 +47,35 @@ msgstr "suburbano brilhante / transição urbana"
 msgid "cielo urbano"
 msgstr "céu urbano"
 
-#: core/forecast.c:234
+#: core/forecast.c:235
 msgid "excelente"
 msgstr "excelente"
 
-#: core/forecast.c:234
+#: core/forecast.c:235
 msgid "muy buena"
 msgstr "muito boa"
 
-#: core/forecast.c:234
+#: core/forecast.c:235
 msgid "buena"
 msgstr "boa"
 
-#: core/forecast.c:234
+#: core/forecast.c:235
 msgid "bastante buena"
 msgstr "razoavelmente boa"
 
-#: core/forecast.c:234
+#: core/forecast.c:235
 msgid "regular"
 msgstr "regular"
 
-#: core/forecast.c:235
+#: core/forecast.c:236
 msgid "floja"
 msgstr "fraca"
 
-#: core/forecast.c:235
+#: core/forecast.c:236
 msgid "mala"
 msgstr "ruim"
 
-#: core/forecast.c:235
+#: core/forecast.c:236
 msgid "muy mala"
 msgstr "muito ruim"
 
@@ -3192,47 +3192,55 @@ msgstr ""
 msgid "_Importar planes…"
 msgstr "_Importar planos…"
 
-#: src/skymap.c:96
+#: src/skymap.c:95
 msgid "Acercá el mapa para ver el brillo de cielo."
 msgstr "Aproxime o mapa para ver o brilho do céu."
 
-#: src/skymap.c:100
+#: src/skymap.c:99
 msgid "Para la capa de brillo, pedí primero el pronóstico."
 msgstr "Para a camada de brilho, peça primeiro a previsão."
 
-#: src/skymap.c:103
+#: src/skymap.c:102
 msgid ""
-"Brillo del cielo en el cenit, de más oscuro (azul) a más claro (rojo). "
-"Provisorio: calibrado solo en Uruguay."
+"Clase de Bortle según el brillo del cielo en el cenit. Provisorio: calibrado "
+"solo en Uruguay."
 msgstr ""
-"Brilho do céu no zênite, do mais escuro (azul) ao mais claro (vermelho). "
-"Provisório: calibrado só no Uruguai."
+"Classe de Bortle segundo o brilho do céu no zênite. Provisório: calibrado "
+"apenas no Uruguai."
 
-#: src/skymap.c:215
+#: src/skymap.c:300
 #, c-format
 msgid "%.3f°, %.3f° · %.1f mag/arcsec² · Bortle %s"
 msgstr "%.3f°, %.3f° · %.1f mag/arcsec² · Bortle %s"
 
-#: src/skymap.c:218
+#: src/skymap.c:303
 #, c-format
 msgid "%.3f°, %.3f° · «Agregar acá» lo suma a tus lugares"
 msgstr "%.3f°, %.3f° · «Adicionar aqui» o soma aos seus locais"
 
-#: src/skymap.c:225
+#: src/skymap.c:310
 msgid "Primero marcá un punto en el mapa con un clic."
 msgstr "Primeiro marque um ponto no mapa com um clique."
 
-#: src/skymap.c:241
+#: src/skymap.c:327
 msgid "_Brillo de cielo"
 msgstr "_Brilho do céu"
 
-#: src/skymap.c:242
+#: src/skymap.c:328
 msgid "Pide al servidor los mosaicos de 1° que se ven en el mapa"
 msgstr "Pede ao servidor os mosaicos de 1° visíveis no mapa"
 
-#: src/skymap.c:243
+#: src/skymap.c:329
 msgid "_Agregar acá…"
 msgstr "_Adicionar aqui…"
+
+#: src/skymap.c:342
+msgid ""
+"Clases de Bortle y brillo del cenit desde el que vale cada una (Martínez-"
+"Ledesma et al. 2019). El triángulo es el lugar elegido."
+msgstr ""
+"Classes de Bortle e brilho no zênite a partir do qual cada uma vale "
+"(Martínez-Ledesma et al. 2019). O triângulo é o local escolhido."
 
 #: src/splash.c:179
 #, c-format

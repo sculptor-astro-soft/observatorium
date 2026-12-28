@@ -35,6 +35,8 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
   curva monótona (`core/curve`), nunca un spline que se pase de los datos, y con los datos marcados.
 - **«Esta noche» es el gráfico** (24-dic-2026): arriba, dos renglones con lo que él no dice; las horas del Sol y la Luna están en sus rayas y el
   brillo de cielo, a la derecha. El detalle completo queda en el globo de ayuda del resumen.
+- **La capa de brillo** va por clase de Bortle (Martínez-Ledesma et al. 2019), con los colores de monitoreo-sqm-cure y la escala doble
+  debajo del mapa: clases de igual ancho y, adentro de cada una, lineal en mag/arcsec². En visión nocturna, del negro al rojo pleno.
 - **Los rótulos del Sol y de la Luna van verticales**, en su propia raya (pedido del usuario, 24-dic-2026): en horizontal tapaban el gráfico. La
   salida y la puesta de la Luna no tienen raya; si caen cerca de otra, se corren al costado.
 - **Las nubes, abajo, en tres franjas altas** con el símbolo de una nube y el nombre de la capa. Se probaron como barras detrás del seeing

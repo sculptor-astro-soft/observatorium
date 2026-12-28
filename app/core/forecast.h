@@ -90,6 +90,7 @@ int  fc_archive_list(const char *dir, const SasSite *s, char ***paths);
 /* ------------------------------------------------------------------ brillo de cielo */
 /* La clase de Bortle de un brillo (Martínez-Ledesma et al. 2019, la tabla del contrato): 0 (la 1) … 7 (la 8–9). */
 int         fc_bortle(double mag);
+double      fc_bortle_from(int i);              /* el brillo desde el que vale, mag/arcsec²; NAN en la última */
 const char *fc_bortle_class(int i);             /* "1" … "4.5" … "8–9" */
 const char *fc_bortle_name(int i);              /* en español, para _() */
 /* La grilla de ~1 km del bloque «cielo» de un mosaico, de norte a sur y de oeste a este; NAN sin dato. */
