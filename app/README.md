@@ -23,7 +23,7 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
 
 ![El plan de Ephemerides, con lo ya observado en gris](docs/captura-plan.png)
 
-![El mapa de lugares con la capa del brillo de cielo (datos de prueba)](docs/captura-mapa.png)
+![El mapa de lugares con el brillo de cielo del VIIRS de 2025 (el pronóstico es de prueba)](docs/captura-mapa.png)
 
 ## Qué hace (versión 0.2, en desarrollo)
 
