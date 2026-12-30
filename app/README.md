@@ -35,6 +35,7 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
   completo. Abajo, el gráfico de la noche, de antes de la puesta a después de la salida del Sol: las cuatro curvas del
   seeing sobre el color del cielo (la de AXP se corta de día: es un modelo nocturno), con la dispersión entre modelos de
   Vernin-Tatarski como franja, la puesta, la salida y los tres crepúsculos
+  (la escala es la de la noche; un valor de día que se sale lleva una flecha con su número)
   con su hora escrita en la propia raya, la altura de la Luna con su salida y su puesta, y las nubes capa por capa, de oscuro sin nubes a blanco todo tapado. El Sol y la Luna se calculan sin conexión.
 - **El pronóstico de esta noche**, a la derecha en todas las páginas, en una tabla como la de Ephemerides: el cielo, cuánto
   estaría cubierto y por qué capas, temperatura, viento, los cuatro seeings (arriba la atmósfera libre, abajo con la
@@ -46,11 +47,12 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
   CCD o fotográfica; las condiciones, una nota, fotos, un recordatorio o una tarea.
 - **Plan**: lo que **Ephemerides** calculó para esta noche, objeto por objeto y hora por hora. Desde ahí se manda cada uno a
   la bitácora y queda en gris. [Más abajo](#el-plan-de-ephemerides).
-- **Pronóstico hora por hora**: todas las noches del pronóstico (de +3 a +72 h), con un resumen de cada una, el gráfico completo y la tabla:
+- **Pronóstico hora por hora**: todas las noches del pronóstico (de +3 a +72 h), con un resumen de cada una, el gráfico completo, los de nubes,
+  temperatura y punto de rocío, viento y jet (con la dispersión entre modelos como franja) y la tabla:
   el seeing de la atmósfera libre (Vernin-Tatarski y HMNSP99) y con la capa de suelo (Monin-Obukhov y AXP), cielo cubierto ± la dispersión entre
   modelos (total y nubes bajas, medias y altas), agua precipitable, viento, jet stream, temperatura, humedad, separación con el punto de
-  rocío y lluvia. Dice qué modelos entraron en la media y marca con † lo que es del GFS solo. La noche va de la puesta a la salida del Sol, y cada hora de crepúsculo dice cuál es; los promedios
-  de la noche son con el Sol a menos de −12°.
+  rocío y lluvia. Dice qué modelos entraron en la media y marca con † lo que es del GFS solo. La noche va de la puesta a la salida del Sol, y cada hora de crepúsculo dice cuál es; el
+  resumen de la noche toma los pasos con el Sol bajo el horizonte.
 - **Mapa** de tus lugares, sin conexión (Natural Earth), con zoom. Un clic en un punto lo marca y **Agregar acá** lo
   suma a tus lugares. La capa **Brillo de cielo** se prende aparte y pinta el
   mapa por clase de Bortle, con una escala doble debajo: la clase y el brillo del cenit en mag/arcsec² de cada límite. El
@@ -158,8 +160,8 @@ la capa de brillo pide solo mientras está prendida. Lo que se manda es el nombr
 está cada lugar: no van las coordenadas exactas ni ningún identificador. Todo lo demás anda sin conexión, con lo último
 que se guardó.
 
-- Cada vez que se pide se guarda el último pronóstico de cada lugar y se completan los de la última semana que falten,
-  mientras el servidor las tenga. No hay ninguna tarea en segundo plano.
+- Cada vez que se pide se guarda el último pronóstico de cada lugar y se completan los que falten. Se
+  piden solo los que el servicio dice que tiene (`ciclos` en `latest.json`, unos tres días), una vez cada uno. No hay ninguna tarea en segundo plano.
 - El valor de un lugar es el del punto de la grilla (0,25°) que dice el contrato del servicio: el más cercano con tierra
   y, si el grado no tiene ninguno, el más cercano. Es la misma regla de Observatory y de la consulta por lugar del sitio:
   el mismo lugar da los mismos números en todos lados.

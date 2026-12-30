@@ -94,6 +94,10 @@ double fc_cycle_jd(const char *cycle);
 int  fc_cycle_before(const char *cycle, int hours, char out[12]);
 /* El último ciclo de un latest.json. 1 si lo tiene. */
 int  fc_latest_cycle(const char *path, char out[12]);
+#define FC_MAX_CYCLES 64
+/* Los ciclos que se pueden pedir según un latest.json («ciclos»), del más nuevo al más viejo: primero siempre «ciclo».
+ * Cuántos; 0 si no es un latest.json. */
+int  fc_latest_cycles(const char *path, char out[][12], int max);
 
 /* El formato que esta versión lee del servicio. */
 #define FC_FORMAT_NOW 2
@@ -110,6 +114,7 @@ int  fc_tonight(const Forecast *f, const FcNight *n, int nn, double jd);
 
 /* Archiva el nodo del lugar de un mosaico. 1 si quedó guardado. dir: la carpeta de datos de la app. */
 int  fc_archive(const char *dir, const SasSite *s, const JVal *tile);
+/* 1 si está guardado con su procedencia; uno del formato 2 sin ella (lo guardó una versión anterior) se pide de nuevo. */
 int  fc_archived(const char *dir, const SasSite *s, const char *cycle);
 /* Lee un archivo guardado. */
 int  fc_load(const char *path, Forecast *f);
@@ -121,6 +126,7 @@ int  fc_archive_list(const char *dir, const SasSite *s, char ***paths);
 /* ------------------------------------------------------------------ brillo de cielo */
 /* La clase de Bortle de un brillo (Martínez-Ledesma et al. 2019, la tabla del contrato): 0 (la 1) … 7 (la 8–9). */
 int         fc_bortle(double mag);
+int         fc_mag_digits(double mag);          /* los decimales con que vino: 1 o 2 */
 double      fc_bortle_from(int i);              /* el brillo desde el que vale, mag/arcsec²; NAN en la última */
 const char *fc_bortle_class(int i);             /* "1" … "4.5" … "8–9" */
 const char *fc_bortle_name(int i);              /* en español, para _() */

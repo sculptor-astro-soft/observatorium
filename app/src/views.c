@@ -31,23 +31,35 @@ void fmt_local(const SasSite *s, double jd, const char *what, char *out, size_t 
 }
 
 /* «0.56″», o «—» sin dato: dos decimales, porque los métodos difieren en centésimas. */
+/* Los dos de un renglón, con la unidad una sola vez: «0.50 / 0.56″». */
+static void pair(char *out, size_t n, double a, double b)
+{
+    char x[12] = "—", y[12] = "—";
+    if (!isnan(a)) snprintf(x, sizeof x, "%.2f", a);
+    if (!isnan(b)) snprintf(y, sizeof y, "%.2f", b);
+    snprintf(out, n, "%s / %s″", x, y);
+}
+
 static void sec(char *out, size_t n, double v) { if (isnan(v)) snprintf(out, n, "—"); else snprintf(out, n, "%.2f″", v); }
 
-/* La noche en un renglón, para las listas: los cuatro seeings con su orden fijo (libre VT/HMNSP99, con suelo MO/AXP) y
+/* La noche en dos renglones, para las fichas: los cuatro seeings con su orden fijo (libre VT/HMNSP99, con suelo MO/AXP) y
  * las nubes. Del servicio anterior, su seeing y la probabilidad de nublado, marcados. */
 char *night_brief(const FcNight *n)
 {
-    char a[16], b[16], c[16], d[16];
+    char a[32], b[32];
     if (n->format < 2) {
         if (isnan(n->seeing)) return g_strdup(_("sin pronóstico"));
         return isnan(n->clear) ? g_strdup_printf(_("%.1f″ (servicio anterior)"), n->seeing)
                                : g_strdup_printf(_("%.1f″ · prob. nublado %.0f %% (servicio anterior)"), n->seeing, 100 * (1 - n->clear));
     }
     if (isnan(n->vt) && isnan(n->hm) && isnan(n->tmo) && isnan(n->taxp) && isnan(n->clouds)) return g_strdup(_("sin datos"));
-    sec(a, sizeof a, n->vt); sec(b, sizeof b, n->hm); sec(c, sizeof c, n->tmo); sec(d, sizeof d, n->taxp);
+    pair(a, sizeof a, n->vt, n->hm);
+    pair(b, sizeof b, n->tmo, n->taxp);
     GString *g = g_string_new(NULL);
-    g_string_append_printf(g, _("libre %s / %s · con suelo %s / %s"), a, b, c, d);
-    if (!isnan(n->clouds)) g_string_append_printf(g, _(" · cubierto %.0f %%"), n->clouds);
+    g_string_append_printf(g, _("libre %s"), a);
+    if (!isnan(n->clouds)) g_string_append_printf(g, _(" · nubes %.0f %%"), n->clouds);
+    g_string_append_c(g, '\n');
+    g_string_append_printf(g, _("con suelo† %s"), b);
     return g_string_free(g, FALSE);
 }
 
@@ -115,7 +127,7 @@ char *sky_text(const FcSky *k)
     if (isnan(k->mag)) return g_strdup(_("El pronóstico no trae el brillo de cielo de este lugar"));
     int b = fc_bortle(k->mag);
     GString *g = g_string_new(NULL);
-    g_string_append_printf(g, _("%.1f mag/arcsec² en el cenit · Bortle %s, %s"), k->mag, fc_bortle_class(b), _(fc_bortle_name(b)));
+    g_string_append_printf(g, _("%.*f mag/arcsec² en el cenit · Bortle %s, %s"), fc_mag_digits(k->mag), k->mag, fc_bortle_class(b), _(fc_bortle_name(b)));
     if (!isnan(k->trend))
         g_string_append_printf(g, k->trend > 0.1 ? _("\nMejora: %+.2f mag/arcsec² por año") : k->trend < -0.1 ?
                                _("\nEmpeora: %+.2f mag/arcsec² por año") : _("\nEstable: %+.2f mag/arcsec² por año"), k->trend);
@@ -480,7 +492,8 @@ static gboolean draw_graph(GtkWidget *w, GdkEventExpose *ev, App *a)
     if (all) { t0 = f->h[0].jd; t1 = f->h[n - 1].jd; }
     else night_span(s, now, &t0, &t1);
     if (!(t1 > t0)) { cairo_destroy(cr); return TRUE; }
-    double L = G_LEFT, R = W - G_RIGHT, T = G_TOP, B = H - G_BELOW, top = 2;
+    double L = G_LEFT, R = W - G_RIGHT, T = G_TOP, B = H - G_BELOW, top = 1, top_day = 1;
+    int nights = 0;
     int two = f->format >= 2;
     /* las curvas y la franja: formato 2, VT, HMNSP99, total MO y total AXP, con VT ± su dispersión; formato 1, su
      * seeing con la barra */
@@ -498,9 +511,12 @@ static gboolean draw_graph(GtkWidget *w, GdkEventExpose *ev, App *a)
         if (h->jd >= t0 - 0.13 && h->jd <= t1 + 0.13)
             for (int k = 0; k < 4; k++) {
                 double y = k == 0 && !isnan(hi[i]) ? hi[i] : v[k][i];
-                if (y > top) top = y;
+                if (y > top_day) top_day = y;
+                if (h->night && !isnan(y)) { nights = 1; if (y > top) top = y; }
             }
     }
+    /* la escala es la de la noche; lo que de día se sale va con una flecha y su valor */
+    if (!nights) top = top_day;
     top = ceil(top * 2 + 0.3) / 2;
 #define X(t) (L + (R - L) * ((t) - t0) / (t1 - t0))
 #define TIME(x) (t0 + ((x) - L) / (R - L) * (t1 - t0))
@@ -528,7 +544,7 @@ static gboolean draw_graph(GtkWidget *w, GdkEventExpose *ev, App *a)
         }
     }
     cairo_set_line_width(cr, 1);
-    for (double v = 0; v <= top + 0.01; v += top > 4 ? 1 : 0.5) {
+    for (double v = 0; v <= top + 0.01; v += top > 2.5 ? 1 : 0.5) {
         cairo_set_source_rgba(cr, nv ? 0.6 : 0.6, nv ? 0 : 0.66, nv ? 0 : 0.78, 0.28);
         cairo_move_to(cr, L, floor(Y(v)) + 0.5);
         cairo_line_to(cr, R, floor(Y(v)) + 0.5);
@@ -617,6 +633,29 @@ static gboolean draw_graph(GtkWidget *w, GdkEventExpose *ev, App *a)
             cairo_arc(cr, X(jd[i]), Y(v[k][i]), all ? 1.8 : 3, 0, 2 * M_PI);
             SET(k < 2 ? line : line2);
             cairo_fill(cr);
+        }
+    }
+    double note_end = -1e9;                         /* dos valores pegados: el segundo, un renglón más abajo */
+    int low = 0;
+    for (int i = 0; i < n; i++) {
+        double y = T + 19;
+        for (int k = 0; k < 4; k++) {
+            double x = X(jd[i]);
+            if (isnan(v[k][i]) || v[k][i] <= top || x < L || x > R) continue;
+            char b[24];
+            snprintf(b, sizeof b, all ? "%.1f" : "%.1f″", v[k][i]);
+            Rgb c = k < 2 ? line : line2;
+            cairo_new_path(cr);
+            cairo_move_to(cr, x, y); cairo_line_to(cr, x - 5, y + 8); cairo_line_to(cr, x + 5, y + 8);
+            cairo_close_path(cr);
+            SET(c);
+            cairo_fill(cr);
+            int tw = put_note(NULL, w, 0, 0, b, ink, bg);
+            double nx = CLAMP(x - tw / 2.0, L + 2, R - tw - 2);
+            low = nx < note_end + 3 && !low;
+            note_end = nx + tw;
+            put_note(cr, w, nx, y + 16 + 11 * low, b, nv ? (Rgb){ 1, 0.2, 0.15 } : ink, nv ? dark : bg);
+            y += 28;
         }
     }
     g_free(jd);
@@ -750,6 +789,7 @@ static void hover_show(App *a, double jd)
     g_free(s);
     gtk_widget_queue_draw(a->home_graph);
     gtk_widget_queue_draw(a->fc_graph);
+    gtk_widget_queue_draw(a->fc_more);
     gtk_widget_queue_draw(a->fc_side);
 }
 
@@ -798,6 +838,162 @@ static GtkWidget *graph_new(App *a, int all, int height)
         gtk_widget_add_events(g, GDK_BUTTON_PRESS_MASK);
         g_signal_connect(g, "button-press-event", G_CALLBACK(on_graph_press), a);
     }
+    return g;
+}
+
+/* ------------------------------------------------------------------ nubes, temperatura y viento */
+#define M_N 4
+#define M_PANEL 112                             /* el alto de cada panel, con su renglón de referencias */
+#define M_HEAD 22
+#define M_FOOT 18
+
+/* Los paneles de Pronóstico, con el mismo eje de tiempo que el gráfico del seeing. Un dato que falta corta la
+ * curva; la franja es la dispersión entre modelos. */
+static gboolean draw_more(GtkWidget *w, GdkEventExpose *ev, App *a)
+{
+    cairo_t *cr = gdk_cairo_create(w->window);
+    gdk_cairo_rectangle(cr, &ev->area);
+    cairo_clip(cr);
+    int W = w->allocation.width, nv = a->st.night, n = a->has_fc ? a->fc.nhours : 0;
+    Rgb bg = nv ? (Rgb){ 0.03, 0, 0 } : (Rgb){ 1, 1, 1 }, ink = nv ? (Rgb){ 0.7, 0, 0 } : (Rgb){ 0.1, 0.1, 0.15 },
+        line = nv ? (Rgb){ 1, 0.15, 0.1 } : (Rgb){ 1, 0.55, 0.05 }, band = nv ? (Rgb){ 0.6, 0, 0 } : (Rgb){ 1, 0.80, 0.40 },
+        dark = nv ? (Rgb){ 0.05, 0, 0 } : (Rgb){ 0.05, 0.07, 0.15 },
+        line2 = nv ? (Rgb){ 0.75, 0.05, 0.05 } : (Rgb){ 0.20, 0.45, 0.95 }, band2 = nv ? (Rgb){ 0.4, 0, 0 } : (Rgb){ 0.45, 0.65, 1 };
+    SET(bg);
+    cairo_paint(cr);
+    if (a->cur < 0 || n < 2) { cairo_destroy(cr); return TRUE; }
+    const Forecast *f = &a->fc;
+    const SasSite *s = &a->st.profile.sites[a->cur];
+    double t0 = f->h[0].jd, t1 = f->h[n - 1].jd, L = G_LEFT, R = W - G_RIGHT, now = sas_jd_now(), off = site_offset(s, t0) / 24;
+    /* por panel: la primera curva y su dispersión, la segunda y la suya */
+    double *d = g_new(double, 8 * n), *jd = d, *y[2] = { d + n, d + 2 * n }, *sd[2] = { d + 3 * n, d + 4 * n }, *m[2] = { d + 5 * n, d + 6 * n }, *me = d + 7 * n;
+    for (int p = 0; p < M_N; p++) {
+        double T = p * M_PANEL + M_HEAD, B = (p + 1) * M_PANEL - 6, lo = INFINITY, hi = -INFINITY, step;
+        for (int i = 0; i < n; i++) {
+            const FcHour *h = &f->h[i];
+            jd[i] = h->jd;
+            y[0][i] = p == 0 ? (h->total >= 0 ? h->total : NAN) : p == 1 ? h->temp : p == 2 ? 3.6 * h->wind : h->jet;
+            sd[0][i] = p == 0 ? h->clouds_sd : p == 1 ? h->temp_sd : p == 2 ? 3.6 * h->wind_sd : h->jet_sd;
+            y[1][i] = p == 1 ? h->temp - h->dew_gap : NAN;
+            sd[1][i] = NAN;
+            for (int k = 0; k < 2; k++) {
+                double q = isnan(sd[k][i]) ? 0 : sd[k][i];
+                if (!isnan(y[k][i])) { lo = fmin(lo, y[k][i] - q); hi = fmax(hi, y[k][i] + q); }
+            }
+        }
+        if (p == 0) { lo = 0; hi = 100; step = 50; }
+        else {
+            if (!(hi >= lo)) { lo = 0; hi = 10; }
+            if (p >= 2) lo = 0;
+            step = hi - lo > 45 ? 20 : hi - lo > 18 ? 10 : 5;
+            lo = floor(lo / step) * step;
+            hi = fmax(ceil(hi / step) * step, lo + step);
+        }
+#define PY(v) (B - (B - T) * ((v) - lo) / (hi - lo))
+        for (int x = (int)L; x <= (int)R; x++) {
+            Rgb c = sky_color(sn_sun_alt(TIME(x), s->lat, s->lon), nv);
+            SET(c);
+            cairo_rectangle(cr, x, T, 1, B - T);
+            cairo_fill(cr);
+        }
+        cairo_set_line_width(cr, 1);
+        for (double v = lo; v <= hi + 1e-6; v += step) {
+            char b[24];
+            cairo_set_source_rgba(cr, 0.6, nv ? 0 : 0.66, nv ? 0 : 0.78, 0.28);
+            cairo_move_to(cr, L, floor(PY(v)) + 0.5);
+            cairo_line_to(cr, R, floor(PY(v)) + 0.5);
+            cairo_stroke(cr);
+            snprintf(b, sizeof b, p == 0 ? "%.0f %%" : p == 1 ? "%.0f °C" : p == 2 ? "%.0f km/h" : "%.0f m/s", v);
+            SET(ink);
+            put_text(cr, w, L - 5, PY(v), 1, b, 1);
+        }
+        double last_x = -100;
+        for (double k = ceil((t0 + off - 0.5) * 4 - 1e-6); k / 4 + 0.5 - off <= t1; k++) {
+            double t = k / 4 + 0.5 - off, x = X(t);
+            int midnight = fabs(remainder(k / 4, 1)) < 0.01;
+            cairo_set_source_rgba(cr, 0.6, nv ? 0 : 0.66, nv ? 0 : 0.78, midnight ? 0.6 : 0.22);
+            cairo_move_to(cr, floor(x) + 0.5, T);
+            cairo_line_to(cr, floor(x) + 0.5, B);
+            cairo_stroke(cr);
+            if (p == M_N - 1 && x - last_x > 52 && x > L + 12 && x < R - 16) {
+                char b[48];
+                fmt_local(s, t, midnight ? "day" : "hm", b, sizeof b);
+                SET(ink);
+                put_text(cr, w, x, B + 12, 0.5, b, 1);
+                last_x = x;
+            }
+        }
+        cairo_save(cr);
+        cairo_rectangle(cr, L, T, R - L, B - T);
+        cairo_clip(cr);
+        for (int k = 1; k >= 0; k--) {
+            Rgb c = k ? line2 : line, q = k ? band2 : band;
+            curve_slopes(jd, y[k], n, m[k]);
+            curve_slopes(jd, sd[k], n, me);
+            cairo_set_source_rgba(cr, q.r, q.g, q.b, 0.42);
+            for (int x = (int)L; x <= (int)R; x++) {
+                double v = curve_at(jd, y[k], m[k], n, TIME(x)), u = curve_at(jd, sd[k], me, n, TIME(x));
+                if (!isnan(v) && !isnan(u)) cairo_rectangle(cr, x, PY(v + u), 1, PY(v - u) - PY(v + u));
+            }
+            cairo_fill(cr);
+            for (int pass = 0; pass < 2; pass++) {
+                int pen = 0;
+                cairo_new_path(cr);
+                for (int x = (int)L; x <= (int)R; x++) {
+                    double v = curve_at(jd, y[k], m[k], n, TIME(x));
+                    if (isnan(v)) { pen = 0; continue; }
+                    if (pen) cairo_line_to(cr, x, PY(v)); else cairo_move_to(cr, x, PY(v));
+                    pen = 1;
+                }
+                if (pass) SET(c); else cairo_set_source_rgba(cr, dark.r, dark.g, dark.b, 0.5);
+                cairo_set_line_width(cr, pass ? 2.2 : 4);
+                cairo_stroke(cr);
+            }
+            SET(c);
+            for (int i = 0; i < n; i++)
+                if (!isnan(y[k][i])) { cairo_arc(cr, X(jd[i]), PY(y[k][i]), 1.8, 0, 2 * M_PI); cairo_fill(cr); }
+        }
+        cairo_set_line_width(cr, 1);
+        if (now >= t0 && now <= t1) {
+            cairo_set_source_rgb(cr, nv ? 1 : 0.9, 0.1, 0.1);
+            cairo_move_to(cr, floor(X(now)) + 0.5, T);
+            cairo_line_to(cr, floor(X(now)) + 0.5, B);
+            cairo_stroke(cr);
+        }
+        if (!isnan(a->hover) && a->hover >= t0 && a->hover <= t1) {
+            cairo_set_source_rgb(cr, 0.8, nv ? 0 : 0.8, nv ? 0 : 0.8);
+            cairo_move_to(cr, floor(X(a->hover)) + 0.5, T);
+            cairo_line_to(cr, floor(X(a->hover)) + 0.5, B);
+            cairo_stroke(cr);
+        }
+        cairo_restore(cr);
+        SET(ink);
+        cairo_rectangle(cr, L + 0.5, T + 0.5, R - L, B - T);
+        cairo_stroke(cr);
+        double ky = T - 11, x = L;
+        int two = f->format >= 2;               /* el servicio anterior no daba dispersión */
+        static const char *const NAME[M_N][2] = { { N_("nubes (total)"), NULL }, { N_("temperatura"), N_("punto de rocío") }, { N_("viento a 10 m"), NULL }, { N_("jet"), NULL } };
+        x = put_key(cr, w, x, ky, two ? 0 : 3, band, line, dark, _(NAME[p][0])) + 14;
+        if (NAME[p][1]) x = put_key(cr, w, x, ky, 3, band2, line2, dark, _(NAME[p][1])) + 14;
+        SET(ink);
+        if (two) put_text(cr, w, x, ky, 0, _("franja: dispersión entre modelos"), 1);
+    }
+    g_free(d);
+    double *r = g_new(double, 4);
+    r[0] = t0; r[1] = t1; r[2] = L; r[3] = R;
+    g_object_set_data_full(G_OBJECT(w), "range", r, g_free);
+    cairo_destroy(cr);
+    return TRUE;
+}
+
+static GtkWidget *more_new(App *a)
+{
+    GtkWidget *g = gtk_drawing_area_new();
+    gtk_widget_set_size_request(g, 420, M_N * M_PANEL + M_FOOT);
+    gtk_widget_add_events(g, GDK_POINTER_MOTION_MASK | GDK_LEAVE_NOTIFY_MASK);
+    g_signal_connect(g, "expose-event", G_CALLBACK(draw_more), a);
+    g_signal_connect(g, "motion-notify-event", G_CALLBACK(on_graph_move), a);
+    g_signal_connect(g, "leave-notify-event", G_CALLBACK(on_graph_leave), a);
     return g;
 }
 
@@ -1080,7 +1276,8 @@ GtkWidget *forecast_build(App *a)
     gtk_container_set_border_width(GTK_CONTAINER(v), 10);
     gtk_box_pack_start(GTK_BOX(v), a->fc_title = label_new(1), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(v), a->fc_next = label_new(1), FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(v), a->fc_graph = graph_new(a, 1, 285), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(v), a->fc_graph = graph_new(a, 1, 345), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(v), a->fc_more = more_new(a), FALSE, FALSE, 0);
     GType t[C_N];
     for (int i = 0; i < C_N; i++) t[i] = G_TYPE_STRING;
     a->fc_rows = gtk_tree_store_newv(C_N, t);
@@ -1350,6 +1547,7 @@ void views_fill(App *a)
     gtk_tree_store_clear(a->fc_rows);
     gtk_label_set_text(GTK_LABEL(a->fc_notes), "");
     gtk_widget_set_visible(a->fc_graph, a->has_fc);
+    gtk_widget_set_visible(a->fc_more, a->has_fc);
     if (!s) {
         set_markup(a->home_title, g_strdup_printf("<big><b>%s</b></big>\n%s", _("Tu observatorio"),
                    _("Agregá un lugar de observación para ver la noche: el Sol, la Luna, el seeing y las nubes.")));
@@ -1383,7 +1581,10 @@ void views_fill(App *a)
             const FcNight *q = &a->night[i];
             fmt_local(s, f->h[q->first].jd - 0.5, "day", d, sizeof d);
             if (g->len) g_string_append(g, "\n");
-            char *brief = night_brief(q), *e = g_markup_escape_text(brief, -1);
+            char *two = night_brief(q), **bits = g_strsplit(two, "\n", 2), *brief = g_strjoinv(" · ", bits);
+            g_strfreev(bits);
+            g_free(two);
+            char *e = g_markup_escape_text(brief, -1);
             g_string_append_printf(g, "<b>%s</b> %s", d, e);
             g_free(e);
             g_free(brief);
@@ -1451,4 +1652,5 @@ void views_fill(App *a)
     g_free(brief); g_free(l2e); g_free(l2); g_free(dn); g_free(f); g_free(ev); g_free(line); g_free(name);
     gtk_widget_queue_draw(a->home_graph);
     gtk_widget_queue_draw(a->fc_graph);
+    gtk_widget_queue_draw(a->fc_more);
 }
