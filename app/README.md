@@ -49,7 +49,7 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
   la bitácora y queda en gris. [Más abajo](#el-plan-de-ephemerides).
 - **Pronóstico hora por hora**: todas las noches del pronóstico (de +3 a +72 h), con un resumen de cada una, el gráfico completo (los dos totales
   y la atmósfera libre por los dos métodos, con la dispersión de Vernin-Tatarski como franja), los de nubes, temperatura y punto de
-  rocío, viento y jet, y la tabla: el seeing total (Monin-Obukhov y AXP)
+  rocío, viento y jet stream, y la tabla: el seeing total (Monin-Obukhov y AXP)
   y el de la atmósfera libre (Vernin-Tatarski y HMNSP99), cielo cubierto ± la dispersión entre
   modelos (total y nubes bajas, medias y altas), agua precipitable, viento, jet stream, temperatura, humedad, separación con el punto de
   rocío y lluvia. Dice qué modelos entraron en la media y marca con † lo que es del GFS solo. La noche va de la puesta a la salida del Sol, y cada hora de crepúsculo dice cuál es; el

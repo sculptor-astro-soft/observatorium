@@ -3547,7 +3547,9 @@ msgstr "total seeing† MO %s · AXP %s"
 msgid ""
 "\n"
 "nubes %.0f %%"
-msgstr "\nclouds %.0f %%"
+msgstr ""
+"\n"
+"clouds %.0f %%"
 
 #: src/views.c:66
 #, c-format
@@ -3905,8 +3907,8 @@ msgid "viento a 10 m"
 msgstr "wind at 10 m"
 
 #: src/views.c:968
-msgid "jet"
-msgstr "jet"
+msgid "jet stream"
+msgstr "jet stream"
 
 #: src/views.c:972
 msgid "franja: dispersión entre modelos"
@@ -4005,8 +4007,8 @@ msgid "Viento"
 msgstr "Wind"
 
 #: src/views.c:1267
-msgid "Jet"
-msgstr "Jet"
+msgid "Jet stream"
+msgstr "Jet stream"
 
 #: src/views.c:1267
 msgid "Temp."

@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Observatorium\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/observatorium/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 23:10-0300\n"
+"POT-Creation-Date: 2026-12-30 12:21-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3723,7 +3723,7 @@ msgid "viento a 10 m"
 msgstr ""
 
 #: src/views.c:968
-msgid "jet"
+msgid "jet stream"
 msgstr ""
 
 #: src/views.c:972
@@ -3813,7 +3813,7 @@ msgid "Viento"
 msgstr ""
 
 #: src/views.c:1267
-msgid "Jet"
+msgid "Jet stream"
 msgstr ""
 
 #: src/views.c:1267

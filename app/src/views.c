@@ -965,7 +965,7 @@ static gboolean draw_more(GtkWidget *w, GdkEventExpose *ev, App *a)
         cairo_stroke(cr);
         double ky = T - 11, x = L;
         int two = f->format >= 2;               /* el servicio anterior no daba dispersión */
-        static const char *const NAME[M_N][2] = { { N_("nubes (total)"), NULL }, { N_("temperatura"), N_("punto de rocío") }, { N_("viento a 10 m"), NULL }, { N_("jet"), NULL } };
+        static const char *const NAME[M_N][2] = { { N_("nubes (total)"), NULL }, { N_("temperatura"), N_("punto de rocío") }, { N_("viento a 10 m"), NULL }, { N_("jet stream"), NULL } };
         x = put_key(cr, w, x, ky, two ? 0 : 3, band, line, dark, _(NAME[p][0])) + 14;
         if (NAME[p][1]) x = put_key(cr, w, x, ky, 3, band2, line2, dark, _(NAME[p][1])) + 14;
         SET(ink);
@@ -1264,7 +1264,7 @@ enum { C_TIME, C_TOTAL, C_FREE, C_CLOUDS, C_WATER, C_WIND, C_JET, C_TEMP, C_RH, 
 GtkWidget *forecast_build(App *a)
 {
     static const char *const H[] = { N_("Hora"), N_("Seeing total†\nMO · AXP"), N_("Atmósfera libre\nVT · HMNSP99"), N_("Cielo cubierto"),
-                                     N_("Agua precip."), N_("Viento"), N_("Jet"), N_("Temp."), N_("Humedad"), N_("T − rocío"), N_("Lluvia") };
+                                     N_("Agua precip."), N_("Viento"), N_("Jet stream"), N_("Temp."), N_("Humedad"), N_("T − rocío"), N_("Lluvia") };
     GtkWidget *v = gtk_vbox_new(FALSE, 6);
     gtk_container_set_border_width(GTK_CONTAINER(v), 10);
     gtk_box_pack_start(GTK_BOX(v), a->fc_title = label_new(1), FALSE, FALSE, 0);
