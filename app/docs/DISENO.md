@@ -10,7 +10,7 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
 
 ## Decidido (dic-2026)
 
-- **Primero el pronóstico.** La app guarda el de sus lugares cada vez que se pide, y completa la última semana. **Sin
+- **Primero el pronóstico.** La app guarda el de sus lugares cada vez que se pide, y completa los ciclos que nombra `latest.json` (unos tres días), sin probar otros. **Sin
   tarea programada.**
 - **Nada se conecta sin pedirlo o aceptarlo**, y solo se pide el mosaico de 1°. Tres opciones al abrir: preguntar (por
   omisión), sin preguntar, no pedirlo.
@@ -51,6 +51,10 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
   su franja, HMNSP99 a trazos). Las referencias, un renglón por grupo.
 - **«Esta noche» es el gráfico** (24-dic-2026): arriba, dos renglones con lo que él no dice; las horas del Sol y la Luna están en sus rayas y el
   brillo de cielo, a la derecha. El detalle completo queda en el globo de ayuda del resumen.
+- **La escala del seeing es la de la noche** (decidido el 29-dic-2026): de día el total de Monin-Obukhov puede ser diez veces mayor y la
+  aplastaba. Lo que se sale lleva una flecha **con su valor escrito**: de día también se observa, y el dato no se pierde.
+- **Nubes, temperatura y rocío, viento y jet stream** van en Pronóstico, un panel cada uno, con el eje de tiempo del gráfico del seeing.
+- **El brillo se lee de `brillo_centesimas`** si viene; en décimas, el redondeo corre los límites de Bortle.
 - **La capa de brillo** va por clase de Bortle (Martínez-Ledesma et al. 2019), con los colores de monitoreo-sqm-cure y la escala doble
   debajo del mapa: clases de igual ancho y, adentro de cada una, lineal en mag/arcsec². En visión nocturna, del negro al rojo pleno.
 - **Los rótulos del Sol y de la Luna van verticales**, en su propia raya (pedido del usuario, 24-dic-2026): en horizontal tapaban el gráfico. La

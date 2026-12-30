@@ -297,7 +297,7 @@ static void on_pick(MapView *m, double lat, double lon, gpointer d)
         if (c->state != 1 || lat < c->g.lat || lat >= c->g.lat + c->g.deg || lon < c->g.lon || lon >= c->g.lon + c->g.deg) continue;
         int r = (int)((c->g.lat + c->g.deg - lat) / c->g.deg * c->g.rows), q = (int)((lon - c->g.lon) / c->g.deg * c->g.cols);
         float mag = c->g.mag[CLAMP(r, 0, c->g.rows - 1) * c->g.cols + CLAMP(q, 0, c->g.cols - 1)];
-        if (!isnan(mag)) app_status(A, _("%.3f°, %.3f° · %.1f mag/arcsec² · Bortle %s"), lat, lon, mag, fc_bortle_class(fc_bortle(mag)));
+        if (!isnan(mag)) app_status(A, _("%.3f°, %.3f° · %.*f mag/arcsec² · Bortle %s"), lat, lon, fc_mag_digits(mag), mag, fc_bortle_class(fc_bortle(mag)));
         return;
     }
     app_status(A, _("%.3f°, %.3f° · «Agregar acá» lo suma a tus lugares"), lat, lon);

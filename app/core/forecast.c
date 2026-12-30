@@ -69,6 +69,28 @@ int fc_latest_cycle(const char *path, char out[12])
     return ok;
 }
 
+static int newest(const void *a, const void *b) { return strcmp(b, a); }
+
+int fc_latest_cycles(const char *path, char out[][12], int max)
+{
+    JVal *v = json_load(path);
+    const char *c = v ? json_str(json_get(v, "ciclo"), "") : "";
+    const JVal *l = json_get(v, "ciclos");
+    int n = 0;
+    if (max > 0 && !isnan(fc_cycle_jd(c))) {
+        snprintf(out[n++], 12, "%s", c);
+        for (int i = 0; json_is(l, J_ARR) && i < json_len(l) && n < max; i++) {
+            const char *o = json_str(json_at(l, i), "");
+            int dup = isnan(fc_cycle_jd(o)) || strcmp(o, c) >= 0;       /* solo los anteriores al que encabeza */
+            for (int k = 1; k < n && !dup; k++) dup = !strcmp(out[k], o);
+            if (!dup) snprintf(out[n++], 12, "%s", o);
+        }
+        if (n > 2) qsort(out + 1, (size_t)n - 1, 12, newest);
+    }
+    if (v) json_free(v);
+    return n;
+}
+
 /* ------------------------------------------------------------------ las horas */
 static double num(const JVal *v, const char *key, int i)
 {
@@ -210,7 +232,8 @@ static void join_strings(const JVal *a, const char *sep, char *out, size_t n)
 /* La cabecera del formato 2: formato, modelos, corridas, del_gfs y créditos. Sin «formato»: el servicio anterior. */
 static void read_head(const JVal *v, Forecast *f)
 {
-    f->format = (int)json_num(json_get(v, "formato"), 1);
+    /* una versión anterior guardaba el formato 2 sin decirlo: se lo reconoce por sus campos */
+    f->format = (int)json_num(json_get(v, "formato"), json_get(json_get(v, "valores"), "seeing_vt_libre") ? 2 : 1);
     join_strings(json_get(v, "modelos"), ",", f->models, sizeof f->models);
     join_strings(json_get(v, "del_gfs"), ",", f->gfs, sizeof f->gfs);
     snprintf(f->credits, sizeof f->credits, "%s", json_str(json_get(v, "creditos"), ""));
@@ -229,20 +252,30 @@ static void read_head(const JVal *v, Forecast *f)
 /* ------------------------------------------------------------------ el brillo */
 static double grid_value(const JVal *a, int k) { const JVal *x = json_at(a, k); return json_is(x, J_NUM) ? x->num : NAN; }
 
+/* La grilla del brillo: la de centésimas si viene (la que pide el contrato para la clase de Bortle) y si no, la de décimas. */
+static const JVal *sky_cells(const JVal *b, int count, double *scale)
+{
+    const JVal *c = json_get(b, "brillo_centesimas"), *d = json_get(b, "brillo");
+    if (json_is(c, J_ARR) && json_len(c) >= count) { *scale = 100; return c; }
+    *scale = 10;
+    return json_is(d, J_ARR) && json_len(d) >= count ? d : NULL;
+}
+
 static void read_sky(const JVal *tile, double lat, double lon, FcSky *s)
 {
-    const JVal *b = json_get(tile, "cielo"), *g = json_get(b, "brillo"), *t = json_get(b, "tendencia");
+    const JVal *b = json_get(tile, "cielo"), *g, *t = json_get(b, "tendencia");
+    double scale;
     s->mag = s->trend = NAN;
     s->year = (int)json_num(json_get(b, "anio"), 0);
     s->provisional = json_bool(json_get(json_get(tile, "brillo_de_cielo"), "provisional"), 1);
     int rows = (int)json_num(json_get(b, "filas"), 0), cols = (int)json_num(json_get(b, "columnas"), 0);
     double deg = json_num(json_get(b, "grados"), 1), la = json_num(json_get(b, "lat"), NAN), lo = json_num(json_get(b, "lon"), NAN);
-    if (rows < 1 || cols < 1 || !json_is(g, J_ARR) || json_len(g) < rows * cols || isnan(la) || isnan(lo)) return;
+    if (rows < 1 || cols < 1 || rows > 2000 || cols > 2000 || isnan(la) || isnan(lo) || !(g = sky_cells(b, rows * cols, &scale))) return;
     double fy = (la + deg - lat) / deg, fx = (lon - lo) / deg;
     if (fy < 0 || fy >= 1 || fx < 0 || fx >= 1) return;
     double raw = grid_value(g, (int)(fy * rows) * cols + (int)(fx * cols));
     if (!(raw > 0)) return;
-    s->mag = raw / 10;
+    s->mag = raw / scale;
     int tr = (int)json_num(json_get(b, "filas_tendencia"), 0), tc = (int)json_num(json_get(b, "columnas_tendencia"), 0);
     if (tr > 0 && tc > 0 && json_is(t, J_ARR) && json_len(t) >= tr * tc)
         s->trend = grid_value(t, (int)(fy * tr) * tc + (int)(fx * tc)) / json_num(json_get(b, "escala_tendencia"), 100);
@@ -250,7 +283,8 @@ static void read_sky(const JVal *tile, double lat, double lon, FcSky *s)
 
 int fc_sky_grid(const JVal *tile, SkyGrid *g)
 {
-    const JVal *b = json_get(tile, "cielo"), *a = json_get(b, "brillo");
+    const JVal *b = json_get(tile, "cielo"), *a;
+    double scale;
     memset(g, 0, sizeof *g);
     g->rows = (int)json_num(json_get(b, "filas"), 0);
     g->cols = (int)json_num(json_get(b, "columnas"), 0);
@@ -258,13 +292,13 @@ int fc_sky_grid(const JVal *tile, SkyGrid *g)
     g->lat = json_num(json_get(b, "lat"), NAN);
     g->lon = json_num(json_get(b, "lon"), NAN);
     if (g->rows < 1 || g->cols < 1 || g->rows > 2000 || g->cols > 2000 || isnan(g->lat) || isnan(g->lon) ||
-        !json_is(a, J_ARR) || json_len(a) < g->rows * g->cols)
+        !(a = sky_cells(b, g->rows * g->cols, &scale)))
         return 0;
     g->mag = malloc(sizeof(float) * (size_t)g->rows * (size_t)g->cols);
     if (!g->mag) return 0;
     for (int k = 0; k < g->rows * g->cols; k++) {
         double raw = grid_value(a, k);
-        g->mag[k] = raw > 0 ? (float)(raw / 10) : NAN;
+        g->mag[k] = raw > 0 ? (float)(raw / scale) : NAN;
     }
     return 1;
 }
@@ -284,6 +318,7 @@ int fc_bortle(double mag)
     return i;
 }
 
+int fc_mag_digits(double mag) { return fabs(mag * 10 - floor(mag * 10 + 0.5)) < 1e-3 ? 1 : 2; }
 double fc_bortle_from(int i) { return i < 0 || i > 6 ? NAN : BORTLE[i].from; }
 const char *fc_bortle_class(int i) { return BORTLE[i < 0 ? 0 : i > 7 ? 7 : i].cls; }
 const char *fc_bortle_name(int i) { return BORTLE[i < 0 ? 0 : i > 7 ? 7 : i].name; }
@@ -441,7 +476,11 @@ int fc_archived(const char *dir, const SasSite *s, const char *cycle)
 {
     char p[1300];
     archive_path(dir, s, cycle, p, sizeof p);
-    return access(p, R_OK) == 0;
+    if (access(p, R_OK)) return 0;
+    JVal *v = json_load(p);
+    int whole = v && (json_get(v, "formato") || !json_get(json_get(v, "valores"), "seeing_vt_libre"));
+    if (v) json_free(v);
+    return whole;
 }
 
 int fc_archive(const char *dir, const SasSite *s, const JVal *tile)

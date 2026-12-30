@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #include "../core/sas_compat.h"
 
@@ -209,6 +210,59 @@ static void test_tile2(void)
     free(g2);
     free(f);
     if (t) json_free(t);
+}
+
+/* Los ciclos de latest.json, lo guardado sin procedencia y el brillo en centésimas. Del mosaico real, sin inventar
+ * pronósticos: solo se le quitan campos; la grilla de brillo es de dos por dos, para probar la lectura. */
+static void write_text(const char *p, const char *t) { FILE *f = fopen(p, "w"); if (f) { fputs(t, f); fclose(f); } }
+
+static void test_service(void)
+{
+    char tmpd[700], dir[760], p[900], c[FC_MAX_CYCLES][12];
+    snprintf(dir, sizeof dir, "%s/ob-test3-%d", sas_tmp_dir(tmpd, sizeof tmpd), (int)getpid());
+    mkdir(dir, 0755);
+    snprintf(p, sizeof p, "%s/latest.json", dir);
+    write_text(p, "{\"ciclo\":\"2026122912\",\"ciclos\":[\"2026122900\",\"2026122906\",\"2026122912\",\"x\",\"2026122900\"]}");
+    int n = fc_latest_cycles(p, c, FC_MAX_CYCLES);
+    ok("los ciclos, del más nuevo al más viejo y sin repetir", n == 3 && !strcmp(c[0], "2026122912") && !strcmp(c[1], "2026122906") && !strcmp(c[2], "2026122900"));
+    ok("con un tope", fc_latest_cycles(p, c, 2) == 2);
+    write_text(p, "{\"ciclo\":\"2026122912\"}");
+    ok("sin «ciclos», el último", fc_latest_cycles(p, c, FC_MAX_CYCLES) == 1);
+    write_text(p, "{\"ciclos\":[\"2026122912\"]}");
+    ok("sin «ciclo», nada", fc_latest_cycles(p, c, FC_MAX_CYCLES) == 0);
+
+    JVal *t = json_load("tests/t_-35_-56_2026122912.json");
+    SasSite s;
+    memset(&s, 0, sizeof s);
+    snprintf(s.id, sizeof s.id, "pinar");
+    s.lat = -34.80; s.lon = -55.90;
+    ok("guardado con su procedencia", t && fc_archive(dir, &s, t) && fc_archived(dir, &s, "2026122912"));
+    char **l;
+    ok("está en el archivo", fc_archive_list(dir, &s, &l) == 1);
+    /* como lo dejaba la versión anterior: sin «formato» en la cabecera */
+    FILE *f = fopen(l[0], "r");
+    char *b = calloc(1, 200000);
+    size_t len = f && b ? fread(b, 1, 199999, f) : 0;
+    if (f) fclose(f);
+    char *q = len ? strstr(b, "\"formato\":") : NULL;
+    if (q) memcpy(q, "\"f_antes\":", 10);
+    write_text(l[0], b);
+    Forecast *fc = malloc(sizeof *fc);
+    ok("sin procedencia se reconoce como formato 2", q && fc_load(l[0], fc) && fc->format == 2 && fc->nhours == 24);
+    ok("y se vuelve a pedir", !fc_archived(dir, &s, "2026122912"));
+    free(b); free(l[0]); free(l); free(fc);
+    if (t) json_free(t);
+    sas_rmtree(dir);
+
+    SkyGrid g;
+    t = json_parse("{\"cielo\":{\"lat\":-35,\"lon\":-56,\"grados\":1,\"filas\":2,\"columnas\":2,\"brillo\":[219,0,215,180],"
+                   "\"brillo_centesimas\":[2186,0,2150,1799]}}");
+    ok("el brillo, en centésimas", fc_sky_grid(t, &g) && fabs(g.mag[0] - 21.86) < 1e-4 && isnan(g.mag[1]));
+    ok("21,86 es clase 2 aunque en décimas sea 21,9", !strcmp(fc_bortle_class(fc_bortle(g.mag[0])), "2"));
+    ok("21,50 justo, clase 2; 17,99, clase 8–9", !strcmp(fc_bortle_class(fc_bortle(g.mag[2])), "2") && !strcmp(fc_bortle_class(fc_bortle(g.mag[3])), "8–9"));
+    ok("los decimales con que vino", fc_mag_digits(g.mag[0]) == 2 && fc_mag_digits(g.mag[2]) == 1);
+    fc_sky_grid_free(&g);
+    json_free(t);
 }
 
 static void test_bortle(void)
@@ -665,6 +719,7 @@ int main(void)
     test_urls();
     test_tile();
     test_tile2();
+    test_service();
     test_bortle();
     test_night();
     test_clock();
