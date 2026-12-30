@@ -3887,7 +3887,7 @@ msgstr " · risco de orvalho"
 
 #: src/views.c:975
 msgid "nubes (total)"
-msgstr ""
+msgstr "nuvens (total)"
 
 #: src/views.c:975
 msgid "temperatura"

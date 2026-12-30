@@ -3882,7 +3882,7 @@ msgstr " · risk of dew"
 
 #: src/views.c:975
 msgid "nubes (total)"
-msgstr ""
+msgstr "clouds (total)"
 
 #: src/views.c:975
 msgid "temperatura"

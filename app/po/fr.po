@@ -3914,7 +3914,7 @@ msgstr " · risque de rosée"
 
 #: src/views.c:975
 msgid "nubes (total)"
-msgstr ""
+msgstr "nuages (total)"
 
 #: src/views.c:975
 msgid "temperatura"
