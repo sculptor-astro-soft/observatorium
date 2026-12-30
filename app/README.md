@@ -17,7 +17,7 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
 
 **Página oficial:** [sculptor-astro.net/escritorio/observatorium.html](https://sculptor-astro.net/escritorio/observatorium.html)
 
-![Observatorium 0.2: la noche que viene en El Pinar, con el pronóstico real del 29/12/2026 (formato 2 de seeing-model): los cuatro seeings lado a lado](docs/captura.png)
+![Observatorium 0.2: la noche que viene en El Pinar, con el pronóstico real del 29/12/2026 (formato 2 de seeing-model): los dos totales lado a lado](docs/captura.png)
 
 ![La bitácora: una noche en curso, con una pestaña por instrumento y lo pendiente entre lo ya anotado (datos de prueba)](docs/captura-bitacora.png)
 
@@ -28,18 +28,18 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
 ## Qué hace (versión 0.2, en desarrollo)
 
 - **Esta noche**: la noche que viene en el lugar elegido. Arriba, un resumen: la noche cerrada (el Sol a −18°) y cuánto
-  dura, la Luna, el seeing de la noche por cuatro métodos lado a lado, cada uno con su nombre y ninguno «el» seeing (la
-  atmósfera libre por Vernin-Tatarski y por HMNSP99, y en el renglón de abajo, con el mismo peso, la libre más la capa de
-  suelo por Monin-Obukhov y por AXP), cuánto cielo taparían las nubes ± la dispersión entre modelos, el agua precipitable
+  dura, la Luna, el seeing total de la noche por los dos métodos de la capa de suelo, lado a lado y cada uno con su
+  nombre, ninguno «el» seeing (la atmósfera libre por Vernin-Tatarski más la capa de suelo por Monin-Obukhov, y más la
+  de AXP; las dos capas de suelo son del GFS, y de día el AXP no tiene valor y se dice), cuánto cielo taparían las nubes ± la dispersión entre modelos, el agua precipitable
   y el aviso del lifted index (de 0 a −3 K algo inestable, desde −3 K inestable); con el puntero encima, el detalle
-  completo. Abajo, el gráfico de la noche, de antes de la puesta a después de la salida del Sol: las cuatro curvas del
-  seeing sobre el color del cielo (la de AXP se corta de día: es un modelo nocturno), con la dispersión entre modelos de
-  Vernin-Tatarski como franja, la puesta, la salida y los tres crepúsculos
-  (la escala es la de la noche; un valor de día que se sale lleva una flecha con su número)
+  completo, con el desglose (la atmósfera libre por Vernin-Tatarski y por HMNSP99, las capas de suelo solas y la
+  dispersión entre modelos). Abajo, el gráfico de la noche, de antes de la puesta a después de la salida del Sol: las dos
+  curvas de los totales sobre el color del cielo (la de AXP se corta de día: es un modelo nocturno; la escala es la de la
+  noche, y un valor de día que se sale lleva una flecha con su número), la puesta, la salida y los tres crepúsculos
   con su hora escrita en la propia raya, la altura de la Luna con su salida y su puesta, y las nubes capa por capa, de oscuro sin nubes a blanco todo tapado. El Sol y la Luna se calculan sin conexión.
 - **El pronóstico de esta noche**, a la derecha en todas las páginas, en una tabla como la de Ephemerides: el cielo, cuánto
-  estaría cubierto y por qué capas, temperatura, viento, los cuatro seeings (arriba la atmósfera libre, abajo con la
-  capa de suelo) y riesgo de rocío. Un renglón por dato, uno
+  estaría cubierto y por qué capas, temperatura, viento, los cuatro seeings (arriba los totales, abajo la atmósfera
+  libre) y riesgo de rocío. Un renglón por dato, uno
   cada tres horas. Al pasar el puntero por el gráfico se marca su renglón, y al revés.
 - **Recordatorios y tareas**: con el clic derecho en ese gráfico, a la hora elegida. Se ven en el gráfico y en **Progreso de
   la noche**, a la izquierda, y sobre el gráfico se lee el próximo evento y cuánto falta. [Más abajo](#los-recordatorios-las-tareas-y-el-cierre-de-la-noche).
@@ -47,9 +47,10 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
   CCD o fotográfica; las condiciones, una nota, fotos, un recordatorio o una tarea.
 - **Plan**: lo que **Ephemerides** calculó para esta noche, objeto por objeto y hora por hora. Desde ahí se manda cada uno a
   la bitácora y queda en gris. [Más abajo](#el-plan-de-ephemerides).
-- **Pronóstico hora por hora**: todas las noches del pronóstico (de +3 a +72 h), con un resumen de cada una, el gráfico completo, los de nubes,
-  temperatura y punto de rocío, viento y jet (con la dispersión entre modelos como franja) y la tabla:
-  el seeing de la atmósfera libre (Vernin-Tatarski y HMNSP99) y con la capa de suelo (Monin-Obukhov y AXP), cielo cubierto ± la dispersión entre
+- **Pronóstico hora por hora**: todas las noches del pronóstico (de +3 a +72 h), con un resumen de cada una, el gráfico completo (los dos totales
+  y la atmósfera libre por los dos métodos, con la dispersión de Vernin-Tatarski como franja), los de nubes, temperatura y punto de
+  rocío, viento y jet, y la tabla: el seeing total (Monin-Obukhov y AXP)
+  y el de la atmósfera libre (Vernin-Tatarski y HMNSP99), cielo cubierto ± la dispersión entre
   modelos (total y nubes bajas, medias y altas), agua precipitable, viento, jet stream, temperatura, humedad, separación con el punto de
   rocío y lluvia. Dice qué modelos entraron en la media y marca con † lo que es del GFS solo. La noche va de la puesta a la salida del Sol, y cada hora de crepúsculo dice cuál es; el
   resumen de la noche toma los pasos con el Sol bajo el horizonte.
