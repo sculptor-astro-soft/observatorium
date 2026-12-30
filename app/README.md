@@ -5,7 +5,7 @@
 *The observer's hub: places, seeing forecast and the night ahead*
 
 **Observatorium** es el punto de partida del observador en el escritorio (GNU/Linux, BSD y Windows): tus lugares de
-observación, la noche que viene en cada uno (el Sol, la Luna, el seeing, las nubes, la transparencia y el brillo de
+observación, la noche que viene en cada uno (el Sol, la Luna, el seeing por cuatro métodos, las nubes y el brillo de
 cielo), tu bitácora de observación y las demás apps de la suite a un clic. Guarda cada pronóstico, para compararlo más
 adelante con lo que midas.
 El nombre es el del lugar desde donde se observa, en latín.
@@ -17,7 +17,7 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
 
 **Página oficial:** [sculptor-astro.net/escritorio/observatorium.html](https://sculptor-astro.net/escritorio/observatorium.html)
 
-![Observatorium 0.2: la noche que viene en el lugar elegido (datos de prueba)](docs/captura.png)
+![Observatorium 0.2: la noche que viene en El Pinar, con el pronóstico real del 29/12/2026 (formato 2 de seeing-model): los cuatro seeings lado a lado](docs/captura.png)
 
 ![La bitácora: una noche en curso, con una pestaña por instrumento y lo pendiente entre lo ya anotado (datos de prueba)](docs/captura-bitacora.png)
 
@@ -28,12 +28,17 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
 ## Qué hace (versión 0.2, en desarrollo)
 
 - **Esta noche**: la noche que viene en el lugar elegido. Arriba, un resumen: la noche cerrada (el Sol a −18°) y cuánto
-  dura, la Luna, la mediana del seeing con su barra, la probabilidad de nublado, cuánto cielo taparían las nubes, la
-  transparencia y los avisos (atmósfera inestable, un solo modelo); con el puntero encima, el detalle completo. Abajo, el gráfico de la noche, de antes de la puesta a
-  después de la salida del Sol: la curva del seeing sobre el color del cielo, la puesta, la salida y los tres crepúsculos
+  dura, la Luna, el seeing de la noche por cuatro métodos lado a lado, cada uno con su nombre y ninguno «el» seeing (la
+  atmósfera libre por Vernin-Tatarski y por HMNSP99, y en el renglón de abajo, con el mismo peso, la libre más la capa de
+  suelo por Monin-Obukhov y por AXP), cuánto cielo taparían las nubes ± la dispersión entre modelos, el agua precipitable
+  y el aviso del lifted index (de 0 a −3 K algo inestable, desde −3 K inestable); con el puntero encima, el detalle
+  completo. Abajo, el gráfico de la noche, de antes de la puesta a después de la salida del Sol: las cuatro curvas del
+  seeing sobre el color del cielo (la de AXP se corta de día: es un modelo nocturno), con la dispersión entre modelos de
+  Vernin-Tatarski como franja, la puesta, la salida y los tres crepúsculos
   con su hora escrita en la propia raya, la altura de la Luna con su salida y su puesta, y las nubes capa por capa, de oscuro sin nubes a blanco todo tapado. El Sol y la Luna se calculan sin conexión.
 - **El pronóstico de esta noche**, a la derecha en todas las páginas, en una tabla como la de Ephemerides: el cielo, cuánto
-  estaría cubierto y por qué capas, temperatura, viento, seeing, transparencia y riesgo de rocío. Un renglón por dato, uno
+  estaría cubierto y por qué capas, temperatura, viento, los cuatro seeings (arriba la atmósfera libre, abajo con la
+  capa de suelo) y riesgo de rocío. Un renglón por dato, uno
   cada tres horas. Al pasar el puntero por el gráfico se marca su renglón, y al revés.
 - **Recordatorios y tareas**: con el clic derecho en ese gráfico, a la hora elegida. Se ven en el gráfico y en **Progreso de
   la noche**, a la izquierda, y sobre el gráfico se lee el próximo evento y cuánto falta. [Más abajo](#los-recordatorios-las-tareas-y-el-cierre-de-la-noche).
@@ -41,15 +46,17 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
   CCD o fotográfica; las condiciones, una nota, fotos, un recordatorio o una tarea.
 - **Plan**: lo que **Ephemerides** calculó para esta noche, objeto por objeto y hora por hora. Desde ahí se manda cada uno a
   la bitácora y queda en gris. [Más abajo](#el-plan-de-ephemerides).
-- **Pronóstico hora por hora**: todas las noches del pronóstico, con un resumen de cada una, el gráfico completo y la tabla: seeing, probabilidad
-  de nublado, cielo cubierto (total y nubes bajas, medias y altas), transparencia, viento, jet stream, temperatura, humedad, separación con el punto de
-  rocío y lluvia. La noche va de la puesta a la salida del Sol, y cada hora de crepúsculo dice cuál es; los promedios
+- **Pronóstico hora por hora**: todas las noches del pronóstico (de +3 a +72 h), con un resumen de cada una, el gráfico completo y la tabla:
+  el seeing de la atmósfera libre (Vernin-Tatarski y HMNSP99) y con la capa de suelo (Monin-Obukhov y AXP), cielo cubierto ± la dispersión entre
+  modelos (total y nubes bajas, medias y altas), agua precipitable, viento, jet stream, temperatura, humedad, separación con el punto de
+  rocío y lluvia. Dice qué modelos entraron en la media y marca con † lo que es del GFS solo. La noche va de la puesta a la salida del Sol, y cada hora de crepúsculo dice cuál es; los promedios
   de la noche son con el Sol a menos de −12°.
 - **Mapa** de tus lugares, sin conexión (Natural Earth), con zoom. Un clic en un punto lo marca y **Agregar acá** lo
   suma a tus lugares. La capa **Brillo de cielo** se prende aparte y pinta el
   mapa por clase de Bortle, con una escala doble debajo: la clase y el brillo del cenit en mag/arcsec² de cada límite. El
   triángulo de la escala es el lugar elegido, y un clic en el mapa da el valor de ese punto.
-- **Historial**: los pronósticos guardados de cada lugar, con su fecha y hora y lo que decían de la primera noche.
+- **Historial**: los pronósticos guardados de cada lugar, con su fecha y hora y lo que decían de la primera noche. Los
+  del servicio anterior (hasta el 27/12/2026) quedan, marcados «anterior», con sus datos de entonces.
 - **Bitácora**: tus noches de observación, cada una con su línea de tiempo. Observaciones con sus datos según el objeto
   (qué se vio en cada planeta, cómo se separó una doble, un conteo de meteoros con su THZ…), condiciones del cielo
   (seeing medido, Pickering y Antoniadi, transparencia, magnitud límite, SQM), star tests, cambios de equipo, notas, fotos
@@ -153,19 +160,27 @@ que se guardó.
 
 - Cada vez que se pide se guarda el último pronóstico de cada lugar y se completan los de la última semana que falten,
   mientras el servidor las tenga. No hay ninguna tarea en segundo plano.
-- El valor de un lugar es el del punto de la grilla (0,25°) que mejor lo representa: el más cercano, contando también
-  la diferencia de altura (10 m de desnivel pesan como 1 km) y sin tomar los de mar si hay uno de tierra.
-- El seeing es en el cenit y a 500 nm. Su barra es ±1σ y es provisoria mientras el servicio no la calibre con
-  mediciones; la app dice cuándo.
+- El valor de un lugar es el del punto de la grilla (0,25°) que dice el contrato del servicio: el más cercano con tierra
+  y, si el grado no tiene ninguno, el más cercano. Es la misma regla de Observatory y de la consulta por lugar del sitio:
+  el mismo lugar da los mismos números en todos lados.
+- Es un pronóstico numérico, no una medición, y el seeing no está calibrado. Es en el cenit y a 500 nm. **Ningún método
+  es «el» seeing**: se muestran lado a lado, con su nombre, y no se promedian. Los totales juntan la atmósfera libre por
+  Vernin-Tatarski con cada capa de suelo, no como suma: (libre^5/3 + suelo^5/3)^3/5.
+- Cada valor es la media entre modelos (GFS, IFS, AIFS, ARPEGE, GEM e ICON, en los pronósticos de ahora); los ± y las
+  franjas son la dispersión entre ellos, no una barra de error. Lo que es de un solo modelo lleva †: la capa de suelo y
+  los totales, el rumbo del viento, la lluvia y el lifted index son del GFS. Lo que no viene queda vacío: no se rellena.
+- El agua precipitable va con su nombre: no es la transparencia (el servicio no calcula extinción). El punto de rocío es
+  la temperatura menos su diferencia con el rocío, las dos del mosaico.
 - El pronóstico tiene un dato cada tres horas (los puntos del gráfico). La curva los une con un interpolador monótono:
   suaviza, pero entre dos datos nunca pasa de sus valores.
-- **Dos números para las nubes**, que no son lo mismo. La **probabilidad de nublado** es la de que las nubes tapen más del
-  30 % del cielo, calibrada con observaciones meteorológicas. El **cielo cubierto** es qué parte taparían según los
-  modelos: el total y las capas baja, media y alta, que se superponen y por eso no se suman.
+- El **cielo cubierto** es qué parte taparían las nubes según los modelos: el total, con su dispersión, y las capas baja,
+  media y alta, que se superponen y por eso no se suman. (La probabilidad de nublado era del servicio anterior: la
+  muestran solo sus pronósticos guardados.)
 - La clase de Bortle sale del brillo del cenit con los cortes de Martínez-Ledesma et al. (2019). El mapa de brillo es
   provisorio: está calibrado solo en Uruguay.
 
-`make test` comprueba la lectura de los mosaicos, la elección del punto de grilla, las noches, el archivo y las clases
+`make test` comprueba la lectura de los mosaicos (con un mosaico real del servicio, formato 2, bajado el 29/12/2026, y
+uno sintético del servicio anterior), la elección del punto de grilla, las noches, el archivo y las clases
 de Bortle, el Sol y la Luna (la fase, contra el ejemplo 48.a de Meeus), la cuenta de
 NTP y la bitácora: las reglas del sellado, el respaldo ZIP de ida y vuelta, el reconocimiento de los objetos y la THZ.
 

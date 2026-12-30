@@ -572,8 +572,9 @@ void about_dialog(App *a)
 {
     const AboutText t = { "observatorium", "Observatorium", OB_VERSION, "The observer's hub: places, seeing forecast and the night ahead",
         _("Lugares de observación, pronóstico del seeing y del tiempo, brillo de cielo, bitácora y las apps de la suite, en un solo lugar.\n\n"
-          "Pronóstico: seeing-model, con datos de NOAA GFS, ECMWF (CC BY 4.0) y DWD ICON (CC BY 4.0), modificados; método de "
-          "Ye 2011 y Trinquet y Vernin 2006. Brillo de cielo: NASA VIIRS Black Marble. Bortle: Martínez-Ledesma et al. 2019. "
+          "Pronóstico: seeing-model, la media de NOAA GFS (dominio público), ECMWF IFS y AIFS (CC BY 4.0), Météo-France ARPEGE "
+          "(Licence Ouverte 2.0), Environment and Climate Change Canada (GDPS) y DWD ICON (CC BY 4.0), modificados; los métodos "
+          "del seeing, en docs/METODOS.md de seeing-model. Brillo de cielo: NASA VIIRS Black Marble. Bortle: Martínez-Ledesma et al. 2019. "
           "El Sol y la Luna: Meeus, Astronomical Algorithms. Mapa: Natural Earth.") };
     about_show(GTK_WINDOW(a->win), &t, NULL, NULL, NULL);
 }

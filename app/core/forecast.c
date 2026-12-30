@@ -97,6 +97,21 @@ static int read_hours(const JVal *steps, const JVal *v, Forecast *f)
         FcHour *h = &f->h[f->nhours];
         h->jd = f->cycle_jd + json_num(json_at(steps, i), 0) / 24.0;
         h->night = num(v, "dia", i) == 0;
+        /* formato 2: cada método aparte */
+        h->vt = num(v, "seeing_vt_libre", i);
+        h->vt_sd = num(v, "seeing_vt_libre_sigma", i);
+        h->hm = num(v, "seeing_hmnsp99_libre", i);
+        h->hm_sd = num(v, "seeing_hmnsp99_libre_sigma", i);
+        h->gmo = num(v, "seeing_suelo_mo", i);
+        h->gaxp = num(v, "seeing_suelo_axp", i);
+        h->tmo = num(v, "seeing_total_mo", i);
+        h->taxp = num(v, "seeing_total_axp", i);
+        h->clouds_sd = num(v, "nubes_total_sigma", i);
+        h->temp_sd = num(v, "temp2m_sigma", i);
+        h->wind_sd = num(v, "viento10_sigma", i);
+        h->jet_sd = num(v, "jet_sigma", i);
+        h->water = num(v, "agua_precipitable", i);
+        /* formato 1: los campos del servicio anterior, en los pronósticos guardados de entonces */
         h->seeing = num(v, "seeing", i);
         h->see_lo = num(v, "seeing_barra_baja", i);
         h->see_hi = num(v, "seeing_barra_alta", i);
@@ -106,26 +121,29 @@ static int read_hours(const JVal *steps, const JVal *v, Forecast *f)
         h->transp_cat = cat >= 1 && cat <= 8 ? cat : 0;
         h->clear = num(v, "despejado_prob", i);
         h->clear_cal = !strcmp(text(v, "calibrada", i), "true");
+        h->rain_prob = num(v, "lluvia_prob", i);
+        h->cape = num(v, "cape", i);
+        snprintf(h->agree, sizeof h->agree, "%.7s", text(v, "acuerdo", i));
+        /* los dos */
         h->low = inum(v, "nubes_baja", i);
         h->mid = inum(v, "nubes_media", i);
         h->high = inum(v, "nubes_alta", i);
         h->total = inum(v, "nubes_total", i);
         h->temp = num(v, "temp2m", i);
-        if (h->temp > 150) h->temp -= 273.15;      /* el contrato la da en K */
+        if (h->temp > 150) h->temp -= 273.15;      /* el formato 1 la daba en K; el 2, en °C */
         h->rh = num(v, "hr2m", i);
         h->dew_gap = num(v, "rocio_dif", i);
         h->wind = num(v, "viento10", i);
         h->wind_dir = num(v, "viento10_dir", i);
-        h->gust = num(v, "rafaga", i);
+        h->gust = num(v, "rafagas10", i);
+        if (isnan(h->gust)) h->gust = num(v, "rafaga", i);
         h->jet = num(v, "jet", i);
         h->rain = num(v, "lluvia", i);
-        h->rain_prob = num(v, "lluvia_prob", i);
         h->pressure = num(v, "presion", i);
-        h->li = num(v, "lftx4", i);
+        h->li = f->format >= 2 ? NAN : num(v, "lftx4", i);
         if (isnan(h->li)) h->li = num(v, "lftx", i);
-        h->cape = num(v, "cape", i);
-        snprintf(h->agree, sizeof h->agree, "%.7s", text(v, "acuerdo", i));
-        if (!isnan(h->seeing) || h->total >= 0 || !isnan(h->clear)) f->nhours++;
+        /* En el formato 2 cada paso de «horas» figura, aunque sus valores sean null (sin dato): se guarda igual. */
+        if (f->format >= 2 || !isnan(h->seeing) || h->total >= 0 || !isnan(h->clear)) f->nhours++;
     }
     return f->nhours > 0;
 }
@@ -139,33 +157,73 @@ static double distance_km(double la1, double lo1, double la2, double lo2)
 
 typedef struct { double lat, lon, km, elev; int sea; const JVal *v; } Node;
 
-/* La regla del contrato («eleccion_de_nodo»), con sus números si vienen en el mosaico. El mosaico trae solo los nodos
- * de su grado: de los cuatro que rodean el lugar, los que estén. Si ninguno está, el más cercano del mosaico. */
-static int choose_node(const JVal *tile, double lat, double lon, double elev, Node *best)
+/* La regla del contrato (docs/MOSAICOS.md), la misma de la consulta por lugar del sitio: el nodo más cercano con
+ * tierra ≥ 0,5 y, si el grado no tiene ninguno, el más cercano. Así el mismo lugar da los mismos números en la app,
+ * en Observatory y en la página. */
+static int choose_node(const JVal *tile, double lat, double lon, Node *best)
 {
-    const JVal *pts = json_get(tile, "puntos"), *rule = json_get(tile, "eleccion_de_nodo");
-    double per_km = rule ? json_num(json_get(rule, "metros_por_km"), 10) : 10;
-    double land_min = rule ? json_num(json_get(rule, "umbral_tierra"), 0.5) : 0.5;
+    const JVal *pts = json_get(tile, "puntos");
     if (!json_is(pts, J_OBJ)) return 0;
-    double bs[3] = { INFINITY, INFINITY, INFINITY };
-    Node b[3];                                      /* de tierra y alrededor; alrededor; cualquiera */
-    memset(b, 0, sizeof b);
+    double bl = INFINITY, ba = INFINITY;
+    Node land, any;
+    memset(&land, 0, sizeof land);
+    memset(&any, 0, sizeof any);
     for (int i = 0; i < pts->n; i++) {
         double la, lo;
         if (sscanf(pts->keys[i], "%lf,%lf", &la, &lo) != 2 || !json_is(pts->items[i], J_OBJ)) continue;
         const JVal *v = pts->items[i];
-        Node n = { la, lo, distance_km(lat, lon, la, lo), json_num(json_get(v, "orografia"), json_num(json_get(v, "orografia_m"), NAN)), 0, v };
-        n.sea = !(json_num(json_get(v, "tierra"), 1) > land_min);
-        int around = fabs(la - lat) < 0.25 && fabs(remainder(lo - lon, 360.0)) < 0.25;
-        double score = n.km + (isnan(n.elev) ? 0 : fabs(n.elev - elev) / (per_km > 0 ? per_km : 10));
-        if (around && !n.sea && score < bs[0]) { bs[0] = score; b[0] = n; }
-        if (around && n.km < bs[1]) { bs[1] = n.km; b[1] = n; }
-        double any = n.km + (n.sea ? 1000 : 0);     /* fuera de los cuatro, primero los de tierra */
-        if (any < bs[2]) { bs[2] = any; b[2] = n; }
+        Node n = { la, lo, distance_km(lat, lon, la, lo),
+                   json_num(json_get(v, "altura"), json_num(json_get(v, "orografia"), json_num(json_get(v, "orografia_m"), NAN))), 0, v };
+        n.sea = !(json_num(json_get(v, "tierra"), 1) >= 0.5);
+        if (!n.sea && n.km < bl) { bl = n.km; land = n; }
+        if (n.km < ba) { ba = n.km; any = n; }
     }
-    for (int k = 0; k < 3; k++)
-        if (b[k].v) { *best = b[k]; return 1; }
+    if (land.v) { *best = land; return 1; }
+    if (any.v) { *best = any; return 1; }
     return 0;
+}
+
+int fc_gfs_only(const Forecast *f, const char *field)
+{
+    size_t n = strlen(field);
+    for (const char *c = f->gfs; (c = strstr(c, field)); c += n)
+        if ((c == f->gfs || c[-1] == ',') && (c[n] == ',' || !c[n])) return 1;
+    return 0;
+}
+
+int fc_li_class(double li) { return isnan(li) || li >= 0 ? 0 : li > -3 ? 1 : 2; }
+
+/* Una lista de textos de JSON, unida con sep. */
+static void join_strings(const JVal *a, const char *sep, char *out, size_t n)
+{
+    out[0] = 0;
+    size_t k = 0;
+    for (int i = 0; json_is(a, J_ARR) && i < json_len(a); i++) {
+        const char *t = json_str(json_at(a, i), "");
+        if (!*t) continue;
+        int w = snprintf(out + k, k < n ? n - k : 0, "%s%s", k ? sep : "", t);
+        if (w < 0 || k + (size_t)w >= n) break;
+        k += (size_t)w;
+    }
+}
+
+/* La cabecera del formato 2: formato, modelos, corridas, del_gfs y créditos. Sin «formato»: el servicio anterior. */
+static void read_head(const JVal *v, Forecast *f)
+{
+    f->format = (int)json_num(json_get(v, "formato"), 1);
+    join_strings(json_get(v, "modelos"), ",", f->models, sizeof f->models);
+    join_strings(json_get(v, "del_gfs"), ",", f->gfs, sizeof f->gfs);
+    snprintf(f->credits, sizeof f->credits, "%s", json_str(json_get(v, "creditos"), ""));
+    const JVal *r = json_get(v, "corridas");
+    size_t k = 0;
+    f->runs[0] = 0;
+    for (int i = 0; json_is(r, J_OBJ) && i < r->n; i++) {
+        char list[96];
+        join_strings(r->items[i], ", ", list, sizeof list);
+        int w = snprintf(f->runs + k, sizeof f->runs - k, "%s%s %s", k ? " · " : "", r->keys[i], list);
+        if (w < 0 || k + (size_t)w >= sizeof f->runs) break;
+        k += (size_t)w;
+    }
 }
 
 /* ------------------------------------------------------------------ el brillo */
@@ -244,8 +302,10 @@ int fc_from_tile(const JVal *tile, double lat, double lon, double elev, Forecast
     const char *c = json_str(json_get(tile, "ciclo"), "");
     f->cycle_jd = fc_cycle_jd(c);
     Node n;
-    if (isnan(f->cycle_jd) || !choose_node(tile, lat, lon, elev, &n)) return 0;
+    (void)elev;
+    if (isnan(f->cycle_jd) || !choose_node(tile, lat, lon, &n)) return 0;
     snprintf(f->cycle, sizeof f->cycle, "%s", c);
+    read_head(tile, f);
     f->node_lat = n.lat; f->node_lon = n.lon; f->node_km = n.km; f->node_elev = n.elev; f->sea = n.sea;
     read_sky(tile, lat, lon, &f->sky);
     return read_hours(json_get(tile, "horas"), n.v, f);
@@ -273,27 +333,37 @@ int fc_nights(const Forecast *f, FcNight *out, int max)
         FcNight *n = &out[nn++];
         memset(n, 0, sizeof *n);
         n->first = i;
+        n->format = f->format;
         while (i + 1 < f->nhours && f->h[i + 1].night) i++;
         n->last = i;
-        double v[8][FC_MAX_HOURS];
+        enum { SEE, LO, HI, TR, CAT, CL, CLEAR, VT, HM, GMO, GAXP, TMO, TAXP, VTSD, HMSD, CLSD, WATER, NV };
+        double v[NV][FC_MAX_HOURS];
         int k = n->last - n->first + 1;
         n->li = n->cape = NAN;
         for (int j = 0; j < k; j++) {
             const FcHour *h = &f->h[n->first + j];
-            v[0][j] = h->seeing; v[1][j] = h->see_lo; v[2][j] = h->see_hi; v[3][j] = h->transp;
-            v[4][j] = h->transp_cat ? h->transp_cat : NAN; v[5][j] = h->total >= 0 ? h->total : NAN; v[6][j] = h->clear;
+            v[SEE][j] = h->seeing; v[LO][j] = h->see_lo; v[HI][j] = h->see_hi; v[TR][j] = h->transp;
+            v[CAT][j] = h->transp_cat ? h->transp_cat : NAN; v[CL][j] = h->total >= 0 ? h->total : NAN; v[CLEAR][j] = h->clear;
+            v[VT][j] = h->vt; v[HM][j] = h->hm; v[GMO][j] = h->gmo; v[GAXP][j] = h->gaxp; v[TMO][j] = h->tmo; v[TAXP][j] = h->taxp;
+            v[VTSD][j] = h->vt_sd; v[HMSD][j] = h->hm_sd; v[CLSD][j] = h->clouds_sd; v[WATER][j] = h->water;
             n->bar_cal |= h->bar_cal;
             n->single |= !strcmp(h->agree, "solo");
             if (!isnan(h->li) && !(h->li >= n->li)) n->li = h->li;
             if (!isnan(h->cape) && !(h->cape <= n->cape)) n->cape = h->cape;
         }
-        n->seeing = summary(v[0], k, 0); n->see_lo = summary(v[1], k, 0); n->see_hi = summary(v[2], k, 0);
-        n->transp = summary(v[3], k, 1);
-        double cat = summary(v[4], k, 0);
+        n->seeing = summary(v[SEE], k, 0); n->see_lo = summary(v[LO], k, 0); n->see_hi = summary(v[HI], k, 0);
+        n->transp = summary(v[TR], k, 1);
+        double cat = summary(v[CAT], k, 0);
         n->transp_cat = isnan(cat) ? 0 : (int)floor(cat + 0.5);
-        n->clouds = summary(v[5], k, 1);
-        n->clear = summary(v[6], k, 1);
-        n->unstable = n->li <= -6 || n->cape >= 2500 ? 2 : n->li <= -2 || n->cape >= 1000 ? 1 : 0;
+        n->clouds = summary(v[CL], k, 1);
+        n->clear = summary(v[CLEAR], k, 1);
+        n->vt = summary(v[VT], k, 0); n->hm = summary(v[HM], k, 0);
+        n->gmo = summary(v[GMO], k, 0); n->gaxp = summary(v[GAXP], k, 0);
+        n->tmo = summary(v[TMO], k, 0); n->taxp = summary(v[TAXP], k, 0);
+        n->vt_sd = summary(v[VTSD], k, 0); n->hm_sd = summary(v[HMSD], k, 0);
+        n->clouds_sd = summary(v[CLSD], k, 1); n->water = summary(v[WATER], k, 1);
+        if (f->format >= 2) n->unstable = fc_li_class(n->li);
+        else n->unstable = n->li <= -6 || n->cape >= 2500 ? 2 : n->li <= -2 || n->cape >= 1000 ? 1 : 0;
     }
     return nn;
 }
@@ -378,7 +448,7 @@ int fc_archive(const char *dir, const SasSite *s, const JVal *tile)
 {
     Forecast *fc = malloc(sizeof *fc);
     Node n;
-    if (!fc || !fc_from_tile(tile, s->lat, s->lon, s->height, fc) || !choose_node(tile, s->lat, s->lon, s->height, &n)) {
+    if (!fc || !fc_from_tile(tile, s->lat, s->lon, s->height, fc) || !choose_node(tile, s->lat, s->lon, &n)) {
         free(fc);
         return 0;
     }
@@ -395,8 +465,8 @@ int fc_archive(const char *dir, const SasSite *s, const JVal *tile)
             s->lat, s->lon, s->height, n.lat, n.lon, n.km, n.sea ? "true" : "false");
     if (!isnan(n.elev)) fprintf(f, ",\"orografia_m\":%.10g", n.elev);
     fputs("}", f);
-    static const char *const HEAD[] = { "version_metodo", "metodo", "modelo", "capa_suelo", "lambda_nm", "cenit", "creditos",
-                                        "procedencia", "horas" };
+    static const char *const HEAD[] = { "formato", "modelos", "corridas", "del_gfs", "version_metodo", "metodo", "modelo",
+                                        "capa_suelo", "lambda_nm", "cenit", "creditos", "procedencia", "horas" };
     for (size_t i = 0; i < sizeof HEAD / sizeof *HEAD; i++) {
         const JVal *v = json_get(tile, HEAD[i]);
         if (v) { fprintf(f, ",\n\"%s\":", HEAD[i]); put_val(f, v); }
@@ -436,6 +506,7 @@ int fc_load(const char *path, Forecast *f)
     f->sky.trend = json_num(json_get(s, "tendencia"), NAN);
     f->sky.year = (int)json_num(json_get(s, "anio"), 0);
     f->sky.provisional = json_bool(json_get(s, "provisional"), 1);
+    read_head(v, f);
     ok = ok && read_hours(json_get(v, "horas"), json_get(v, "valores"), f);
     json_free(v);
     return ok;

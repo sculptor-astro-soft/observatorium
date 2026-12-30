@@ -22,8 +22,20 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
   fondo el color del cielo según la altura del Sol (celeste de día, casi negro de noche, un tono por cada
   crepúsculo, sin degradé: cada cambio cae en su raya), y la tabla lo dice hora por hora. Los promedios (seeing, nubes)
   siguen siendo con el Sol a menos de −12°, el criterio del servicio (`dia` = 0).
-- **Nubes: dos números que no se mezclan** (pedido el 24-dic-2026). «Probabilidad de nublado» = 1 − `despejado_prob`, la de
-  más de 30 % de nubes; «cielo cubierto» = `nubes_total`, con las capas al lado. No se dice «despejado» ni «nubes» a secas.
+- **El pronóstico es el formato 2 de seeing-model** (decidido el 29-dic-2026; contrato en `docs/MOSAICOS.md` de seeing-model):
+  - **ningún método es «el» seeing**: los cuatro van lado a lado, con su nombre, la atmósfera libre (Vernin-Tatarski, HMNSP99) arriba y
+    con el mismo peso, debajo, la libre más la capa de suelo (Monin-Obukhov, AXP), para que los totales no se lean como «el resultado».
+    No se promedian ni se mezclan, ni se colorean como «bueno» o «malo»;
+  - los `_sigma` son la **dispersión entre modelos**, no una barra de error: la franja del gráfico es la de VT y lo dice; las nubes van «± dispersión»;
+  - lo que nombra `del_gfs` lleva **†**; se dice qué modelos entraron en la media; los créditos salen del mosaico;
+  - el **agua precipitable** va con su nombre y su unidad, sin nada que la haga pasar por la transparencia;
+  - el **punto de rocío** es `temp2m` − `rocio_dif` (lo autoriza el contrato);
+  - el **lifted index** (GFS) como la página del servicio: de 0 a −3 K algo inestable, desde −3 K inestable. Sin ícono de tormenta;
+  - el **nodo** es el del contrato (el más cercano con tierra ≥ 0,5; si no hay, el más cercano), igual que Observatory y la página: ya no
+    cuenta la altura;
+  - los pronósticos del **servicio anterior** ya guardados se siguen leyendo y se muestran marcados «servicio anterior»: borrarlos sería perder datos.
+- **Nubes**: «cielo cubierto» = `nubes_total`, con las capas al lado y su dispersión. La «probabilidad de nublado» (1 − `despejado_prob`) era del
+  servicio anterior y solo la muestran sus pronósticos guardados. No se dice «despejado» ni «nubes» a secas.
 - **La bitácora es la de Observing Log**: mismo `session.json`, mismos códigos y mismas reglas. Lo del escritorio va dentro
   de `data` (Android lo conserva): `seeing_arcsec`, `mag_limite_ccd`, `strehl`, `rms_waves`, `pv_waves`, `lambda_nm`, `study`,
   `desvio_reloj_s`, `desvio_reloj_error_s`. Lo que Android no sabe mostrar se escribe además como primer renglón de `text`, y
@@ -31,8 +43,9 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
   `startest`; un seeing medido es una entrada `cond`. No se inventan tipos de entrada.
 - **Los estudios de Telescopium se leen, no se tocan** (`~/.local/share/telescopium/estudios`).
 - **El gráfico** (24-dic-2026): nubes en tres filas (altas, medias, bajas), blanco = nubes y oscuro = cielo limpio, un bloque
-  por dato y seis tonos, con su escala; el Sol en el horizonte y los tres crepúsculos en verticales, rotulados en su raya; altura de la Luna con su eje a la derecha; el seeing con una
-  curva monótona (`core/curve`), nunca un spline que se pase de los datos, y con los datos marcados.
+  por dato y seis tonos, con su escala; el Sol en el horizonte y los tres crepúsculos en verticales, rotulados en su raya; altura de la Luna con su eje a la derecha; el seeing con
+  curvas monótonas (`core/curve`), nunca un spline que se pase de los datos, y con los datos marcados: cuatro curvas (libres en el color de
+  la curva, VT llena y HMNSP99 a trazos; totales en azul —rojo apagado en visión nocturna—, MO llena y AXP a trazos), las referencias en dos renglones.
 - **«Esta noche» es el gráfico** (24-dic-2026): arriba, dos renglones con lo que él no dice; las horas del Sol y la Luna están en sus rayas y el
   brillo de cielo, a la derecha. El detalle completo queda en el globo de ayuda del resumen.
 - **La capa de brillo** va por clase de Bortle (Martínez-Ledesma et al. 2019), con los colores de monitoreo-sqm-cure y la escala doble
@@ -42,7 +55,8 @@ histórico y calibración; 0.4 los PDF y la línea de comandos completa.
 - **Las nubes, abajo, en tres franjas altas** con el símbolo de una nube y el nombre de la capa. Se probaron como barras detrás del seeing
   (por altura, lado a lado y apiladas) y el usuario prefirió las franjas.
 - **El recuadro de la derecha** es la tabla de Ephemerides con los datos del servicio propio: un renglón por dato (cada tres horas), sin
-  interpolar. La columna es el cielo cubierto, no la probabilidad de nublado.
+  interpolar. La columna es el cielo cubierto, no la probabilidad de nublado. El seeing va en dos renglones chicos por celda (arriba VT y HMNSP99,
+  abajo MO y AXP), sin colores de calidad.
 - **El título de la ventana es «Observatorium»**, sin «Sculptor» (pedido del usuario): con el prefijo se confunde con la suite.
 - **Una sesión, varios instrumentos** (24-dic-2026): no hay una bitácora por telescopio. Cada entrada lleva el suyo en `telescope` o
   `instrument` (las claves de Observing Log; en fotos y notas Android las conserva) y las pestañas filtran. Las condiciones y el

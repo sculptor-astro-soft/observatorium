@@ -140,10 +140,9 @@ static void places_fill(App *a)
         const SasSite *s = &p->sites[i];
         FcNight n[MAX_NIGHTS];
         int ok = fc_load_last(app_user_dir(), s, f), k = ok ? fc_tonight(f, n, fc_nights(f, n, MAX_NIGHTS), sas_jd_now()) : -1;
-        char line[96];
-        if (k >= 0 && !isnan(n[k].seeing) && !isnan(n[k].clear)) snprintf(line, sizeof line, _("%.1f″ · prob. nublado %.0f %%"), n[k].seeing, 100 * (1 - n[k].clear));
-        else snprintf(line, sizeof line, "%s", _("sin pronóstico"));
+        char *line = k >= 0 ? night_brief(&n[k]) : g_strdup(_("sin pronóstico"));
         char *t = g_markup_printf_escaped("<b>%s</b>%s\n<small>%s</small>", s->name, i == p->current ? " ★" : "", line);
+        g_free(line);
         GdkPixbuf *pb = place_thumb(s, ok ? f : NULL, a->st.night);
         GtkTreeIter it;
         gtk_list_store_append(a->places, &it);

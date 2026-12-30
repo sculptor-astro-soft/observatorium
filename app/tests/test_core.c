@@ -24,7 +24,8 @@ static int n, bad;
 static void ok(const char *what, int c) { n++; if (!c) { bad++; printf("MAL  %s\n", what); } }
 static void near(const char *what, double x, double y, double tol) { n++; if (!(fabs(x - y) <= tol)) { bad++; printf("MAL  %s: %.6f, se esperaba %.6f\n", what, x, y); } }
 
-/* Los casos de SkyForecastTest.kt (Observatory), más el nodo con la altura. */
+/* Un pronóstico del servicio anterior (formato 1, sintético, como los casos que tenía SkyForecastTest.kt): los guardados
+ * de entonces se siguen leyendo. Sin «formato» en el mosaico. */
 #define VALS "\"dia\":[1,1,0,0,0,0,1,1,0],\"seeing_barra_baja\":[null,null,0.9,1.1,1.2,0.8,null,null,1.0]," \
     "\"seeing_barra_alta\":[null,null,1.6,1.8,2.1,1.3,null,null,1.7],\"seeing_barra_calibrada\":[\"false\",\"false\",\"false\",\"false\",\"false\",\"false\",\"false\",\"false\",\"false\"]," \
     "\"despejado_prob\":[0.2,0.3,0.6,0.8,0.9,0.7,0.4,0.3,0.5],\"calibrada\":[\"true\",\"true\",\"true\",\"true\",\"true\",\"true\",\"true\",\"true\",\"true\"]," \
@@ -76,18 +77,20 @@ static void test_tile(void)
     near("la temperatura, de K a °C", f->h[0].temp, 21, 1e-9);
     ok("una barra sin calibrar y una probabilidad calibrada", !f->h[2].bar_cal && f->h[2].clear_cal);
     ok("lo que falta es NAN", isnan(f->h[0].see_lo) && isnan(f->h[0].gust) && isnan(f->h[0].pressure));
-    /* −34.90 está a 11 km del nodo de −35 (600 m de altura) y a 17 km del de −34.75 (30 m) */
+    ok("sin «formato»: el servicio anterior", f->format == 1);
+    /* −34.90 está a 11 km del nodo de −35 (600 m de altura) y a 17 km del de −34.75 (30 m): la regla del contrato es
+     * el más cercano de tierra, sin mirar la altura */
     fc_from_tile(t, -34.90, -55.80, 20, f);
-    near("en un lugar bajo, el nodo de su altura", f->node_lat, -34.75, 1e-9);
+    near("el más cercano de tierra, en un lugar bajo", f->node_lat, -35, 1e-9);
     fc_from_tile(t, -34.90, -55.80, 600, f);
-    near("en uno alto, el otro", f->node_lat, -35, 1e-9);
+    near("y en uno alto", f->node_lat, -35, 1e-9);
     fc_from_tile(t, -34.80, -55.90, 20, f);
     int nn = fc_nights(f, k, 8);
     ok("dos noches", nn == 2 && k[0].first == 2 && k[0].last == 5 && k[1].first == 8);
     near("mediana del seeing", k[0].seeing, 1.3, 1e-9);
     near("media de las nubes", k[0].clouds, 16.25, 1e-9);
     near("media de despejado", k[0].clear, 0.75, 1e-9);
-    ok("inestable por el lifted index", k[0].unstable == 1 && k[0].li == -2.5 && k[0].cape == 900);
+    ok("inestable por el lifted index (regla del formato 1)", k[0].unstable == 1 && k[0].li == -2.5 && k[0].cape == 900);
     ok("un solo modelo en alguna hora", k[0].single && !k[1].single);
     double t0 = f->cycle_jd;
     ok("esta noche: la que no terminó", fc_tonight(f, k, nn, t0) == 0 && fc_tonight(f, k, nn, t0 + 15.9 / 24) == 0 &&
@@ -135,6 +138,77 @@ static void test_tile(void)
         if (b) json_free(b);
     }
     free(f);
+}
+
+/* Un mosaico real del servicio (formato 2), bajado de sculptor-astro.net/seeing-model el 29/12/2026: el ciclo
+ * 2026122912, el grado de El Pinar. Los valores esperados se leen de ese archivo. */
+static void test_tile2(void)
+{
+    JVal *t = json_load("tests/t_-35_-56_2026122912.json");
+    Forecast *f = malloc(sizeof *f);
+    FcNight k[8];
+    ok("el mosaico real se lee", t && fc_from_tile(t, -34.80, -55.90, 20, f));
+    ok("formato 2", f->format == 2 && !strcmp(f->cycle, "2026122912"));
+    near("el nodo de tierra más cercano: −34,75", f->node_lat, -34.75, 1e-9);
+    near("y −56 (los de −35 son de mar)", f->node_lon, -56, 1e-9);
+    near("la altura del nodo", f->node_elev, 29, 1e-9);
+    ok("24 pasos, de +3 a +72 h", f->nhours == 24 && fabs((f->h[23].jd - f->cycle_jd) * 24 - 72) < 1e-6);
+    ok("los modelos de la media", !strcmp(f->models, "aifs,arpege,gem,gfs,icon,ifs"));
+    ok("las corridas", strstr(f->runs, "ifs 2026122900") != NULL);
+    ok("del GFS solo: la capa de suelo y los totales", fc_gfs_only(f, "seeing_suelo_mo") && fc_gfs_only(f, "seeing_total_axp") &&
+       fc_gfs_only(f, "lftx") && !fc_gfs_only(f, "seeing_vt_libre") && !fc_gfs_only(f, "seeing"));
+    ok("los créditos", !strncmp(f->credits, "Media de GFS", 12));
+    /* el primer paso es de día: el AXP es nocturno y viene vacío; los demás, con valor */
+    ok("de día", !f->h[0].night && isnan(f->h[0].gaxp) && isnan(f->h[0].taxp));
+    near("VT libre", f->h[0].vt, 0.5, 1e-9);
+    near("HMNSP99 libre", f->h[0].hm, 0.54, 1e-9);
+    near("suelo MO", f->h[0].gmo, 4.14, 1e-9);
+    near("total MO", f->h[0].tmo, 4.21, 1e-9);
+    near("°C como viene", f->h[0].temp, 29.5, 1e-9);
+    near("Td = temp2m − rocio_dif", f->h[0].temp - f->h[0].dew_gap, 17.6, 1e-9);
+    near("agua precipitable", f->h[0].water, 25, 1e-9);
+    near("dispersión de las nubes", f->h[0].clouds_sd, 13, 1e-9);
+    ok("sin campos del servicio anterior", isnan(f->h[0].seeing) && f->h[0].transp_cat == 0 && isnan(f->h[0].clear) && isnan(f->h[0].gust));
+    ok("el cuarto paso, de noche, con AXP", f->h[3].night && fabs(f->h[3].taxp - 0.9) < 1e-9);
+    int nn = fc_nights(f, k, 8);
+    ok("tres noches", nn == 3 && k[0].first == 3 && k[0].last == 5 && k[1].first == 11 && k[2].first == 19);
+    near("mediana de VT", k[0].vt, 0.5, 1e-9);
+    near("mediana de HMNSP99", k[0].hm, 0.56, 1e-9);
+    near("mediana del suelo MO", k[0].gmo, 0.05, 1e-9);
+    near("mediana del suelo AXP", k[0].gaxp, 0.68, 1e-9);
+    near("mediana del total MO", k[0].tmo, 0.51, 1e-9);
+    near("mediana del total AXP", k[0].taxp, 0.9, 1e-9);
+    near("mediana de la dispersión de VT", k[0].vt_sd, 0.02, 1e-9);
+    near("media de las nubes", k[0].clouds, 95, 1e-9);
+    near("media de su dispersión", k[0].clouds_sd, 6, 1e-9);
+    near("media del agua precipitable", k[0].water, 45, 1e-9);
+    ok("lifted index de superficie: −5,4 K, inestable", k[0].li == -5.4 && k[0].unstable == 2);
+    ok("la segunda noche, estable", k[1].unstable == 0 && fabs(k[1].taxp - 1.36) < 1e-9);
+    ok("las clases del lifted index", fc_li_class(0) == 0 && fc_li_class(-2.9) == 1 && fc_li_class(-3) == 2 && fc_li_class(NAN) == 0);
+    /* un lugar sobre el mar del grado: el nodo de tierra más cercano igual */
+    fc_from_tile(t, -34.99, -55.01, 0, f);
+    ok("desde el mar, el nodo de tierra más cercano", fabs(f->node_lat + 34.75) < 1e-9 && fabs(f->node_lon + 55.25) < 1e-9);
+
+    /* se archiva y se vuelve a leer con su cabecera */
+    char tmpd[700], dir[760];
+    snprintf(dir, sizeof dir, "%s/ob-test2-%d", sas_tmp_dir(tmpd, sizeof tmpd), (int)getpid());
+    SasSite s;
+    memset(&s, 0, sizeof s);
+    snprintf(s.name, sizeof s.name, "El Pinar");
+    snprintf(s.id, sizeof s.id, "pinar");
+    s.lat = -34.80; s.lon = -55.90; s.height = 20;
+    Forecast *g2 = malloc(sizeof *g2);
+    fc_from_tile(t, s.lat, s.lon, s.height, f);
+    ok("se archiva el formato 2", fc_archive(dir, &s, t) && fc_load_last(dir, &s, g2));
+    int same = g2->format == 2 && g2->nhours == f->nhours && !strcmp(g2->models, f->models) && !strcmp(g2->gfs, f->gfs);
+    for (int i = 0; same && i < f->nhours; i++)
+        same = g2->h[i].jd == f->h[i].jd && g2->h[i].vt == f->h[i].vt && g2->h[i].tmo == f->h[i].tmo &&
+               (isnan(g2->h[i].taxp) ? isnan(f->h[i].taxp) : g2->h[i].taxp == f->h[i].taxp) && g2->h[i].night == f->h[i].night;
+    ok("igual que el mosaico, con su cabecera", same);
+    sas_rmtree(dir);
+    free(g2);
+    free(f);
+    if (t) json_free(t);
 }
 
 static void test_bortle(void)
@@ -590,6 +664,7 @@ int main(void)
 {
     test_urls();
     test_tile();
+    test_tile2();
     test_bortle();
     test_night();
     test_clock();
