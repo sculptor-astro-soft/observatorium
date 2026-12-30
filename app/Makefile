@@ -46,7 +46,7 @@ APP  = observatorium
 # core/: sin GTK. profile es el perfil del observador compartido por la familia; sastime, json y profile son los de
 # Ephemerides; forecast (seeing-model), skynight (el Sol y
 # la Luna), sntp (el reloj contra UTC), logbook, zip, lists y obs (la bitácora de Observing Log) son propios.
-CORE = core/sastime.o core/json.o core/profile.o core/skynight.o core/forecast.o core/datasets.o core/sntp.o core/logbook.o core/zip.o \
+CORE = core/sastime.o core/json.o core/profile.o core/skynight.o core/forecast.o core/measures.o core/datasets.o core/sntp.o core/logbook.o core/zip.o \
        core/lists.o core/obs.o core/curve.o core/tasks.o core/nightplan.o core/sas_compat.o
 SRC  = src/settings.o src/net.o src/views.o src/skymap.o src/launcher.o src/dialogs.o src/clock.o src/logpage.o src/logdlg.o src/tasks.o src/planpage.o src/cli.o src/app.o src/ob_icons.o \
        src/mapview.o src/splash.o src/i18n.o src/app_icon.o src/about.o src/sculptor_icons.o
