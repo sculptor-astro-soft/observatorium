@@ -4,6 +4,7 @@
 #include "../core/forecast.h"
 #include "../core/lists.h"
 #include "../core/logbook.h"
+#include "../core/measures.h"
 #include "../core/obs.h"
 #include "../core/sastime.h"
 #include "../core/skynight.h"
@@ -263,6 +264,113 @@ static void test_service(void)
     ok("los decimales con que vino", fc_mag_digits(g.mag[0]) == 2 && fc_mag_digits(g.mag[2]) == 1);
     fc_sky_grid_free(&g);
     json_free(t);
+}
+
+/* Medidas sintéticas: lo pronosticado son números cualquiera y lo medido sale de una regla conocida. */
+static void add(MeasureList *l, int night, double seeing, double fc)
+{
+    l->m = realloc(l->m, sizeof *l->m * (size_t)(l->n + 1));
+    Measure *m = &l->m[l->n];
+    memset(m, 0, sizeof *m);
+    snprintf(m->id, sizeof m->id, "m%d", l->n++);
+    snprintf(m->night, sizeof m->night, "2026-11-%02d", night % 100);
+    snprintf(m->place_id, sizeof m->place_id, "p");
+    snprintf(m->gear, sizeof m->gear, "A");
+    m->jd = 2461345.5 + night;
+    m->seeing = seeing;
+    m->raw = m->alt = m->elev = m->lambda = NAN;
+    for (int k = 0; k < MS_NVAL; k++) m->v[k] = NAN;
+    m->v[MS_TOTAL_MO] = fc;
+    m->paired = 1;
+}
+
+static void test_measures(void)
+{
+    static const double P[] = { 0.6, 0.9, 1.3, 0.7, 1.8, 1.1 };
+    MeasureList l = { 0, NULL };
+    /* una capa local de 0,8″ exacta */
+    for (int i = 0; i < 6; i++) add(&l, i + 1, pow(pow(P[i], 5 / 3.0) + pow(0.8, 5 / 3.0), 0.6), P[i]);
+    MsFit f = ms_fit(&l, "p", "A", MS_TOTAL_MO);
+    ok("capa local: la elige", f.nights == 6 && f.chosen == MS_LOCAL && !f.alike && f.state[MS_LOCAL] == MS_OK);
+    near("capa local: J", f.j, pow(0.8, 5 / 3.0), 1e-9);
+    near("entra de a poco: 6/16", f.weight, 0.375, 1e-12);
+    near("seeing local con el peso", ms_local(&f), pow(0.375 * pow(0.8, 5 / 3.0), 0.6), 1e-9);
+    near("corregido", ms_correct(&f, MS_LOCAL, 1), pow(1 + 0.375 * pow(0.8, 5 / 3.0), 0.6), 1e-9);
+    ok("otro lugar, otro equipo u otro total: nada", !ms_fit(&l, "q", "A", MS_TOTAL_MO).nights && !ms_fit(&l, "p", "B", MS_TOTAL_MO).nights &&
+                                                     !ms_fit(&l, "p", "A", MS_TOTAL_AXP).nights && isnan(ms_correct(&f, MS_LOCAL, NAN)));
+    ms_free(&l);
+    /* un factor exacto, hacia abajo: la capa local no vale */
+    for (int i = 0; i < 6; i++) add(&l, i + 1, P[i] * 0.7, P[i]);
+    f = ms_fit(&l, "p", NULL, MS_TOTAL_MO);
+    ok("factor: la capa local no vale", !f.local_valid && f.chosen == MS_FACTOR && f.state[MS_FACTOR] == MS_OK && f.state[MS_LOCAL] == MS_SCATTERED);
+    near("factor: c", f.c, log(0.7), 1e-12);
+    near("factor: corregido", ms_correct(&f, MS_FACTOR, 1), exp(0.375 * log(0.7)), 1e-12);
+    ok("y la otra forma no da nada", isnan(ms_correct(&f, MS_LOCAL, 1)) && isnan(ms_local(&f)));
+    /* cuatro medidas más de la misma noche no son noches */
+    for (int i = 0; i < 4; i++) add(&l, 1, P[0] * 0.7, P[0]);
+    f = ms_fit(&l, "p", NULL, MS_TOTAL_MO);
+    ok("cada noche cuenta una vez", f.nights == 6 && f.measures == 10);
+    ms_free(&l);
+    for (int i = 0; i < 4; i++) add(&l, i + 1, P[i] * 1.4, P[i]);
+    ok("con cuatro noches no se ofrece", ms_fit(&l, "p", NULL, MS_TOTAL_MO).state[MS_FACTOR] == MS_FEW);
+    ms_free(&l);
+    for (int i = 0; i < 6; i++) add(&l, i + 1, P[i] * (i % 2 ? 2 : 0.6), P[i]);
+    f = ms_fit(&l, "p", NULL, MS_TOTAL_MO);
+    ok("muy dispersas: tampoco", f.state[MS_FACTOR] == MS_SCATTERED && f.state[MS_LOCAL] == MS_SCATTERED);
+    ms_free(&l);
+    /* todas las noches iguales: no se distinguen, y queda la capa local */
+    for (int i = 0; i < 6; i++) add(&l, i + 1, i % 2 ? 1.42 : 1.38, 1);
+    f = ms_fit(&l, "p", NULL, MS_TOTAL_MO);
+    ok("casi iguales: no se distinguen", f.alike == (fabs(f.sd_factor - f.sd_local) <= CASI_IGUALES * fmax(f.sd_factor, f.sd_local)) && f.chosen == MS_LOCAL);
+    ms_free(&l);
+
+    /* emparejar con el mosaico real, y el archivo de ida y vuelta */
+    char tmpd[700], dir[760], p[900];
+    snprintf(dir, sizeof dir, "%s/ob-medidas-%d", sas_tmp_dir(tmpd, sizeof tmpd), (int)getpid());
+    mkdir(dir, 0755);
+    JVal *t = json_load("tests/t_-35_-56_2026122912.json");
+    SasSite s;
+    memset(&s, 0, sizeof s);
+    snprintf(s.id, sizeof s.id, "p");
+    s.lat = -34.80; s.lon = -55.90; s.tz_hours = -3;
+    ok("mosaico", t && fc_archive(dir, &s, t));
+    json_free(t);
+    add(&l, 1, 1.5, 1);
+    Measure *m = &l.m[0];
+    m->paired = 0;
+    sas_parse_iso("2026-12-30T04:20:00Z", &m->jd);
+    ms_night(m->jd, &s, m->night);
+    ok("la noche lleva la fecha del atardecer", !strcmp(m->night, "2026-12-29"));
+    ok("se empareja", ms_pair(m, dir, &s) && !strcmp(m->cycle, "2026122912") && m->format == 2);
+    double jd;
+    sas_parse_iso("2026-12-30T03:00:00Z", &jd);
+    near("con el paso más cercano", m->step_jd, jd, 1e-6);
+    ok("y sus seis valores", m->v[MS_VT] > 0 && m->v[MS_HMNSP99] > 0 && m->v[MS_SUELO_MO] > 0 && m->v[MS_SUELO_AXP] > 0 &&
+                             m->v[MS_TOTAL_MO] > 0 && m->v[MS_TOTAL_AXP] > 0);
+    m->note = strdup("dijo «1,5″»\n\"y\" \\ algo");
+    add(&l, 2, 2, 1);
+    l.m[1].paired = 0;
+    sas_parse_iso("2026-12-29T13:00:00Z", &l.m[1].jd);
+    ok("a dos horas del primer paso no hay pareja", !ms_pair(&l.m[1], dir, &s));
+    sas_parse_iso("2026-12-29T11:00:00Z", &l.m[1].jd);
+    ok("ni antes del ciclo", !ms_pair(&l.m[1], dir, &s));
+    snprintf(p, sizeof p, "%s/m.json", dir);
+    ok("exportar", ms_write(&l, p, "observatorium"));
+    MeasureList b = { 0, NULL };
+    int sk = -1;
+    ok("importar", ms_read(&b, p, &sk) == 2 && !sk && b.n == 2);
+    ok("dos veces no duplica", ms_read(&b, p, &sk) == 0 && b.n == 2);
+    ok("ida y vuelta", b.n == 2 && b.m[0].paired && !b.m[1].paired && !strcmp(b.m[0].note, l.m[0].note) && fabs(b.m[0].jd - l.m[0].jd) < 1e-6 &&
+                       !memcmp(b.m[0].v, l.m[0].v, sizeof l.m[0].v) && isnan(b.m[0].raw) && !b.m[1].note);
+    write_text(p, "{\"format\":\"sculptor-medidas-seeing\",\"version\":2,\"medidas\":[]}");
+    ok("una versión más nueva se rechaza", ms_read(&b, p, NULL) == -2);
+    write_text(p, "{\"format\":\"otro\",\"medidas\":[]}");
+    ok("otro formato también", ms_read(&b, p, NULL) == -1);
+    write_text(p, "{\"format\":\"sculptor-medidas-seeing\",\"version\":1,\"medidas\":[{\"id\":\"x\"},3]}");
+    ok("lo que no se entiende se cuenta", ms_read(&b, p, &sk) == 0 && sk == 2);
+    ms_free(&b);
+    ms_free(&l);
+    sas_rmtree(dir);
 }
 
 static void test_bortle(void)
@@ -720,6 +828,7 @@ int main(void)
     test_tile();
     test_tile2();
     test_service();
+    test_measures();
     test_bortle();
     test_night();
     test_clock();
