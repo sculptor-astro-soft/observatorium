@@ -1,10 +1,17 @@
 /* Observatorium — el pronóstico y el brillo de cielo del servicio seeing-model (sculptor-astro.net/seeing-model).
  *
- * El contrato es el README de seeing-model (§3) y la cabecera de cada mosaico. Un mosaico cubre 1°×1° con sus nodos
- * de 0,25°: el servidor solo se entera de un cuadrado de unos 100 km, sin identificadores. Las reglas:
- *   - el nodo es, de los cuatro que rodean el lugar, el de tierra con el menor distancia + desnivel/10 (km, m);
- *   - las nubes no llevan barra: su confianza es la probabilidad de despejado;
- *   - «acuerdo: solo» no es más certeza; una barra sin calibrar es provisoria.
+ * El contrato es docs/MOSAICOS.md de seeing-model, formato 2. Un mosaico cubre 1°×1° con sus 16 nodos de 0,25°: el
+ * servidor solo se entera de un cuadrado de unos 100 km, sin identificadores. Las reglas:
+ *   - el nodo es el más cercano con tierra ≥ 0,5 y, si el grado no tiene ninguno, el más cercano (como la consulta
+ *     por lugar del sitio: el mismo lugar da los mismos números en todos lados);
+ *   - no hay un campo «seeing» y ningún método es «el» seeing: van lado a lado, cada uno con su nombre, y no se
+ *     promedian ni se mezclan; los totales no son sumas;
+ *   - los «_sigma» son la dispersión entre modelos, no una barra de error calibrada;
+ *   - lo que nombra «del_gfs» es de un solo modelo, y se dice;
+ *   - null es «sin dato»: no se rellena ni se interpola;
+ *   - el punto de rocío es temp2m − rocio_dif (la definición de rocio_dif).
+ * Los pronósticos del servicio anterior (formato 1) que ya estaban guardados se siguen leyendo, con sus campos de
+ * entonces, y se muestran marcados «servicio anterior».
  *
  * Lo que se archiva es el nodo del lugar tal como vino (sin recortar campos), un JSON por ciclo:
  *     <datos>/pronosticos/<id del lugar>/<AAAAMM>/<ciclo>.json
@@ -22,6 +29,13 @@
 typedef struct {
     double jd;                                  /* UTC */
     int    night;                               /* 1 de noche según el propio pronóstico */
+    /* formato 2: el seeing en el cenit a 500 nm (″), cada método aparte; NAN si falta */
+    double vt, vt_sd, hm, hm_sd;                /* atmósfera libre: Vernin-Tatarski y HMNSP99 (media y dispersión) */
+    double gmo, gaxp;                           /* capa de suelo (GFS): Monin-Obukhov y AXP (este, solo de noche) */
+    double tmo, taxp;                           /* la libre VT más cada capa de suelo */
+    double clouds_sd, temp_sd, wind_sd, jet_sd; /* dispersión entre modelos */
+    double water;                               /* agua precipitable, mm */
+    /* formato 1 (el servicio anterior): solo en los pronósticos guardados de entonces */
     double seeing, see_lo, see_hi;              /* ″ en el cenit a 500 nm, y su barra ±1σ; NAN si falta */
     int    bar_cal;                             /* 0: barra provisoria */
     double transp; int transp_cat;              /* mag por masa de aire; 1 (la mejor) – 8, 0 si falta */
@@ -42,6 +56,11 @@ typedef struct {
 typedef struct {
     char   cycle[12];                           /* "2026122212" */
     double cycle_jd;
+    int    format;                              /* 2 el servicio actual; 1 el anterior (pronósticos guardados) */
+    char   models[160];                         /* los de la media, separados por coma: "aifs,arpege,gem,gfs,icon,ifs" */
+    char   runs[320];                           /* "gfs 2026122912 · ifs 2026122900 · …" */
+    char   gfs[320];                            /* los campos de «del_gfs», separados por coma */
+    char   credits[640];
     double node_lat, node_lon, node_km, node_elev;
     int    sea;                                 /* ninguno de los nodos era de tierra */
     int    nhours;
@@ -51,12 +70,17 @@ typedef struct {
 
 /* Una noche: las horas seguidas con night, de h[first] a h[last], y su resumen. */
 typedef struct {
-    int    first, last;
-    double seeing, see_lo, see_hi;              /* medianas */
+    int    first, last, format;
+    double vt, hm, gmo, gaxp, tmo, taxp;        /* formato 2: la mediana de cada método, aparte */
+    double vt_sd, hm_sd;                        /* la mediana de la dispersión entre modelos */
+    double clouds_sd, water;                    /* medias */
+    double seeing, see_lo, see_hi;              /* formato 1: medianas */
     int    bar_cal, transp_cat, single;
     double transp, clouds, clear;               /* medias */
     double li, cape;                            /* lo más inestable; NAN si falta */
-    int    unstable;                            /* 0; 1 desde −2 K o 1000 J/kg; 2 desde −6 K o 2500 J/kg */
+    int    unstable;                            /* formato 2 (lifted index del GFS, como la página del servicio): 0;
+                                                 * 1 de 0 a −3 K, algo inestable; 2 desde −3 K, inestable.
+                                                 * formato 1: 1 desde −2 K o 1000 J/kg; 2 desde −6 K o 2500 J/kg */
 } FcNight;
 
 /* Las direcciones, bajo $OBSERVATORIUM_SEEING_MODEL o https://sculptor-astro.net/seeing-model/v1. */
@@ -71,9 +95,16 @@ int  fc_cycle_before(const char *cycle, int hours, char out[12]);
 /* El último ciclo de un latest.json. 1 si lo tiene. */
 int  fc_latest_cycle(const char *path, char out[12]);
 
-/* Lee un mosaico y elige el nodo del lugar. 0 si no sirve. elev en m. */
+/* El formato que esta versión lee del servicio. */
+#define FC_FORMAT_NOW 2
+
+/* Lee un mosaico y elige el nodo del lugar. 0 si no sirve. elev en m (no entra en la elección del nodo). */
 int  fc_from_tile(const JVal *tile, double lat, double lon, double elev, Forecast *f);
 int  fc_nights(const Forecast *f, FcNight *out, int max);
+/* Si un campo del contrato es del GFS solo, según «del_gfs». */
+int  fc_gfs_only(const Forecast *f, const char *field);
+/* Las clases del lifted index (formato 2): 0, 1 o 2, como unstable. */
+int  fc_li_class(double li);
 /* La primera noche que no terminó en jd; −1 si no hay. */
 int  fc_tonight(const Forecast *f, const FcNight *n, int nn, double jd);
 
@@ -98,7 +129,7 @@ typedef struct { double lat, lon, deg; int rows, cols; float *mag; } SkyGrid;
 int  fc_sky_grid(const JVal *tile, SkyGrid *g);
 void fc_sky_grid_free(SkyGrid *g);
 
-/* Los nombres de la transparencia (categorías 1–8 de 7Timer!), en español, para _(). */
+/* Los nombres de la transparencia (categorías 1–8 de 7Timer!), en español, para _(); solo para el formato 1. */
 const char *fc_transp_name(int cat);
 
 #endif

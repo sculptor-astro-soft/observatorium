@@ -80,6 +80,7 @@ void forecast_side_fill(App *a);
 GdkPixbuf *place_thumb(const SasSite *s, const Forecast *f, int night);   /* f NULL: sin pronóstico; night: en rojo */
 /* Los textos de una noche, sin marcas: los usa también la línea de comandos. Liberar con g_free. */
 char *night_text(const Forecast *f, const FcNight *n, const SasSite *s, int markup);
+char *night_brief(const FcNight *n);           /* la noche en un renglón, para las listas; liberar con g_free */
 char *sky_text(const FcSky *k);
 GtkWidget *page_new(GtkWidget *page);           /* una página desplazable, con sus textos tan anchos como ella */
 GtkWidget *label_new(int wrap);                 /* wrap: cuánto más angosta que la página (1 = lo mismo); 0, en un renglón */
