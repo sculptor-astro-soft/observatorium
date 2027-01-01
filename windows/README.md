@@ -46,8 +46,8 @@ sh install.sh --fetch && sh windows/make-suite.sh   # el instalador de la suite 
 carpeta (las DLL, el tema y curl una sola vez) y arma con NSIS (`installer.nsi`)
 `SculptorObservatorium-<versión>-win7-i686-setup.exe`: elegir apps, menú Inicio «Sculptor Observatorium», idiomas
 español, inglés, francés y portugués, desinstalador que pregunta aparte por los archivos de las apps y por lo
-compartido. La acción `.github/workflows/windows.yml` lo rearma con cada cambio de `apps.txt` y lo publica en la
-versión «windows» del repo, siempre como `SculptorObservatorium-win7-setup.exe`.
+compartido. La acción `.github/workflows/windows.yml` lo arma con cada cambio solo para comprobar que no se rompe:
+no lo publica ni lo guarda. Los instaladores que se distribuyen se venden en el [sitio](https://sculptor-astro.net/).
 
 `make-app.sh` compila la app de `src/<app>` (o de la carpeta que se le pase) con su `make windows` y arma el zip:
 `bin\` (la app, `test_core.exe` y las DLL), el tema de Windows, `share\<app>\` (su carpeta `data`), y en

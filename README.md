@@ -53,26 +53,25 @@ comandos, los repos y las carpetas, no (`photometria`, `~/.config/photometria`).
 
 | Sistema | Cómo |
 |---|---|
-| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
+| **Windows** 7, 8, 8.1, 10 y 11 | el instalador, a la venta en el [sitio de Sculptor Astro](https://sculptor-astro.net/), o compilarlo desde este repo ([más abajo](#windows-7-8-81-10-y-11)) |
 | **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | clonar este repo y `./install.sh` ([más abajo](#gnulinux-y-bsd)) |
 | **BSD**: FreeBSD (y GhostBSD), NetBSD | lo mismo, con `gmake` instalado ([más abajo](#gnulinux-y-bsd), y [`bsd/`](bsd/README.md)) |
 
 Cada app se puede instalar también sola: el README de cada una tiene los mismos pasos por sistema. Observatorium sola:
-en Windows, con [**su instalador**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/observatorium-win7-setup.exe); en GNU/Linux y BSD, con
+en Windows, con su instalador, que también está en el [sitio](https://sculptor-astro.net/); en GNU/Linux y BSD, con
 `./install.sh observatorium` ([más detalles](app/README.md#instalar)).
 
 ### Windows 7, 8, 8.1, 10 y 11
 
-El [instalador](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe)
+El instalador se vende en el [sitio de Sculptor Astro](https://sculptor-astro.net/) y
 trae las diez apps ya compiladas (se puede elegir cuáles), con todo lo que necesitan: no hace falta instalar GTK
 ni nada más. Quedan en el menú Inicio, en la carpeta **Sculptor Observatorium**, y se desinstalan desde «Programas y
 características»; al desinstalar pregunta aparte si borrar los archivos que generaron las apps y lo compartido
 (idioma, perfil del observador). Lo que guardan las apps va a `%LOCALAPPDATA%\<app>`.
 
-El instalador se rearma solo cada vez que cambia una app de la suite (ver la [versión
-«windows»](https://github.com/sculptor-astro-soft/observatorium/releases/tag/windows)), con la acción
-`.github/workflows/windows.yml`; a mano, desde Linux: `sh windows/build-deps.sh`, `sh install.sh --fetch` y
-`sh windows/make-suite.sh` (ver [`windows/`](windows/README.md)).
+Todo lo que hace falta para armarlo está en este repo, como parte del código fuente (GPL v3). Desde Linux:
+`sh windows/build-deps.sh`, `sh install.sh --fetch` y `sh windows/make-suite.sh` (ver
+[`windows/`](windows/README.md)). La acción `.github/workflows/windows.yml` solo comprueba que se siga armando.
 
 ### GNU/Linux y BSD
 

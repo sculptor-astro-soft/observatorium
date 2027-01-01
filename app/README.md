@@ -189,15 +189,14 @@ NTP y la bitácora: las reglas del sellado, el respaldo ZIP de ida y vuelta, el 
 
 | Sistema | Cómo |
 |---|---|
-| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/observatorium-win7-setup.exe) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
+| **Windows** 7, 8, 8.1, 10 y 11 | el instalador, a la venta en el [sitio de Sculptor Astro](https://sculptor-astro.net/), o compilarlo desde el código ([más abajo](#windows-7-8-81-10-y-11)) |
 | **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | [con la suite](#con-la-suite) (`./install.sh observatorium`) o [compilando](#gnulinux) |
 | **BSD**: FreeBSD (y GhostBSD), NetBSD | [con la suite](#con-la-suite) o [compilando con `gmake`](#bsd) |
 
 ### Windows 7, 8, 8.1, 10 y 11
 
-Para **Windows 7 en adelante** (32 bits; anda también en Windows de 64) hay un instalador y una versión portable,
-que se arman solos con cada cambio en `main`. Están en la versión
-[«windows»](https://github.com/sculptor-astro-soft/observatorium/releases/tag/windows) del repositorio, junto al de la suite:
+Para **Windows 7 en adelante** (32 bits; anda también en Windows de 64) hay un instalador y una versión portable.
+Se venden en el [sitio de Sculptor Astro](https://sculptor-astro.net/), y se pueden armar desde este repositorio:
 
 - **`observatorium-win7-setup.exe`**, el instalador: pone el programa en *Program Files\Sculptor
   Observatorium\Observatorium*, con el acceso en el grupo *Sculptor Observatorium* del menú Inicio (y, si se elige, en
@@ -210,8 +209,8 @@ Tus archivos van en `%LOCALAPPDATA%\observatorium`, y lo que comparten las apps 
 `%LOCALAPPDATA%\sculptor-astro-soft`. Se desinstala desde *Agregar o quitar programas*: pregunta si se borran también
 tus archivos (por omisión, no) y nunca toca lo compartido.
 
-Se arma desde Linux, con la acción [`windows.yml`](../.github/workflows/windows.yml) del repositorio. A mano, desde la
-carpeta del repositorio (qué hace falta, en [`windows/`](../windows/README.md)):
+Se arma desde Linux, en la carpeta del repositorio (qué hace falta, en [`windows/`](../windows/README.md)). La acción
+[`windows.yml`](../.github/workflows/windows.yml) solo comprueba que se siga armando:
 
 ```sh
 sh windows/build-deps.sh                          # la pila de GTK 2, una sola vez (unos 10 minutos)
@@ -219,8 +218,8 @@ sh windows/make-app.sh observatorium "$PWD/app"         # el zip
 sh windows/make-installer.sh observatorium "$PWD/app"   # el instalador
 ```
 
-Para instalar varias apps de una vez, el instalador de toda la suite (se eligen cuáles):
-[**SculptorObservatorium-win7-setup.exe**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe).
+Para instalar varias apps de una vez, está el instalador de toda la suite (se eligen cuáles), también en el
+[sitio](https://sculptor-astro.net/).
 
 ### Con la suite
 
