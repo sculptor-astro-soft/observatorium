@@ -53,26 +53,30 @@ comandos, los repos y las carpetas, no (`photometria`, `~/.config/photometria`).
 
 | Sistema | Cómo |
 |---|---|
-| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
+| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://sculptor-astro.net/escritorio/suite.html) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
 | **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | clonar este repo y `./install.sh` ([más abajo](#gnulinux-y-bsd)) |
 | **BSD**: FreeBSD (y GhostBSD), NetBSD | lo mismo, con `gmake` instalado ([más abajo](#gnulinux-y-bsd), y [`bsd/`](bsd/README.md)) |
 
 Cada app se puede instalar también sola: el README de cada una tiene los mismos pasos por sistema. Observatorium sola:
-en Windows, con [**su instalador**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/observatorium-win7-setup.exe); en GNU/Linux y BSD, con
+en Windows, con [**su instalador**](https://sculptor-astro.net/escritorio/observatorium.html); en GNU/Linux y BSD, con
 `./install.sh observatorium` ([más detalles](app/README.md#instalar)).
 
 ### Windows 7, 8, 8.1, 10 y 11
 
-El [instalador](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe)
-trae las diez apps ya compiladas (se puede elegir cuáles), con todo lo que necesitan: no hace falta instalar GTK
-ni nada más. Quedan en el menú Inicio, en la carpeta **Sculptor Observatorium**, y se desinstalan desde «Programas y
-características»; al desinstalar pregunta aparte si borrar los archivos que generaron las apps y lo compartido
-(idioma, perfil del observador). Lo que guardan las apps va a `%LOCALAPPDATA%\<app>`.
+El instalador de la suite para **Windows 7 en adelante** (7, 8, 8.1, 10 y 11, de 32 bits; anda también en los de 64)
+se consigue en la [página de Sculptor Observatorium](https://sculptor-astro.net/escritorio/suite.html), junto con el
+de cada programa por separado. Instala en `Archivos de programa\Sculptor Observatorium`, con la carpeta «Sculptor
+Observatorium» en el menú Inicio, y se desinstala desde **Agregar o quitar programas**. Trae todo lo que hace falta
+(GTK 2, las fuentes y las traducciones): no hay que instalar nada más. Como no está firmado, Windows puede avisar al
+abrir el instalador: «Más información» → «Ejecutar de todas formas».
 
-El instalador se rearma solo cada vez que cambia una app de la suite (ver la [versión
-«windows»](https://github.com/sculptor-astro-soft/observatorium/releases/tag/windows)), con la acción
-`.github/workflows/windows.yml`; a mano, desde Linux: `sh windows/build-deps.sh`, `sh install.sh --fetch` y
-`sh windows/make-suite.sh` (ver [`windows/`](windows/README.md)).
+El instalador trae las diez apps ya compiladas (se puede elegir cuáles). Al desinstalar pregunta aparte si borrar los
+archivos que generaron las apps y lo compartido (idioma, perfil del observador). Lo que guardan las apps va a
+`%LOCALAPPDATA%\<app>`.
+
+Se arma desde Linux: `sh windows/build-deps.sh`, `sh install.sh --fetch` y `sh windows/make-suite.sh` (ver
+[`windows/`](windows/README.md)). La acción `.github/workflows/windows.yml` lo compila en cada cambio para comprobar
+que no se rompe, pero no lo publica.
 
 ### GNU/Linux y BSD
 

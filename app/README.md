@@ -189,15 +189,17 @@ NTP y la bitácora: las reglas del sellado, el respaldo ZIP de ida y vuelta, el 
 
 | Sistema | Cómo |
 |---|---|
-| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/observatorium-win7-setup.exe) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
+| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://sculptor-astro.net/escritorio/observatorium.html) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
 | **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | [con la suite](#con-la-suite) (`./install.sh observatorium`) o [compilando](#gnulinux) |
 | **BSD**: FreeBSD (y GhostBSD), NetBSD | [con la suite](#con-la-suite) o [compilando con `gmake`](#bsd) |
 
 ### Windows 7, 8, 8.1, 10 y 11
 
-Para **Windows 7 en adelante** (32 bits; anda también en Windows de 64) hay un instalador y una versión portable,
-que se arman solos con cada cambio en `main`. Están en la versión
-[«windows»](https://github.com/sculptor-astro-soft/observatorium/releases/tag/windows) del repositorio, junto al de la suite:
+El instalador y la versión portable para **Windows 7 en adelante** (7, 8, 8.1, 10 y 11, de 32 bits; anda también en
+los de 64) se consiguen en la [página de Observatorium](https://sculptor-astro.net/escritorio/observatorium.html),
+junto con el instalador de toda la suite. Instala en `Archivos de programa\Sculptor Observatorium\Observatorium`, con
+acceso en el menú Inicio (carpeta «Sculptor Observatorium»), y se desinstala desde **Agregar o quitar programas**.
+Como no está firmado, Windows puede avisar al abrir el instalador: «Más información» → «Ejecutar de todas formas».
 
 - **`observatorium-win7-setup.exe`**, el instalador: pone el programa en *Program Files\Sculptor
   Observatorium\Observatorium*, con el acceso en el grupo *Sculptor Observatorium* del menú Inicio (y, si se elige, en
@@ -218,9 +220,6 @@ sh windows/build-deps.sh                          # la pila de GTK 2, una sola v
 sh windows/make-app.sh observatorium "$PWD/app"         # el zip
 sh windows/make-installer.sh observatorium "$PWD/app"   # el instalador
 ```
-
-Para instalar varias apps de una vez, el instalador de toda la suite (se eligen cuáles):
-[**SculptorObservatorium-win7-setup.exe**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe).
 
 ### Con la suite
 
