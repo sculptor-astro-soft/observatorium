@@ -1,0 +1,55 @@
+# Guia de uso do Observatorium
+
+## Apresentação
+
+O Observatorium organiza a noite de observação. Para cada local, mostra os crepúsculos, a duração da noite escura e a situação da Lua; apresenta a previsão de seeing, nebulosidade, vento e umidade; recebe o plano preparado no Ephemerides e mantém o diário da sessão. A partir do Observatorium abrem-se os demais programas da suíte, que compartilham com ele o perfil do observador e seu equipamento.
+
+## Observador e equipamento
+
+**Preferências → Observador e equipamento** (tecla `Q`) registra o nome do observador e seu equipamento: telescópios, oculares, câmeras e filtros. Esses dados são comuns a todos os programas da suíte e podem ser trocados com os aplicativos Android por meio de **Arquivo → Exportar o perfil** e **Importar um perfil**.
+
+## Locais
+
+**Local → Novo local** (`N`) acrescenta um local de observação e **Editar o local** (`E`) altera o atual. O mapa de locais funciona sem conexão e pode mostrar o brilho estimado do céu noturno.
+
+## Esta noite
+
+A vista **Esta noite** (tecla `1`) apresenta, para o local escolhido, o pôr e o nascer do Sol, o fim e o início dos crepúsculos, a duração da noite escura e a fase, o nascer e o ocaso da Lua. Esses cálculos não exigem conexão.
+
+## Previsão
+
+A vista **Previsão hora a hora** (`2`) mostra a previsão de seeing, nebulosidade, transparência, vento e risco de orvalho do serviço do Sculptor Astro, com um gráfico da noite inteira. **Local → Pedir a previsão** (`R`) a atualiza; a consulta envia as coordenadas do local, arredondadas. A vista **Mapa** (`3`) apresenta os mapas da previsão e **Histórico de previsões** (`4`) as previsões anteriores.
+
+## O plano da noite
+
+**Arquivo → Importar planos do Ephemerides** incorpora os planos preparados nesse programa. **O plano desta noite** (`P`) mostra os objetos previstos com o horário em que convém observá-los.
+
+## Diário de observação
+
+A vista **Diário de observação** (`5`) registra cada sessão como uma linha do tempo por instrumento. **Diário → Novo diário** (`B`) inicia uma sessão. Durante a noite acrescentam-se observações (`O`), condições do céu (`C`), testes de estrela (`T`), notas (`A`), trocas de equipamento, fotografias e arquivos ou resultados de outros programas; **Acrescentar à noite** (`+`) reúne todas as opções. O programa não controla câmeras: registra como as imagens foram feitas e onde foram gravadas.
+
+Ao terminar, **Diário → Encerrar a noite e selar** sela a sessão, que a partir de então só admite acréscimos. Os diários usam o mesmo formato do aplicativo Observing Log para Android e podem ser exportados e importados pelo menu **Diário**.
+
+## Listas de objetos
+
+A vista **Listas de objetos** (`6`) apresenta os catálogos Messier, Caldwell, Lunar 100 e de estrelas duplas, com os objetos já observados marcados a partir dos diários selados.
+
+## Relógio
+
+**Preferências → Verificar o relógio do PC** (`H`) compara a hora do computador com um servidor de hora e avisa se a diferença for significativa, o que é importante para observações cronometradas.
+
+## Visualização
+
+`V` ou `F12` ativam a visão noturna em vermelho e `F11` a tela cheia. **Preferências → Preferências** (`Ctrl+P`) reúne o idioma, a aparência da janela e as demais opções.
+
+## Teclas
+
+A tecla `F1` mostra a lista completa de teclas.
+
+## Localização dos arquivos
+
+Os locais, as previsões guardadas e os diários são guardados na pasta do usuário: no GNU/Linux e no BSD, em `~/.local/share/observatorium`; no Windows, em `%LOCALAPPDATA%\observatorium`. O perfil do observador, comum a toda a suíte, é guardado na pasta `sculptor-astro-soft`.
+
+## Comunicação de problemas
+
+O programa está em versão alfa. Erros ou resultados anômalos podem ser comunicados a info@sculptor-astro.net ou no repositório do GitHub, com uma descrição do problema.

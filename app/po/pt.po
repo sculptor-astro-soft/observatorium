@@ -4241,3 +4241,9 @@ msgstr " * Probabilidade sem calibração."
 #, c-format
 msgid "%s · Luna %.0f %%"
 msgstr "%s · Lua %.0f %%"
+
+msgid "_Guía de uso"
+msgstr "_Guia de uso"
+
+msgid "Guía de uso"
+msgstr "Guia de uso"

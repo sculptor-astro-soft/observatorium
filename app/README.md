@@ -75,6 +75,7 @@ facultad. Está escrita en C con GTK2 y Cairo; aparte de eso usa solo zlib, que 
   desvío del reloj de la PC contra UTC por NTP; si pasa de medio segundo avisa en rojo y dice cómo ponerlo en hora en
   ese sistema.
 - **Visión nocturna** (V), también en el mapa; **pantalla completa** (F11); **F1** muestra las teclas.
+- **Guía de uso** en el menú Ayuda, en los cuatro idiomas. El texto está en `docs/ayuda/` y entra en el programa al compilar (`tools/make_help.sh`).
 - Español, inglés, francés y portugués (Preferencias → Idioma, el mismo para todas las apps de la familia).
 
 Próximas versiones: las mediciones de seeing, extinción y brillo de cielo, y su comparación con los pronósticos

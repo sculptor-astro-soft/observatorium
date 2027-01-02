@@ -568,6 +568,10 @@ void keys_dialog(App *a)
     gtk_widget_destroy(d);
 }
 
+/* La guía de uso: docs/ayuda/<idioma>.txt, metida en el programa por tools/make_help.sh. */
+#include "help_text.h"
+void help_dialog(App *a) { help_show(GTK_WINDOW(a->win), HELP_DOCS); }
+
 void about_dialog(App *a)
 {
     const AboutText t = { "observatorium", "Observatorium", OB_VERSION, "The observer's hub: places, seeing forecast and the night ahead",
