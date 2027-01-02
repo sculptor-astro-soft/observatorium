@@ -1,0 +1,55 @@
+# Guide d’utilisation de Observatorium
+
+## Présentation
+
+Observatorium organise la nuit d’observation. Pour chaque site, il indique les crépuscules, la durée de la nuit noire et la situation de la Lune ; il présente les prévisions de seeing, de nébulosité, de vent et d’humidité ; il reçoit le programme préparé dans Ephemerides et tient le journal de la séance. Les autres programmes de la suite s’ouvrent depuis Observatorium et partagent avec lui le profil de l’observateur et son équipement.
+
+## Observateur et équipement
+
+**Préférences → Observateur et équipement** (touche `Q`) enregistre le nom de l’observateur et son équipement : télescopes, oculaires, caméras et filtres. Ces données sont communes à tous les programmes de la suite et peuvent être échangées avec les applications Android au moyen de **Fichier → Exporter le profil** et **Importer un profil**.
+
+## Lieux
+
+**Lieu → Nouveau lieu** (`N`) ajoute un site d’observation et **Modifier le lieu** (`E`) modifie le site courant. La carte des lieux fonctionne hors ligne et peut montrer la luminosité estimée du ciel nocturne.
+
+## Cette nuit
+
+La vue **Cette nuit** (touche `1`) présente, pour le lieu choisi, le coucher et le lever du Soleil, la fin et le début des crépuscules, la durée de la nuit noire, ainsi que la phase, le lever et le coucher de la Lune. Ces calculs ne nécessitent aucune connexion.
+
+## Prévisions
+
+La vue **Prévision heure par heure** (`2`) montre les prévisions de seeing, de nébulosité, de transparence, de vent et de risque de rosée du service de Sculptor Astro, avec un graphique de toute la nuit. **Lieu → Demander la prévision** (`R`) les met à jour ; la requête envoie les coordonnées arrondies du lieu. La vue **Carte** (`3`) présente les cartes de prévision et **Historique des prévisions** (`4`) les prévisions antérieures.
+
+## Le programme de la nuit
+
+**Fichier → Importer des plans d’Ephemerides** intègre les programmes préparés dans ce logiciel. **Le plan de cette nuit** (`P`) montre les objets prévus avec l’horaire le plus favorable pour les observer.
+
+## Journal d’observation
+
+La vue **Journal d’observation** (`5`) enregistre chaque séance sous forme de chronologie par instrument. **Journal → Nouveau journal** (`B`) ouvre une séance. Au cours de la nuit, on ajoute des observations (`O`), les conditions du ciel (`C`), des star tests (`T`), des notes (`A`), des changements d’équipement, des photographies et des fichiers ou résultats d’autres programmes ; **Ajouter à la nuit** (`+`) réunit toutes les options. Le programme ne pilote pas les caméras : il consigne la manière dont les images ont été prises et l’endroit où elles ont été enregistrées.
+
+À la fin, **Journal → Clore la nuit et sceller** scelle la séance, qui n’accepte plus ensuite que des ajouts. Les journaux utilisent le même format que l’application Observing Log pour Android et peuvent être exportés et importés depuis le menu **Journal**.
+
+## Listes d’objets
+
+La vue **Listes d’objets** (`6`) présente les catalogues Messier, Caldwell, Lunar 100 et d’étoiles doubles, avec les objets déjà observés marqués d’après les journaux scellés.
+
+## Horloge
+
+**Préférences → Vérifier l’horloge du PC** (`H`) compare l’heure de l’ordinateur avec un serveur de temps et avertit si l’écart est important, ce qui compte pour les observations chronométrées.
+
+## Affichage
+
+`V` ou `F12` activent la vision nocturne en rouge et `F11` le plein écran. **Préférences → Préférences** (`Ctrl+P`) réunit la langue, l’apparence de la fenêtre et les autres options.
+
+## Touches
+
+La touche `F1` affiche la liste complète des touches.
+
+## Emplacement des fichiers
+
+Les lieux, les prévisions enregistrées et les journaux sont enregistrés dans le dossier de l’utilisateur : sous GNU/Linux et BSD, dans `~/.local/share/observatorium` ; sous Windows, dans `%LOCALAPPDATA%\observatorium`. Le profil de l’observateur, commun à toute la suite, est enregistré dans le dossier `sculptor-astro-soft`.
+
+## Signalement des problèmes
+
+Le programme est en version alpha. Les erreurs ou résultats anormaux peuvent être signalés à info@sculptor-astro.net ou dans le dépôt GitHub, avec une description du problème.

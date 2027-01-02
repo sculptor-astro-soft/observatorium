@@ -176,6 +176,7 @@ int  gear_new(App *a, GtkWidget *parent, const char *kind, const char *camera, c
 void gear_dialog(App *a);
 void prefs_dialog(App *a);
 void keys_dialog(App *a);
+void help_dialog(App *a);
 void about_dialog(App *a);
 void profile_import(App *a);
 void profile_export(App *a);

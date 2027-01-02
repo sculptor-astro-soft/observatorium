@@ -1,0 +1,55 @@
+# Guía de uso de Observatorium
+
+## Descripción general
+
+Observatorium organiza la noche de observación. Para cada sitio muestra los crepúsculos, la duración de la noche cerrada y la situación de la Luna; presenta el pronóstico de seeing, nubosidad, viento y humedad; recibe el plan preparado en Ephemerides y lleva la bitácora de la sesión. Desde Observatorium se abren los demás programas de la suite, que comparten con él el perfil del observador y su equipo.
+
+## Observador y equipo
+
+**Preferencias → Observador y equipo** (tecla `Q`) registra el nombre del observador y su equipo: telescopios, oculares, cámaras y filtros. Esos datos son comunes a todos los programas de la suite y pueden intercambiarse con las aplicaciones Android mediante **Archivo → Exportar el perfil** e **Importar un perfil**.
+
+## Lugares
+
+**Lugar → Un lugar nuevo** (`N`) agrega un sitio de observación y **Editar el lugar** (`E`) modifica el actual. El mapa de lugares funciona sin conexión y puede mostrar el brillo estimado del cielo nocturno.
+
+## Esta noche
+
+La vista **Esta noche** (tecla `1`) presenta, para el lugar elegido, la puesta y la salida del Sol, el final y el comienzo de los crepúsculos, la duración de la noche cerrada y la fase, la salida y la puesta de la Luna. Estos cálculos no requieren conexión.
+
+## Pronóstico
+
+La vista **Pronóstico hora por hora** (`2`) muestra el pronóstico de seeing, nubosidad, transparencia, viento y riesgo de rocío del servicio de Sculptor Astro, con un gráfico de toda la noche. **Lugar → Pedir el pronóstico** (`R`) lo actualiza; la consulta envía las coordenadas del lugar, redondeadas. La vista **Mapa** (`3`) presenta los mapas del pronóstico y **Historial de pronósticos** (`4`) los pronósticos anteriores.
+
+## El plan de la noche
+
+**Archivo → Importar planes de Ephemerides** incorpora los planes preparados en ese programa. **El plan de esta noche** (`P`) muestra los objetos previstos con el horario en que conviene observarlos.
+
+## Bitácora de observación
+
+La vista **Bitácora de observación** (`5`) registra cada sesión como una línea de tiempo por instrumento. **Bitácora → Una bitácora nueva** (`B`) inicia una sesión. Durante la noche se agregan observaciones (`O`), condiciones del cielo (`C`), pruebas de star test (`T`), notas (`A`), cambios de equipo, fotografías y archivos o resultados de otros programas; **Agregar a la noche** (`+`) reúne todas las opciones. El programa no controla cámaras: registra cómo se tomaron las imágenes y dónde se guardaron.
+
+Al terminar, **Bitácora → Cerrar la noche y sellar** sella la sesión, que a partir de ese momento solo admite agregados. Las bitácoras utilizan el mismo formato que la aplicación Observing Log para Android y pueden exportarse e importarse desde el menú **Bitácora**.
+
+## Listas de objetos
+
+La vista **Listas de objetos** (`6`) presenta los catálogos Messier, Caldwell, Lunar 100 y de estrellas dobles, con los objetos ya observados marcados a partir de las bitácoras selladas.
+
+## Reloj
+
+**Preferencias → Comprobar el reloj de la PC** (`H`) compara la hora de la computadora con un servidor de hora y advierte si la diferencia es significativa, lo que es importante para el registro de observaciones cronometradas.
+
+## Visualización
+
+`V` o `F12` activan la visión nocturna en rojo y `F11` la pantalla completa. **Preferencias → Preferencias** (`Ctrl+P`) reúne el idioma, el aspecto de la ventana y las demás opciones.
+
+## Teclas
+
+La tecla `F1` muestra la lista completa de teclas.
+
+## Ubicación de los archivos
+
+Los lugares, los pronósticos guardados y las bitácoras se guardan en la carpeta del usuario: en GNU/Linux y BSD, en `~/.local/share/observatorium`; en Windows, en `%LOCALAPPDATA%\observatorium`. El perfil del observador, común a toda la suite, se guarda en la carpeta `sculptor-astro-soft`.
+
+## Comunicación de errores
+
+El programa se encuentra en versión alfa. Los errores o resultados anómalos pueden comunicarse a info@sculptor-astro.net o en el repositorio de GitHub, con una descripción del problema.

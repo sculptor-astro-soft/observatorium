@@ -4268,3 +4268,9 @@ msgstr " * Probabilité non étalonnée."
 #, c-format
 msgid "%s · Luna %.0f %%"
 msgstr "%s · Lune %.0f %%"
+
+msgid "_Guía de uso"
+msgstr "_Guide d’utilisation"
+
+msgid "Guía de uso"
+msgstr "Guide d’utilisation"

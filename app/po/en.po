@@ -4237,3 +4237,9 @@ msgstr " * Uncalibrated probability."
 #, c-format
 msgid "%s · Luna %.0f %%"
 msgstr "%s · Moon %.0f %%"
+
+msgid "_Guía de uso"
+msgstr "_User guide"
+
+msgid "Guía de uso"
+msgstr "User guide"

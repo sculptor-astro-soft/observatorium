@@ -1,0 +1,55 @@
+# Observatorium user guide
+
+## Overview
+
+Observatorium organises the observing night. For each site it shows twilight, the length of the dark night and the state of the Moon; it presents the seeing, cloud, wind and humidity forecast; it takes in the plan prepared in Ephemerides and keeps the log of the session. The other programs of the suite open from Observatorium, and they share with it the observer profile and equipment.
+
+## Observer and gear
+
+**Preferences → Observer and gear** (key `Q`) records the observer's name and equipment: telescopes, eyepieces, cameras and filters. Those data are shared by all the programs of the suite and can be exchanged with the Android apps through **File → Export the profile** and **Import a profile**.
+
+## Places
+
+**Place → New place** (`N`) adds an observing site and **Edit the place** (`E`) changes the current one. The map of places works offline and can show the estimated brightness of the night sky.
+
+## Tonight
+
+The **Tonight** view (key `1`) shows, for the chosen place, sunset and sunrise, the end and start of twilight, the length of the dark night, and the phase, rising and setting of the Moon. These computations need no connection.
+
+## Forecast
+
+The **Hour by hour forecast** view (`2`) shows the seeing, cloud, transparency, wind and dew-risk forecast from the Sculptor Astro service, with a chart of the whole night. **Place → Get the forecast** (`R`) updates it; the request sends the coordinates of the place, rounded. The **Map** view (`3`) shows the forecast maps and **Forecast history** (`4`) the earlier forecasts.
+
+## Tonight's plan
+
+**File → Import plans from Ephemerides** brings in the plans prepared in that program. **Tonight's plan** (`P`) shows the scheduled objects with the best time to observe them.
+
+## Observing log
+
+The **Observing log** view (`5`) records each session as a timeline per instrument. **Log → New log** (`B`) starts a session. During the night you add observations (`O`), sky conditions (`C`), star tests (`T`), notes (`A`), equipment changes, photographs, and files or results from other programs; **Add to the night** (`+`) gathers all the options. The program does not control cameras: it records how the images were taken and where they were saved.
+
+At the end, **Log → Close the night and seal** seals the session, which from then on only takes additions. Logs use the same format as the Observing Log app for Android and can be exported and imported from the **Log** menu.
+
+## Object lists
+
+The **Object lists** view (`6`) presents the Messier, Caldwell, Lunar 100 and double star catalogues, with the objects already observed marked from the sealed logs.
+
+## Clock
+
+**Preferences → Check this PC's clock** (`H`) compares the computer's time with a time server and warns if the difference is significant, which matters for timed observations.
+
+## Display
+
+`V` or `F12` turn on red night vision and `F11` full screen. **Preferences → Preferences** (`Ctrl+P`) gathers the language, the window appearance and the other options.
+
+## Keys
+
+`F1` shows the full list of keys.
+
+## Location of files
+
+Places, saved forecasts and logs are stored in the user's folder: on GNU/Linux and BSD, in `~/.local/share/observatorium`; on Windows, in `%LOCALAPPDATA%\observatorium`. The observer profile, shared by the whole suite, is stored in the `sculptor-astro-soft` folder.
+
+## Reporting problems
+
+The program is in alpha. Errors or unusual results can be reported to info@sculptor-astro.net or in the GitHub repository, with a description of the problem.

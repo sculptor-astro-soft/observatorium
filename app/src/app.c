@@ -234,6 +234,7 @@ static void act_gear(GtkAction *x, App *a) { gear_dialog(a); }
 static void act_import(GtkAction *x, App *a) { profile_import(a); }
 static void act_export(GtkAction *x, App *a) { profile_export(a); }
 static void act_prefs(GtkAction *x, App *a) { prefs_dialog(a); app_select(a, a->cur); }
+static void act_guide(GtkAction *x, App *a) { help_dialog(a); }
 static void act_keys(GtkAction *x, App *a) { keys_dialog(a); }
 static void act_about(GtkAction *x, App *a) { about_dialog(a); }
 static void act_quit(GtkAction *x, App *a) { gtk_main_quit(); }
@@ -328,7 +329,7 @@ static const char UI[] =
     "<menuitem action='Log'/><menuitem action='Lists'/>"
     "<separator/><menuitem action='Night'/><menuitem action='Full'/></menu>"
     "<menu action='PrefMenu'><menuitem action='Gear'/><menuitem action='Prefs'/></menu>"
-    "<menu action='HelpMenu'><menuitem action='Keys'/><menuitem action='ClockHelp'/><menuitem action='About'/></menu></menubar>"
+    "<menu action='HelpMenu'><menuitem action='Guide'/><menuitem action='Keys'/><menuitem action='ClockHelp'/><menuitem action='About'/></menu></menubar>"
     "<toolbar name='T'><toolitem action='Home'/><toolitem action='NewPlace'/><toolitem action='EditPlace'/><separator/>"
     "<toolitem action='Update'/><toolitem action='Map'/><toolitem action='Gear'/><separator/>"
     "<toolitem action='Log'/><toolitem action='NewLog'/><separator/><toolitem action='Night'/></toolbar></ui>";
@@ -451,7 +452,8 @@ static void build(App *a)
         { "Prefs", GTK_STOCK_PREFERENCES, N_("_Preferencias…"), "<control>P", NULL, G_CALLBACK(act_prefs) },
         { "Clock", NULL, N_("Comprobar el _reloj de la PC"), "", N_("El reloj de la PC contra UTC, por NTP (H)"), G_CALLBACK(act_clock) },
         { "ClockHelp", NULL, N_("Poner en _hora la PC…"), "", NULL, G_CALLBACK(act_clock_help) },
-        { "Keys", GTK_STOCK_HELP, N_("_Teclas"), "F1", NULL, G_CALLBACK(act_keys) },
+        { "Guide", GTK_STOCK_HELP, N_("_Guía de uso"), NULL, NULL, G_CALLBACK(act_guide) },
+        { "Keys", NULL, N_("_Teclas"), "F1", NULL, G_CALLBACK(act_keys) },
         { "About", GTK_STOCK_ABOUT, N_("_Acerca de Observatorium"), NULL, NULL, G_CALLBACK(act_about) } };
     const GtkToggleActionEntry G[] = {
         { "Night", "ob-night", N_("Visión _nocturna"), NULL, N_("Visión nocturna (V)"), G_CALLBACK(act_night), a->st.night },
